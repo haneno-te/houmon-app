@@ -164,13 +164,12 @@ body[data-auth="in"] #loginScreen { display: none; }
 .tmpl-card-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
 .tmpl-name { font-weight: 700; font-size: 13px; word-break: break-all; }
 .tmpl-detail { font-size: 12px; color: var(--muted); margin-top: 3px; }
-.footer {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  background: var(--surface); border-top: 1px solid var(--border);
-  padding: 10px 14px; display: flex; gap: 8px; z-index: 100;
-  box-shadow: 0 -2px 8px rgba(0,0,0,.08);
-}
-.footer .btn { padding: 9px 8px; font-size: 13px; justify-content: center; }
+.data-row { padding: 12px 0; border-top: 1px solid var(--border); }
+.data-row .btn { width: 100%; cursor: pointer; }
+.data-fl { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.data-row .hint { font-size: 12px; margin-top: 6px; }
+.data-warn { margin-top: 10px; border-top: 2px solid var(--danger); }
+.data-warn .btn, .data-warn .hint { color: var(--danger); }
 .overlay {
   display: none; position: fixed; inset: 0;
   background: rgba(0,0,0,.5); z-index: 200;
@@ -331,8 +330,8 @@ textarea.fc { resize: vertical; min-height: 64px; font-family: inherit; line-hei
 .wg-cols { position: absolute; left: 34px; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
 .wg-col { position: relative; border-left: 1px solid #eef2f7; cursor: copy; }
 .wg-col.today { background: rgba(37,99,235,.05); }
-.tl-blk.wk { padding: 2px 3px; border-left-width: 3px; border-radius: 5px; font-size: 10px; line-height: 1.25; }
-.tl-blk.wk .nm { font-size: 11px; white-space: nowrap; overflow: hidden; }
+.tl-blk.wk { padding: 2px 2px; border-left-width: 3px; border-radius: 5px; font-size: 10.5px; line-height: 1.3; }
+.tl-blk.wk .nm { font-size: 13px; white-space: nowrap; overflow: hidden; }
 .tl-blk.wk .tm { color: var(--muted); }
 .tl-blk.wk.half { box-shadow: inset 0 -3px 0 #dc2626; }
 /* 要対応バー（全画面で常に表示） */
@@ -387,7 +386,57 @@ svg .ax { font-size: 9px; fill: #64748b; }
 .cal-chip.stamp2 { background: #ede9fe; color: #5b21b6; border-left-color: #a78bfa; }
 .cal-chip.hand { outline: 2px solid #0f766e; outline-offset: -2px; }
 .exam-tag { display: block; font-size: 11px; font-weight: 700; background: #fff; color: #0f172a; border: 1.5px solid #0f172a; border-radius: 6px; padding: 3px 8px; margin-bottom: 6px; cursor: pointer; }
-.cal-exam { display: block; font-size: 9px; font-weight: 800; background: #fff; color: #0f172a; border: 1px solid #0f172a; border-radius: 3px; padding: 0 2px; margin-bottom: 1px; white-space: nowrap; overflow: hidden; }
+/* 月：満ち具合を見渡す表。週ごとに「日付／午前／午後／印」の高さをそろえ、左の見出しとまっすぐ並べる */
+.mg { padding: 6px 6px 0; }
+.mg-row { display: grid; grid-template-columns: 22px repeat(7, minmax(0, 1fr)); }
+.mg-hd { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 20px; }
+.mg-hd.sun, .mg-c.sun .mg-d { color: #dc2626; }
+.mg-hd.sat, .mg-c.sat .mg-d { color: #2563eb; }
+.mg-ax, .mg-c { border-bottom: 1px solid #cbd5e1; }
+.mg-c { border-left: 1px solid #cbd5e1; background: var(--surface); cursor: pointer; min-width: 0; }
+.mg-row > .mg-c:last-child { border-right: 1px solid #cbd5e1; }
+.mg-row.first .mg-c { border-top: 1px solid #cbd5e1; }
+.mg-c:hover { background: #f8fafc; }
+.mg-c.oth { background: #f1f5f9; color: #cbd5e1; cursor: default; }
+.mg-c.oth .mg-d { color: #cbd5e1; }
+.mg-c.tdy { box-shadow: inset 0 0 0 3px #dc2626; }
+.mg-top { height: 24px; padding: 2px 4px 0; }
+.mg-d { display: inline-block; min-width: 20px; line-height: 20px; font-size: 13px; font-weight: 700; }
+.mg-c.tdy .mg-d { background: #dc2626; color: #fff; border-radius: 10px; text-align: center; padding: 0 4px; }
+.mg-h { height: var(--hh, 28px); display: flex; align-items: center; gap: 3px; padding: 0 4px; border-top: 1px solid #eef2f7; }
+.mg-ax .mg-h { padding: 0; justify-content: center; font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1.1; border-top-color: transparent; text-align: center; }
+.gauge { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.gauge i { height: 12px; border-radius: 2px; background: #e5eaf0; }
+.gauge.few i.on { background: #dc2626; }
+.gauge.mid i.on { background: #facc15; }
+.gauge.many i.on { background: #16a34a; }
+.mg-n { min-width: 12px; text-align: right; font-size: 14px; font-weight: 800; color: var(--text); }
+.mg-n.zero { color: #cbd5e1; }
+.mg-s { width: 13px; flex-shrink: 0; text-align: center; font-size: 14px; line-height: 1; color: #f59e0b; -webkit-text-stroke: .6px #92400e; }
+.mg-m { min-height: 18px; padding: 0 4px 2px; display: flex; flex-wrap: wrap; gap: 0 5px; font-size: 10px; line-height: 16px; font-weight: 700; }
+.mg-m span { white-space: nowrap; }
+.mg-st { padding: 2px 3px 4px; min-height: 60px; }
+@media (max-width: 459px) {   /* iPhoneの幅：数字と★の下にバー */
+  .mg-c .mg-h { flex-wrap: wrap; align-content: center; justify-content: flex-start; gap: 1px 2px; padding: 0 3px; }
+  .mg-c .gauge { order: 3; flex: 0 0 100%; gap: 1px; } .gauge i { height: 8px; }
+  .mg-n { text-align: left; min-width: 0; line-height: 15px; }
+  .mg-m { padding: 0 2px 2px; gap: 0 2px; font-size: 9px; line-height: 13px; }
+}
+@media (min-width: 900px) {
+  .mg { padding: 6px 14px 0; }
+  .mg-row { grid-template-columns: 36px repeat(7, minmax(0, 1fr)); }
+  .mg-top { padding: 3px 8px 0; } .mg-h { padding: 0 8px; gap: 6px; } .mg-m { padding: 0 8px 2px; font-size: 12px; gap: 0 10px; }
+  .mg-ax .mg-h { font-size: 12px; }
+  .gauge { gap: 3px; } .gauge i { height: 16px; border-radius: 3px; }
+  .mg-n { font-size: 18px; min-width: 20px; } .mg-s { width: 20px; font-size: 20px; }
+}
+/* 月の数字は1行に（主役はカレンダー） */
+#monthSummary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding: 6px 14px 0; }
+#monthSummary .stat { display: inline-flex; align-items: baseline; gap: 5px; padding: 0; background: none; box-shadow: none; }
+#monthSummary .stat-lbl, #monthSummary .stat-sub { margin: 0; white-space: nowrap; }
+#monthSummary .stat-val { font-size: 16px; }
+#toolbar { padding: 0; margin-left: auto; gap: 6px; }
+#toolbar .btn { padding: 4px 10px; font-size: 12px; }
 .wg-exam { position: absolute; left: 1px; right: 1px; top: 1px; z-index: 4; font-size: 9px; font-weight: 800; background: #fff; border: 1px solid #0f172a; border-radius: 3px; text-align: center; overflow: hidden; white-space: nowrap; }
 .tl-blk.stamp { box-shadow: 0 0 0 2px #7c3aed; }
 #toast {
@@ -395,38 +444,6 @@ svg .ax { font-size: 9px; fill: #64748b; }
   background: #1e293b; color: #fff; padding: 9px 20px;
   border-radius: 100px; font-size: 13px; font-weight: 600;
   z-index: 9999; opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap;
-}
-.cal-grid { padding: 12px 14px; }
-.cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.cal-table th {
-  background: var(--surface); border: 1px solid var(--border);
-  padding: 6px 0; text-align: center; font-size: 11px;
-  font-weight: 700; color: var(--muted);
-}
-.cal-table th:first-child { color: #dc2626; }
-.cal-table th:last-child { color: #2563eb; }
-.cal-cell {
-  border: 1px solid var(--border); background: var(--surface);
-  padding: 3px 2px; vertical-align: top; cursor: pointer;
-  height: 76px; transition: background .1s;
-}
-.cal-cell:hover { background: #f8fafc; }
-.cal-cell.other-month { background: #f8fafc; }
-.cal-cell.other-month .cal-day-num { color: #cbd5e1; }
-.cal-cell.is-today { background: #fee2e2; box-shadow: inset 0 0 0 3px #dc2626; }
-.cal-cell.is-today .cal-day-num {
-  background: #dc2626; color: #fff;
-  border-radius: 50%; width: 24px; height: 24px; font-size: 13px;
-  display: flex; align-items: center; justify-content: center;
-}
-.cal-cell.is-sun .cal-day-num { color: #dc2626; }
-.cal-cell.is-sat .cal-day-num { color: #2563eb; }
-.cal-cell.is-today.is-sun .cal-day-num, .cal-cell.is-today.is-sat .cal-day-num { color: #fff; }   /* 今日が土日でも白い数字 */
-.cal-day-num {
-  font-size: 11px; font-weight: 600;
-  width: 20px; height: 20px;
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: 2px;
 }
 .cal-chip {
   font-size: 9px; font-weight: 700; border-radius: 3px;
@@ -459,6 +476,110 @@ svg .ax { font-size: 9px; fill: #64748b; }
   width: 28px; height: 28px; font-size: 16px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
+/* 週：総件数・受診の行・重なって細くなった予定 */
+.wg-day { line-height: 14px; height: 57px; overflow: hidden; }   /* 3段の高さを固定：絵文字があっても段がずれない */
+.wg-day b { line-height: 20px; height: 20px; }
+.wg-day small { line-height: 14px; height: 14px; }
+.wg-total { cursor: default; white-space: nowrap; letter-spacing: -2px; }
+.wg-total b, .wg-total small { letter-spacing: 0; }
+.wg-total.few b { color: #dc2626; }
+.wg-total.mid b { color: #eab308; }
+.wg-total.many b { color: #16a34a; }
+.wg-exrow { display: grid; grid-template-columns: 34px repeat(7, 1fr); height: 18px; margin-bottom: 4px; font-size: 11px; line-height: 18px; text-align: center; }
+.wg-exrow > div { min-width: 0; overflow: hidden; white-space: nowrap; }
+.wg-ex { background: var(--bg); border: 2px solid var(--c); border-radius: 4px; margin: 0 1px; line-height: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
+
+/* 週の切り替え（今週｜全予約｜空き）と、全予約の暗い背景。予定の箱は今週とまったく同じ */
+.wk-seg button { white-space: nowrap; }
+#wkSegIn { width: max-content; max-width: 100%; margin: 0 auto 6px; }
+#weekSec.base { background: #1e293b; padding-bottom: 10px; }
+#weekSec.base .wg-day, #weekSec.base .tl-hour span { color: #cbd5e1; cursor: default; }
+#weekSec.base .wg-day b { color: #f8fafc; }
+#weekSec.base .wg-day.sun b { color: #fca5a5; }
+#weekSec.base .wg-day.sat b { color: #93c5fd; }
+#weekSec.base .wg-total.few b { color: #f87171; }
+#weekSec.base .wg-total.mid b { color: #facc15; }
+#weekSec.base .wg-total.many b { color: #4ade80; }
+#weekSec.base .wg-body { background: none; box-shadow: none; border-radius: 0; }   /* 表の中も同じ暗い背景 */
+#weekSec.base .tl-hour { border-top-color: #3b4a61; }
+#weekSec.base .wg-col { border-left-color: #3b4a61; cursor: default; }
+#weekSec.base .tl-blk { cursor: default; color: var(--text); }
+.wg-exrow.wg-guide { display: flex; justify-content: center; gap: 12px; }
+.wg-guide span { flex: 1 1 0; min-width: 0; max-width: 60px; background: var(--bg); border-left: 3px solid var(--c); border-radius: 5px; font-size: 13px; font-weight: 400; color: var(--text); text-align: center; white-space: nowrap; }
+.wg-guide i { font-style: normal; margin-left: 4px; }
+@media (max-width: 599px) { .wg-exrow.wg-guide { gap: 7px; } .wg-guide i { margin-left: 3px; } }
+@media (max-width: 459px) { .wg-exrow.wg-guide { gap: 4px; } .wg-guide span { font-size: 12px; border-left-width: 2px; } .wg-guide i { margin-left: 1px; } }
+.wg-open { position: absolute; left: 2px; right: 2px; border: 2px dashed #fff; border-radius: 6px; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.25; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+@media (max-width: 599px) { .wg-open { font-size: 11px; border-width: 1.5px; } }
+.wg-exs { display: flex; }
+.wg-exs .wg-ex { flex: 1; min-width: 0; overflow: hidden; }
+.wg-exs .wg-ex + .wg-ex { margin-left: 0; }
+@media (max-width: 599px) { .wg-exs .wg-ex:not(:only-child) { font-size: 10px; border-width: 1.5px; letter-spacing: -.3px; } }
+.tl-blk.wk.miss .nm { color: #b91c1c; }   /* 過ぎたのに未記録 */
+.tl-blk.wk.nar .mk { font-size: 9px; line-height: 1.2; white-space: nowrap; }
+@media (max-width: 599px) {
+  .tl-blk.wk.nar { padding: 1px 0 0 1px; }
+  .tl-blk.wk.nar .nm { font-size: 12px; line-height: 1.2; }
+  .tl-blk.wk.nar .tm { font-size: 9px; letter-spacing: -.4px; line-height: 1.2; }
+}
+/* 画面の頭：1行（入りきらないときだけ折り返す） */
+.hdr { padding: 6px 8px; }
+.hdr-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 5px; }   /* 左右を同じ幅にして、日付をまん中に */
+.hdr-l, .hdr-r { display: flex; align-items: center; gap: 5px; }
+.hdr-r { justify-content: flex-end; }
+.data-btn { background: #475569; font-size: 18px; }
+.hdr-row .seg button { padding: 5px 8px; }
+.hdr-row .month-nav { flex: 1; justify-content: center; gap: 3px; min-width: 0; }
+.hdr-row .mnav-btn { width: 28px; height: 30px; font-size: 14px; }
+.hdr-row .month-label { font-size: 14px; min-width: 0; white-space: nowrap; }
+.hdr-row .today-btn { margin-left: 0; padding: 6px 7px; }
+.hdr-row .act-btn { padding: 4px 2px; }
+.wide { display: none; }
+@media (max-width: 459px) { .hdr-row .mnav-btn { display: none; } }   /* iPhoneの幅：← → は出さない（左右になぞって移る） */
+#weekSec { padding: 6px 6px 0; }
+@media (min-width: 600px) {
+  .wide { display: inline; } .narrow { display: none; }
+  .hdr { padding: 8px 16px; } .hdr-row, .hdr-l, .hdr-r { gap: 10px; }
+  .hdr-row .seg button { padding: 5px 16px; }
+  .hdr-row .month-nav { gap: 8px; }
+  .hdr-row .month-label { font-size: 17px; min-width: 150px; text-align: center; }
+  #weekSec { padding: 8px 14px 0; }
+}
+/* 日のカード（患者ごと）：項目はいつも同じ位置。Macは2列・項目を横1列 */
+.plus-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.wstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 8px; }
+.ws-d { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 3px 0; font-size: 11px; color: var(--muted); cursor: pointer; line-height: 1.25; font-family: inherit; }
+.ws-d b { display: block; font-size: 15px; color: var(--text); }
+.ws-d small { display: block; font-size: 10px; }
+.ws-d.sun, .ws-d.sun b { color: #dc2626; }
+.ws-d.sat, .ws-d.sat b { color: #2563eb; }
+.ws-d.today { border: 2px solid var(--primary); }
+.ws-d.sel, .ws-d.sel b { background: var(--primary); color: #fff; }
+.pcards { display: grid; gap: 8px; }
+.pcard { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border-left: 6px solid var(--c); padding: 9px 12px; cursor: pointer; }
+.pcard.st-done { background: #f6fdf8; }
+.pcard.st-pending { background: #fffbeb; box-shadow: 0 0 0 2px #f59e0b; }
+.pcard.st-off { opacity: .5; }
+.pcard.st-off .pc-nm { text-decoration: line-through; }
+.pc-h { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.pc-t { font-size: 17px; font-weight: 800; }
+.pc-nm { font-size: 15px; font-weight: 700; }
+.pc-st { margin-left: auto; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pc-fl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); }
+.pc-f small { display: block; font-size: 10.5px; color: #94a3b8; white-space: nowrap; }
+.pc-f span { font-size: 13px; color: #6b7280; }
+.pc-f i { display: block; font-style: normal; font-size: 10.5px; color: #94a3b8; }
+.pc-f i.red { color: var(--danger); font-weight: 700; }
+.pc-f.pf-r span { color: var(--danger); font-weight: 800; }
+.pc-f.pf-ok span { color: var(--success); font-weight: 700; }
+.pc-now { font-size: 12px; color: #166534; margin-top: 6px; }
+.pc-f2 { display: flex; justify-content: flex-end; margin-top: 6px; }
+.pc-mv { border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 4px 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+@media (min-width: 900px) { .pcards { grid-template-columns: 1fr 1fr; } .pc-fl { grid-template-columns: repeat(6, 1fr); } }
+/* 記録の画面：前回の本当の記録（読むだけ・たためる） */
+.prev-story { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; font-size: 13px; }
+.prev-story summary { color: #0369a1; font-weight: 600; cursor: pointer; font-size: 12px; }
+.prev-story div { white-space: pre-wrap; margin-top: 6px; line-height: 1.6; }
 </style>
 </head>
 <body data-auth="wait">
@@ -474,35 +595,39 @@ svg .ax { font-size: 9px; fill: #64748b; }
 </div>
 
 <header class="hdr">
-  <div class="hdr-top">
-    <span class="app-title">🪡 訪問記録 <span class="sync-badge sync-off" id="syncBadge" onclick="syncInfo()">…</span></span>
+  <div class="hdr-row">
+    <div class="hdr-l">
+      <button class="plus-btn data-btn" onclick="openData()" title="データの出し入れ">⇄</button>
+      <button class="plus-btn" onclick="openPlanModal(null)" title="予定を足す">＋</button>
+      <button class="today-btn" onclick="goToday()">今日</button>
+    </div>
+    <div class="month-nav">
+      <button class="mnav-btn" onclick="step(-1)">←</button>
+      <span class="month-label" id="monthLabel">…</span>
+      <button class="mnav-btn" onclick="step(1)">→</button>
+    </div>
+    <div class="hdr-r">
     <div class="seg" id="viewSeg">
       <button data-v="day" onclick="setView('day')">日</button>
       <button data-v="week" onclick="setView('week')">週</button>
       <button data-v="month" onclick="setView('month')">月</button>
     </div>
     <button class="act-btn" onclick="openSettings()" title="設定">⚙️</button>
-  </div>
-  <div class="month-nav">
-    <button class="mnav-btn" onclick="step(-1)">←</button>
-    <span class="month-label" id="monthLabel">…</span>
-    <button class="mnav-btn" onclick="step(1)">→</button>
-    <button class="today-btn" onclick="goToday()">今日</button>
+    <span class="sync-badge sync-off" id="syncBadge" onclick="syncInfo()">…</span>
+    </div>
   </div>
   <div class="alert-bar" id="alertBar" onclick="openTodo()"></div>
 </header>
 
 <div class="summary" id="monthSummary">
-  <div class="stat"><div class="stat-lbl">施術回数</div><div class="stat-val" id="sDone">0</div><div class="stat-sub" id="sPlan" style="color:#94a3b8"></div><div class="stat-sub">今月合計</div></div>
-  <div class="stat"><div class="stat-lbl">補足待ち</div><div class="stat-val" id="sPending" style="color:var(--warn)">0</div><div class="stat-sub">帰宅後に補足</div></div>
+  <div class="stat"><div class="stat-lbl">施術回数</div><div class="stat-val" id="sDone">0</div><div class="stat-sub" id="sPlan" style="color:#94a3b8"></div></div>
+  <div class="stat"><div class="stat-lbl">補足待ち</div><div class="stat-val" id="sPending" style="color:var(--warn)">0</div></div>
   <div class="stat"><div class="stat-lbl">16回目以降</div><div class="stat-val" id="sHalf" style="color:var(--danger)">0</div><div class="stat-sub" id="sHalfSub">療養費 半額</div></div>
   <div class="stat"><div class="stat-lbl">患者</div><div class="stat-val" id="sPatients">0</div><div class="stat-sub" id="sPatientsSub">—</div></div>
-</div>
-
-<div class="toolbar">
-  <button class="btn btn-primary" onclick="openPlanModal(null)">＋ 臨時の訪問</button>
-  <button class="btn btn-outline" id="calViewBtn" onclick="toggleCalView()">📋 一覧</button>
-  <button class="btn btn-outline" id="stampBtn" onclick="stampMode=!stampMode;render()">🖋 押印モード</button>
+  <div class="toolbar" id="toolbar">
+    <button class="btn btn-outline" id="calViewBtn" onclick="toggleCalView()">📋 一覧</button>
+    <button class="btn btn-outline" id="stampBtn" onclick="stampMode=!stampMode;render()">🖋️ 押印モード</button>
+  </div>
 </div>
 
 <div class="section" id="listSec">
@@ -511,15 +636,14 @@ svg .ax { font-size: 9px; fill: #64748b; }
 </div>
 
 <div class="section" id="daySec" style="display:none"><div id="dayList"></div></div>
-<div class="section" id="weekSec" style="display:none"><div id="weekList"></div></div>
+<div class="section" id="weekSec" style="display:none"><div class="seg wk-seg" id="wkSegIn" style="display:none">
+        <button data-w="now" onclick="setWeekMode('now')">今週</button>
+        <button data-w="all" onclick="setWeekMode('all')">全予約</button>
+        <button data-w="open" onclick="setWeekMode('open')">空き</button>
+      </div><div id="weekList"></div></div>
 
 <div id="calView" style="display:none">
-  <div class="cal-grid">
-    <table class="cal-table">
-      <thead><tr><th>日</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr></thead>
-      <tbody id="calBody"></tbody>
-    </table>
-  </div>
+  <div class="mg" id="calBody"></div>
 </div>
 
 <div class="section">
@@ -530,18 +654,29 @@ svg .ax { font-size: 9px; fill: #64748b; }
   <div id="ptContent" style="display:none">
     <div style="margin-bottom:10px">
       <button class="btn btn-outline btn-sm" onclick="openPtModal(null)">＋ 患者追加</button>
-      <label class="btn btn-outline btn-sm" style="cursor:pointer">📥 患者CSVを取り込む<input type="file" accept=".csv,text/csv" style="display:none" onchange="importPtCsv(event)"></label>
     </div>
     <div class="tmpl-grid" id="ptList"></div>
   </div>
 </div>
 
-<div class="footer">
-  <button class="btn btn-success" style="flex:1.3" onclick="exportCsv()">📤 CSV（今月）</button>
-  <button class="btn btn-outline" style="flex:1" onclick="exportJson()">💾 バックアップ</button>
-  <label class="btn btn-outline" style="flex:1;cursor:pointer;justify-content:center">
-    📥 読み込み<input type="file" accept=".json" style="display:none" onchange="importJson(event)">
-  </label>
+<!-- データの出し入れ -->
+<div class="overlay" id="dataOverlay">
+  <div class="modal">
+    <div class="modal-x"><button onclick="closeOv('dataOverlay')" title="閉じる">✕</button></div>
+    <div class="modal-title" style="margin-bottom:12px">データの出し入れ</div>
+    <div class="data-row"><div class="data-fl">施術録 → 訪問アプリ</div>
+      <label class="btn btn-primary btn-block">📥 患者CSVを取り込む<input type="file" accept=".csv,text/csv" style="display:none" onchange="closeOv('dataOverlay');importPtCsv(event)"></label>
+      <div class="hint">いつ：施術録で、患者の情報や同意日を変えたとき</div></div>
+    <div class="data-row"><div class="data-fl">訪問アプリ → 施術録</div>
+      <button class="btn btn-success btn-block" onclick="exportCsv()">📤 <span id="dataYm"></span>の記録CSVを書き出す</button>
+      <div class="hint">いつ：月に1回、その月の記録がそろったら。ほかの月は、画面をその月にしてから開く</div></div>
+    <div class="data-row"><div class="data-fl">訪問アプリ → Macに控え</div>
+      <button class="btn btn-outline btn-block" onclick="exportJson()">💾 バックアップを取る</button>
+      <div class="hint">いつ：アプリを新しくする前、患者CSVを取り込んだあと。保存先は houmon-backup フォルダ</div></div>
+    <div class="data-row data-warn"><div class="data-fl">Macの控え → 訪問アプリ</div>
+      <label class="btn btn-outline btn-block">バックアップから戻す<input type="file" accept=".json" style="display:none" onchange="closeOv('dataOverlay');importJson(event)"></label>
+      <div class="hint">ふだんは使わない。今のデータが、控えの中身に置き換わる</div></div>
+  </div>
 </div>
 
 <!-- Day popup -->
@@ -594,13 +729,14 @@ svg .ax { font-size: 9px; fill: #64748b; }
 
     <div class="fg">
       <label class="flbl"><span>本当の記録</span><span style="font-weight:600;letter-spacing:0">🎤 音声入力OK・CSVに出ます</span></label>
+      <details class="prev-story" id="recPrevStory"><summary id="recPrevStorySum"></summary><div id="recPrevStoryText"></div></details>
       <textarea class="fc" id="recStory" rows="4" placeholder="会話・様子・生活の対応メモ（帰宅後の補足でもOK）。患者はイニシャルで、家族・業者の実名は書かない"></textarea>
     </div>
 
     <div class="modal-actions">
       <button class="btn btn-outline btn-block" onclick="tryClose('recOverlay')">キャンセル</button>
       <button class="btn btn-warn btn-block" onclick="saveRec('pending')">📝 補足待ち</button>
-      <button class="btn btn-success btn-block" onclick="saveRec('done')">✅ 完了</button>
+      <button class="btn btn-success btn-block" onclick="saveRec('done')">✅ 記録済み</button>
     </div>
     <button class="link-btn" id="recClearBtn" onclick="clearRec()">記録を消して予定に戻す</button>
   </div>
@@ -1021,9 +1157,9 @@ function pendingCount() { return new Set([...PENDING, ...INFLIGHT.keys()]).size;
 function updateSyncBadge() {
   const el = $('syncBadge'); if (!el) return;
   const n = pendingCount();
-  if (n) { el.className = 'sync-badge sync-wait'; el.textContent = `⏳ 未送信 ${n}`; }
-  else if (!navigator.onLine) { el.className = 'sync-badge sync-off'; el.textContent = '📴 圏外'; }
-  else { el.className = 'sync-badge sync-ok'; el.textContent = '✓ 送信済み'; }
+  if (n) { el.className = 'sync-badge sync-wait'; el.innerHTML = `⏳<span class="wide"> 未送信</span> ${n}`; }
+  else if (!navigator.onLine) { el.className = 'sync-badge sync-off'; el.innerHTML = '📴<span class="wide"> 圏外</span>'; }
+  else { el.className = 'sync-badge sync-ok'; el.innerHTML = '✓<span class="wide"> 送信済み</span>'; }
 }
 function syncInfo() {
   const n = pendingCount();
@@ -1202,6 +1338,10 @@ function consentState(p) {
   return { expiry, workYM, noticeYM, phase, handoff, stage, r, odd };
 }
 const PHASE_LABEL = { normal:'平常', notice:'予告（来月が作業月）', work:'作業月', expMonth:'期限の月（作業が遅れています）', expired:'期限切れ' };
+const SOON_DAYS = 7;   // 手渡し日・押印日が「近い」とみなす日数（要対応の知らせ・カードの赤で共通）
+// 手渡しが済んでいて期限内なら「遅れています」とは言わない（あとは新しい同意書を待つだけ）
+const waitingNew = st => !!(st.r && st.r.handedAt) && st.phase !== 'expired';
+const phaseLabel = st => waitingNew(st) ? '手渡し済み（新しい同意書の受け取り待ち）' : PHASE_LABEL[st.phase];
 // 予防の警告
 function consentAlerts(p) {
   const t = todayStr(), st = consentState(p), A = [];
@@ -1229,13 +1369,13 @@ function consentAlerts(p) {
     else if (!st.handoff) a('high', `★ 次回診察日（${md(r.examDate)}）より前に訪問予定がありません。書類を手渡しできません`);
     else if (!r.preparedAt) {
       const n = daysBetween(t, st.handoff);
-      if (n <= 7) a(n <= 2 ? 'high' : 'mid', `手渡し日 ${md(st.handoff)}（${n === 0 ? '今日' : 'あと' + n + '日'}）。報告書と依頼書の準備がまだです`, n === 0);
+      if (n <= SOON_DAYS) a(n <= 2 ? 'high' : 'mid', `手渡し日 ${md(st.handoff)}（${n === 0 ? '今日' : 'あと' + n + '日'}）。報告書と依頼書の準備がまだです`, n === 0);
     }
     else if (st.handoff === t) a('high', `今日は書類の手渡し日です（次回診察日 ${md(r.examDate)}）。報告書と依頼書を持っていきます`, true);
   }
   if (r.handedAt) a(st.phase === 'expired' ? 'high' : 'low', `新しい同意書の受け取り待ち（${md(r.handedAt)} 手渡し・期限 ${md(st.expiry)}）`, st.phase === 'expired');
   // 期限を過ぎた日の訪問予定（2週間以内に迫ったもの）
-  const after = visitsRange(addDays(st.expiry, 1), addDays(t, 14)).filter(v => v.pid === p.id);
+  const after = visitsRange(st.expiry < t ? t : addDays(st.expiry, 1), addDays(t, 14)).filter(v => v.pid === p.id);
   if (after.length) a('high', `同意期限 ${md(st.expiry)} を過ぎた日に訪問予定があります：${md(after[0].date)}（あと${daysBetween(t, after[0].date)}日）。新しい同意書の受け取りが必要です`);
   return A;
 }
@@ -1254,20 +1394,81 @@ const isHandoff = v => (HANDOFF[v.date] || []).includes(v.pid);
 function visitConsentBadges(v) {
   const p = ptOf(v.pid), b = [];
   if (v.status === 'off') return b;
-  if (isHandoff(v)) b.push('<span class="badge b-hand">✉ 書類手渡し日</span>');
+  if (isHandoff(v)) b.push('<span class="badge b-hand">✉️ 施術報告書・同意書の手渡し日</span>');
   if (p.consentDate && v.date > ptExpiry(p)) b.push('<span class="badge b-expired">同意期限後</span>');
   return b;
 }
 
+/* ── カードの6項目と色の決まり（日のカード。あとで患者ページ・月の表も、ここだけを読む） ──
+   lv：'g' グレー（ふだん）／'r' 赤の太字（期間に入った）／'ok' 緑の✓（片づいた）
+   色は「今日」の状態で決める（先の日を開いても、今日の時点の色） */
+const mdS = s => { const d = pd(s); return `${d.getMonth()+1}/${d.getDate()}`; };
+function stampMap(ym) {   // その月の押印日（患者ごとの、休みを除いた最後の訪問）
+  const [y, m] = ym.split('-').map(Number), map = new Map();
+  for (const v of monthVisits(y, m)) if (v.isLast && v.status !== 'off') map.set(v.pid, v);
+  return map;
+}
+function cardItems(p, v, stamps) {
+  const t = todayStr(), st = consentState(p), r = st.r || {}, I = [];
+  const it = (label, lv, val, sub = '', subRed = false) => I.push({ label, lv, val, sub, subRed });
+  const soon = date => { const n = daysBetween(t, date); return n === 0 ? ['r', '今日'] : n <= SOON_DAYS ? ['r', `${mdS(date)} あと${n}日`] : ['g', mdS(date)]; };
+  // 1. 前回の経過：知らせではないので、いつもグレー
+  const pr = prevRecord(p.id, v ? v.date : addDays(t, 1));
+  it('前回の経過', 'g', pr ? `${mdS(pr.date)} ${pr.course || '—'}` : '前回なし');
+  if (st.none) {
+    it('同意期限', 'r', '同意日なし');
+    it('施術報告書', 'g', '—'); it('🏥 次回診察日', 'g', '—'); it('✉️ 手渡し日', 'g', '—');
+  } else {
+    // 2. 同意期限：根拠（同意日と、15日まで／16日からのどちらで数えたか）を下に添える
+    const calc = consentExpiry(p.consentDate);
+    const sub = st.expiry !== calc ? `計算 ${mdS(calc)} と違う` : st.odd ? '同意日を確認' : `同意日 ${mdS(p.consentDate)}`;
+    const subRed = st.expiry !== calc || st.odd;
+    if (st.phase === 'expired') it('同意期限', 'r', `${mdS(st.expiry)} 切れた`, sub, subRed);   // 手渡し済みでも、切れたら赤
+    else if (r.handedAt) it('同意期限', 'ok', `✓ ${mdS(st.expiry)} 手渡し済み`, sub, subRed);
+    else if (st.phase === 'expMonth') it('同意期限', 'r', `${mdS(st.expiry)} 期限の月`, sub, subRed);
+    else it('同意期限', 'g', mdS(st.expiry), sub, subRed);
+    // 3. 施術報告書：作る締め切り＝手渡し日（次回診察日より前の最後の訪問）
+    if (r.preparedAt || r.handedAt) it('施術報告書', 'ok', '✓ 準備済み');
+    else if (!r.examDate) it('施術報告書', 'g', '受診日待ち');
+    else if (r.examDate < t) it('施術報告書', 'r', '受診日を過ぎた');
+    else if (!st.handoff) it('施術報告書', 'r', '手渡し日なし');
+    else { const n = daysBetween(t, st.handoff); it('施術報告書', n <= SOON_DAYS ? 'r' : 'g', n === 0 ? '今日まで' : `${mdS(st.handoff)}までに` + (n <= SOON_DAYS ? `（あと${n}日）` : '')); }
+    // 4. 次回診察日：予告の月（期限の2か月前の月）から、未入力なら赤
+    if (r.examDate) it('🏥 次回診察日', r.examDate > st.expiry ? 'r' : 'ok', r.examDate > st.expiry ? `${mdS(r.examDate)} 期限より後` : `✓ ${mdS(r.examDate)}`);
+    else if (r.handedAt) it('🏥 次回診察日', 'ok', '✓ 手渡し済み');
+    else if (st.phase === 'normal') it('🏥 次回診察日', 'g', `${ymLabel(st.noticeYM)}に確認`);
+    else it('🏥 次回診察日', 'r', '要確認');
+    // 5. 手渡し日
+    if (r.handedAt) it('✉️ 手渡し日', 'ok', `✓ ${mdS(r.handedAt)} 済み`);
+    else if (!r.examDate) it('✉️ 手渡し日', 'g', '受診日待ち');
+    else if (r.examDate < t) it('✉️ 手渡し日', 'r', '受診日を過ぎた');
+    else if (!st.handoff) it('✉️ 手渡し日', 'r', '訪問予定なし');
+    else { const [lv, val] = soon(st.handoff); it('✉️ 手渡し日', lv, val); }
+  }
+  // 6. 押印：その月の最後の訪問を記録したら済み
+  const sv = stamps && stamps.get(p.id);
+  if (!sv) it('🖋️ 押印', 'g', '—');
+  else if (isRecorded(sv)) it('🖋️ 押印', 'ok', `✓ ${mdS(sv.date)} 済み`);
+  else if (sv.date < t) it('🖋️ 押印', 'r', `${mdS(sv.date)} 未記録`);
+  else { const [lv, val] = soon(sv.date); it('🖋️ 押印', lv, val); }
+  return I;
+}
+const itemsHTML = items => `<div class="pc-fl">${items.map(x => `<div class="pc-f pf-${x.lv}"><small>${x.label}</small><span>${esc(x.val)}</span>${x.sub ? `<i class="${x.subRed ? 'red' : ''}">${esc(x.sub)}</i>` : ''}</div>`).join('')}</div>`;
+
 /* ───────── 月移動 ───────── */
 // 表示：日／週（開いた時はここ）／月
 let view = 'week', curDate = todayStr(), loOpen = false;
+// 週の中の切り替え：now＝今週（開いたときは必ずここ）／all＝全予約（毎週の基本の予定）／open＝空き
+let weekMode = 'now';
+function setWeekMode(m) { weekMode = m; render(); }
+const isBase = () => view === 'week' && weekMode !== 'now';
 function setView(v, date) {
-  view = v;
+  view = v; weekMode = 'now';
   if (date) curDate = date;
   render(); window.scrollTo(0, 0);
 }
 function step(d) {
+  if (isBase()) return;   // 基本の予定には日付がないので、前後の週はない
   if (view === 'day') curDate = addDays(curDate, d);
   else if (view === 'week') curDate = addDays(curDate, 7 * d);
   else {
@@ -1279,7 +1480,7 @@ function step(d) {
   }
   render();
 }
-function goToday() { curDate = todayStr(); render(); }
+function goToday() { weekMode = 'now'; curDate = todayStr(); render(); }
 const weekStart = date => addDays(date, -((pd(date).getDay() + 6) % 7));   // 月曜はじまり
 function visitsOn(date) {
   const d = pd(date);
@@ -1302,15 +1503,22 @@ function render() {
   const today = todayStr();
   if (view === 'day') {
     const d = pd(curDate);
-    $('monthLabel').textContent = `${curDate === today ? '今日 ' : ''}${d.getMonth()+1}月${d.getDate()}日(${DAYS[d.getDay()]})`;
+    $('monthLabel').innerHTML = `<span class="narrow">${md(curDate)}</span><span class="wide">${curDate === today ? '今日 ' : ''}${d.getMonth()+1}月${d.getDate()}日(${DAYS[d.getDay()]})</span>`;
+  } else if (isBase()) {
+    $('monthLabel').innerHTML = '<span class="narrow">毎週</span><span class="wide">基本の予定（毎週）</span>';
   } else if (view === 'week') {
     const ws = weekStart(curDate), we = addDays(ws, 6);
     const md2 = x => `${pd(x).getMonth()+1}/${pd(x).getDate()}`;
-    $('monthLabel').textContent = `${md2(ws)}〜${md2(we)}`;
-  } else $('monthLabel').textContent = `${curY}年${curM}月`;
+    $('monthLabel').innerHTML = `${md2(ws)}〜<span class="narrow">${ymOf(ws) === ymOf(we) ? pd(we).getDate() : md2(we)}</span><span class="wide">${md2(we)}</span>`;
+  } else $('monthLabel').innerHTML = `<span class="narrow">${curY}/${curM}</span><span class="wide">${curY}年${curM}月</span>`;
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  $('wkSegIn').style.display = view === 'week' ? '' : 'none';
+  document.querySelectorAll('.wk-seg button').forEach(b => b.classList.toggle('on', b.dataset.w === weekMode));
+  document.querySelectorAll('.hdr-row .mnav-btn').forEach(b => { b.style.visibility = isBase() ? 'hidden' : ''; });
+  $('weekSec').classList.toggle('base', isBase());
   const isM = view === 'month';
   $('monthSummary').style.display = isM ? '' : 'none';
+  $('toolbar').style.display = isM ? '' : 'none';
   $('calViewBtn').style.display = isM ? '' : 'none';
   $('calViewBtn').textContent = calViewOpen ? '📋 一覧' : '📅 カレンダー';
   $('stampBtn').style.display = isM && calViewOpen ? '' : 'none';
@@ -1342,7 +1550,7 @@ function collectTodo() {
   const consent = S.patients.flatMap(consentAlerts);
   const lo = leftovers();
   const t = todayStr();
-  const stamps = stampList().filter(v => v.date >= t && daysBetween(t, v.date) <= 7);
+  const stamps = stampList().filter(v => v.date >= t && daysBetween(t, v.date) <= SOON_DAYS);
   // 施術録から取り込んだのに区が空欄の患者（取り込みは止めず「未設定」で受け付けている）
   const noArea = S.patients.filter(p => isImported(p) && !p.area);
   return { consent, lo, stamps, noArea, urgent: consent.filter(x => x.urgent).length,
@@ -1356,7 +1564,7 @@ function renderAlertBar() {
   if (cn) sub.push(`同意 ${cn}`);
   if (T.lo.length) sub.push(`やり残し ${T.lo.length}`);
   if (T.noArea.length) sub.push(`区空欄 ${T.noArea.length}`);
-  if (T.stamps.length) sub.push(`🖋押印 7日内 ${T.stamps.length}`);
+  if (T.stamps.length) sub.push(`🖋️押印 ${SOON_DAYS}日内 ${T.stamps.length}`);
   el.className = 'alert-bar ' + (T.urgent ? 'ab-high' : n ? 'ab-mid' : 'ab-ok');
   el.innerHTML = T.urgent ? `<span>🔴 今すぐ ${T.urgent}件</span><span class="ab-sub">要対応 ${n}件・${sub.join('・')} ›</span>`
     : n ? `<span>要対応 ${n}件</span><span class="ab-sub">${sub.join('・')} ›</span>`
@@ -1375,7 +1583,7 @@ function openTodo() {
   html += sec('🟡 早めに（同意書・報告書）', cItems('mid'));
   html += sec('🟠 要注意（患者の区）', T.noArea.map(p => item('mid', `closeOv('todoOverlay');openPatient('${p.id}')`, ptLabel(p), `${esc(p.id)}：区が空欄です。施術録で入力してください`)).join(''));
   html += sec('📝 やり残し（先月と今月）', T.lo.map(v => item('mid', `openLeftover('${v.id}')`, who(v.pid), `${md(v.date)} ${v.time}　${v.status === 'pending' ? '補足待ち' : '未記録'}`)).join(''));
-  html += sec('🖋 今月の押印日（各患者の最終訪問）', stampList().map(v => item('stamp', `closeOv('todoOverlay');setView('day','${v.date}')`, who(v.pid),
+  html += sec('🖋️ 今月の押印日（各患者の最終訪問）', stampList().map(v => item('stamp', `closeOv('todoOverlay');setView('day','${v.date}')`, who(v.pid),
     `${md(v.date)} ${v.time}${v.date < t ? (isRecorded(v) ? '　✅ 済' : '　⚠️ 未記録') : v.date === t ? '　今日' : `　あと${daysBetween(t, v.date)}日`}`)).join(''));
   html += sec('🔵 お知らせ', cItems('low'));
   $('todoBody').innerHTML = html || '<div class="empty">要対応はありません</div>';
@@ -1409,7 +1617,7 @@ function renderEntries(list) {
   const es = list.slice().sort((a, b) => (grp(a) - grp(b)) || cmpDate(a, b));
   const el = $('entriesList');
   if (!es.length) { el.innerHTML = '<div class="empty">予定がありません。患者ページの「🔁 通い方を変える」で毎週の曜日と時刻を入れてください。</div>'; return; }
-  const titles = ['やり残し（今日まで）','今後の予定','完了','休み（キャンセル）'];
+  const titles = ['やり残し（今日まで）','今後の予定','記録済み','休み（キャンセル）'];
   let html = '', g = -1;
   for (const v of es) {
     if (grp(v) !== g) { g = grp(v); html += `<div class="grp-title">${titles[g]}</div>`; }
@@ -1424,7 +1632,7 @@ function buildCardHTML(v, showDate, big) {
   if (v.status !== 'off' && v.nth) badges.push(v.nth >= HALF_FROM
     ? `<span class="badge b-half">${v.nth}回目・半額</span>`
     : `<span class="badge b-count">${v.nth}回目</span>`);
-  if (v.status !== 'off' && v.isLast) badges.push('<span class="badge b-stamp">🖋 押印</span>');
+  if (v.status !== 'off' && v.isLast) badges.push('<span class="badge b-stamp">🖋️ 押印</span>');
   if (v.origDate) badges.push(`<span class="badge b-move">振替（元 ${md(v.origDate)}）</span>`);
   if (!v.fixed && !v.origDate && v.status === 'planned') badges.push('<span class="badge b-extra">臨時</span>');
   if (v.status === 'off') badges.push('<span class="badge b-off">休み</span>');
@@ -1474,7 +1682,14 @@ const ptColor = pid => {
   const area = ptOf(pid).area, a = AREAS[area], c = a ? a[1] : '#5c5a56';
   return { c, bg: mixW(c, 0.38), tc: area === '中' ? '#333' : '#fff' };
 };
-const DAY_H = 64, WEEK_H = 44;   // 1時間あたりの高さ(px)
+const WEEK_H = 44;   // 1時間あたりの高さ(px)：週はこれを元に、画面の高さに合わせて伸び縮みさせる
+// 週の1時間の高さ：画面の頭・曜日の行を除いた残りに、1週間が全部入るように（読めなくなる前に36で止める）
+function weekH(hours) {
+  const top = $('weekSec').getBoundingClientRect().top + (window.scrollY || 0) + 38;   // 38＝切り替えの行
+  const avail = (window.innerHeight || 0) - top - 72 - 22 - 20;   // 72＝曜日の行、22＝受診の行（どの週も同じ高さ）、20＝下の余白
+  return avail > 0 ? Math.max(36, Math.min(90, Math.floor(avail / hours))) : WEEK_H;
+}
+window.addEventListener('resize', () => { if (view !== 'day' && !document.querySelector('.overlay.open')) scheduleRender(); });
 const hm = m => `${Math.floor(m / 60)}:${zp(m % 60)}`;
 function tlRange(list) {
   let s = 8 * 60, e = 18 * 60;
@@ -1513,43 +1728,97 @@ function tlClick(ev, date, s, H) {
 const openAct = v => v.status === 'off' ? `openMove('${v.id}')` : `openRec('${v.id}')`;
 const blkPos = (it, s, H) => `top:${(it.s - s) / 60 * H + 1}px;height:${Math.max(visitMin() / 60 * H - 2, 22)}px;left:calc(${it.lane / it.n * 100}% + 2px);width:calc(${100 / it.n}% - 4px)`;
 
+// 日：患者ごとのカードを時間の順に（今日の訪問を回すための台帳）。カードを押す＝記録の入力
+const ST_WORD = { planned:'⬜ 未記録', pending:'📝 補足待ち', done:'✅ 記録済み', off:'💤 休み' };
+function dayCardHTML(v, stamps) {
+  const p = ptOf(v.pid), off = v.status === 'off', b = [];
+  if (!off && v.nth) b.push(v.nth >= HALF_FROM ? `<span class="badge b-half">今月${v.nth}回目・半額</span>` : `<span class="badge b-count">今月${v.nth}回目</span>`);
+  if (!off && v.isLast) b.push('<span class="badge b-stamp">🖋️ 押印</span>');
+  if (v.origDate) b.push(`<span class="badge b-move">振替（元 ${md(v.origDate)}）</span>`);
+  if (!v.fixed && !v.origDate && v.status === 'planned') b.push('<span class="badge b-extra">臨時</span>');
+  if (isUnsent(v)) b.push('<span class="badge b-unsent">⏳ 未送信</span>');
+  b.push(...visitConsentBadges(v));
+  const now = isRecorded(v) ? [v.course ? `経過 ${v.course}` : '', vitalsText(v.vitals)].filter(Boolean).join('　') : '';
+  const canMove = v.status === 'planned' || off;
+  return `<div class="pcard st-${v.status}" style="--c:${ptColor(v.pid).c}" onclick="${openAct(v)}">
+    <div class="pc-h"><span class="pc-t">${esc(v.time)}</span><span class="pc-nm">${ptLabel(p)}</span>${b.join('')}<span class="pc-st">${ST_WORD[v.status]}</span></div>
+    ${off ? '' : itemsHTML(cardItems(p, v, stamps))}
+    ${now ? `<div class="pc-now">今回：${esc(now)}</div>` : ''}
+    ${canMove ? `<div class="pc-f2"><button class="pc-mv" onclick="event.stopPropagation();openMove('${v.id}')">🔁 振替・休み</button></div>` : ''}
+  </div>`;
+}
+// 日の画面の上：その週の7日（押すとその日へ）
+function weekStrip(date) {
+  const today = todayStr(), ws = weekStart(date);
+  return `<div class="wstrip">${[...Array(7)].map((_, i) => {
+    const x = addDays(ws, i), dow = pd(x).getDay(), n = visitsOn(x).filter(v => v.status !== 'off').length;
+    return `<button class="ws-d${x === date ? ' sel' : ''}${x === today ? ' today' : ''}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}" onclick="setView('day','${x}')">${DAYS[dow]}<b>${pd(x).getDate()}</b><small>${n ? n + '件' : '—'}</small></button>`;
+  }).join('')}</div>`;
+}
 function renderDay() {
-  const today = todayStr();
   const list = visitsOn(curDate), act = list.filter(v => v.status !== 'off');
   const rec = act.filter(isRecorded).length, pend = act.filter(v => v.status === 'pending').length;
-  let html = '';
-  html += examTag(curDate);
+  const stamps = stampMap(curDate.slice(0, 7));
+  let html = weekStrip(curDate) + examTag(curDate);
   html += `<div class="day-sum"><span>訪問 <b>${act.length}</b>件</span><span>記録済み <b>${rec}</b>/${act.length}</span><span>補足待ち <b>${pend}</b></span></div>`;
-  const [s, e] = tlRange(list), H = DAY_H;
-  const blocks = layoutLanes(list).map(it => {
-    const v = it.v, p = ptOf(v.pid), c = ptColor(v.pid);
-    const icon = { planned:'⬜', pending:'📝', done:'✅', off:'💤' }[v.status];
-    const b = [];
-    if (v.status !== 'off' && v.nth) b.push(v.nth >= HALF_FROM ? `<span class="badge b-half">${v.nth}回目</span>` : `<span class="badge b-count">${v.nth}回目</span>`);
-    if (v.status !== 'off' && v.isLast) b.push('<span class="badge b-stamp">🖋押印</span>');
-    if (v.origDate) b.push(`<span class="badge b-move">振替</span>`);
-    if (v.status === 'off') b.push('<span class="badge b-off">休み</span>');
-    if (v.status === 'pending') b.push('<span class="badge b-pending">補足待ち</span>');
-    if (isUnsent(v)) b.push('<span class="badge b-unsent">⏳ 未送信</span>');
-    b.push(...visitConsentBadges(v));
-    const pr = v.status === 'planned' ? prevRecord(v.pid, v.date) : null;
-    const canMove = v.status === 'planned' || v.status === 'off';
-    return `<div class="tl-blk st-${v.status}${v.status !== 'off' && v.isLast ? ' stamp' : ''}" style="${blkPos(it, s, H)};--c:${c.c};--bg:${c.bg}" onclick="${openAct(v)}">
-      <div class="tl-l1"><b>${esc(v.time)}</b><span class="nm">${ptLabel(p)}</span><span>${icon}</span>${canMove ? `<button class="tl-mv" onclick="event.stopPropagation();openMove('${v.id}')" title="振替・休み">🔁</button>` : ''}</div>
-      <div class="tl-l2">${b.join('')}${pr ? `<span class="tl-prev">前回 ${esc(pr.course || '—')}</span>` : ''}${isRecorded(v) && v.course ? `<span>経過 ${esc(v.course)}</span>` : ''}</div>
-    </div>`;
-  }).join('');
-  html += `<div class="tl" style="height:${(e - s) / 60 * H}px">${hourLines(s, e, H)}${curDate === today ? nowLine(s, e, H) : ''}
-    <div class="tl-col" style="left:30px;right:4px" onclick="tlClick(event,'${curDate}',${s},${H})">${blocks}</div></div>
-    <div class="tl-hint">予定をタップ＝記録　／　空いている時間をタップ＝予定追加</div>`;
+  html += list.length ? `<div class="pcards">${list.map(v => dayCardHTML(v, stamps)).join('')}</div>`
+    : '<div class="empty">この日の予定はありません。予定を足すときは、日付の横の「＋」を押してください。</div>';
+  html += '<div class="tl-hint">カードを押す＝記録の入力　／　予定を足す＝日付の横の「＋」</div>';
   $('dayList').innerHTML = html;
 }
 
+// 週の総件数の色：少ない＝赤／中くらい＝黄／多い＝緑。境目は設定で変えられる
+const weekMid = () => Number(S.master.weekMid) || 30, weekMany = () => Number(S.master.weekMany) || 40;
+const weekLv = n => n >= weekMany() ? 'many' : n >= weekMid() ? 'mid' : 'few';
+// 全予約：今日の時点で有効な基本の予定を、曜日ごとに。日付がないので、押しても何も起きない
+const baseSlots = dow => { const t = todayStr(); return S.patients.flatMap(p => slotsOn(p, t).filter(sl => sl.dow === dow).map(sl => ({ pid: p.id, date: '', time: sl.time, status: 'planned' }))).sort(cmpDate); };
+// 空き：1日の範囲（設定）の中で、予定と予定のあいだが、決めた分数（設定）以上あいている所。1件の長さは「1回の訪問の目安」
+// まるごと空いている日も出す（12/15 tom：特別にその日に回ることもあるため、隠さない）
+const openMin = () => Number(S.master.openMin) || 60, openFrom = () => toMin(S.master.openFrom || '08:30'), openTo = () => toMin(S.master.openTo || '18:00');
+function openGaps(list) {
+  const out = [], end = v => toMin(v.time) + visitMin(), to = openTo();
+  const add = (a, b) => { if (b - a >= openMin()) out.push({ a, b }); };
+  let cur = openFrom();
+  for (const v of list.slice().sort(cmpDate)) { add(cur, Math.min(toMin(v.time), to)); cur = Math.max(cur, end(v)); }
+  add(cur, to);
+  for (const g of out) {   // すぐ前（いちばん遅く終わる予定）と、すぐ後ろ（いちばん早く始まる予定）
+    const pre = list.filter(v => end(v) <= g.a), post = list.filter(v => toMin(v.time) >= g.b);
+    const pe = Math.max(...pre.map(end)), ps = Math.min(...post.map(v => toMin(v.time)));
+    g.near = [...pre.filter(v => end(v) === pe), ...post.filter(v => toMin(v.time) === ps)];
+  }
+  return out;
+}
+// 区の色のガイド：予定の箱と同じ塗り（中の色＋左の帯）の横長のバーに、区の1文字と、毎週の予約の件数
+// 10区はいつも出す（0件も）。市外と区の空欄は、その予約があるときだけ出す（足した数が左上の件数と合うように）
+// 今週の「受診の行」と同じ場所・同じ高さに置くので、表は動かない
+function areaGuide(list) {
+  const n = {};
+  for (const v of list) { const a = ptOf(v.pid).area, k = AREAS[a] ? a : ''; n[k] = (n[k] || 0) + 1; }
+  const bar = (k, label, name, c) => `<span title="${name}" style="--c:${c};--bg:${mixW(c, 0.38)}">${label}<i>${n[k] || 0}</i></span>`;
+  return Object.entries(AREAS).filter(([k]) => k !== '市外' || n[k]).map(([k, a]) => bar(k, k === '市外' ? '外' : k, a[0], a[1])).join('')
+    + (n[''] ? bar('', '？', '区が空欄', '#5c5a56') : '');
+}
+function renderBase() {
+  const dows = [1, 2, 3, 4, 5, 6, 0], lists = dows.map(baseSlots), open = weekMode === 'open', gaps = open ? lists.map(openGaps) : [];
+  let [s, e] = tlRange(lists.flat());
+  s = Math.min(s, Math.floor(openFrom() / 60) * 60); e = Math.max(e, Math.ceil(openTo() / 60) * 60);   // 全予約と空きで、表の時間の範囲をそろえる
+  const H = weekH((e - s) / 60), total = lists.flat().length;   // 空きの画面でも、数字は予約の件数（空きに何件入るかは場所や長さで変わるので、数にしない。12/15 tom）
+  const head = dows.map((dow, i) => { const n = lists[i].length; return `<div class="wg-day${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}"><br><b>${DAYS[dow]}</b><small>${n ? n + '件' : '—'}</small></div>`; }).join('');
+  const cols = lists.map((l, i) => {
+    const show = open ? l.filter(v => gaps[i].some(g => g.near.includes(v))) : l;   // 空きでは、空きのすぐ前と後ろの予定だけ
+    return `<div class="wg-col">${(gaps[i] || []).map(g => `<div class="wg-open" style="top:${(g.a - s) / 60 * H + 2}px;height:${(g.b - g.a) / 60 * H - 4}px"><span>${hm(g.a)}–<wbr>${hm(g.b)}</span></div>`).join('')}${layoutLanes(show).map(it => { const p = ptOf(it.v.pid), c = ptColor(p.id);
+    return `<div class="tl-blk wk${it.n > 1 ? ' nar' : ''} st-planned" style="${blkPos(it, s, H)};--c:${c.c};--bg:${c.bg}">
+        <div class="nm"><span class="wide">${esc(p.id)} </span>${esc(p.name)}</div><div class="tm">${esc(it.v.time)}</div></div>`; }).join('')}</div>`; }).join('');
+  $('weekList').innerHTML = `<div class="wg-head"><div class="wg-day wg-total ${weekLv(total)}"><span style="letter-spacing:0">毎週</span><b>${total}</b><small>件</small></div>${head}</div>
+    <div class="wg-exrow wg-guide">${areaGuide(lists.flat())}</div>
+    <div class="wg-body" style="height:${(e - s) / 60 * H}px">${hourLines(s, e, H)}<div class="wg-cols">${cols}</div></div>`;
+}
 function renderWeek() {
+  if (isBase()) return renderBase();
   const today = todayStr(), ws = weekStart(curDate);
   const days = [...Array(7)].map((_, i) => addDays(ws, i));
   const lists = days.map(visitsOn);
-  const [s, e] = tlRange(lists.flat()), H = WEEK_H;
+  const [s, e] = tlRange(lists.flat()), H = weekH((e - s) / 60);
   const head = days.map((d, i) => {
     const dow = pd(d).getDay(), n = lists[i].filter(v => v.status !== 'off').length;
     return `<div class="wg-day${d === today ? ' today' : dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}" onclick="setView('day','${d}')">${DAYS[dow]}<b>${pd(d).getDate()}</b><small>${n ? n + '件' : '—'}</small></div>`;
@@ -1558,18 +1827,20 @@ function renderWeek() {
     const blocks = layoutLanes(lists[i]).map(it => {
       const v = it.v, p = ptOf(v.pid), c = ptColor(v.pid);
       const half = v.status !== 'off' && v.nth >= HALF_FROM;
-      return `<div class="tl-blk wk st-${v.status}${half ? ' half' : ''}${v.status !== 'off' && v.isLast ? ' stamp' : ''}" style="${blkPos(it, s, H)};--c:${c.c};--bg:${c.bg}" onclick="${openAct(v)}">
-        <div class="nm">${v.status !== 'off' && v.isLast ? '🖋' : ''}${isHandoff(v) ? '✉' : ''}${esc(p.name)}</div><div class="tm">${esc(v.time)}${v.status === 'done' ? ' ✅' : v.status === 'pending' ? ' 📝' : ''}${isUnsent(v) ? ' ⏳' : ''}</div>
+      const mk1 = (v.status !== 'off' && v.isLast ? '🖋️' : '') + (isHandoff(v) ? '✉️' : '');
+      const mk2 = (v.status === 'done' ? ' ✅' : v.status === 'pending' ? ' 📝' : '') + (isUnsent(v) ? ' ⏳' : '');
+      return `<div class="tl-blk wk${it.n > 1 ? ' nar' : ''}${v.status === 'planned' && v.date < today ? ' miss' : ''} st-${v.status}${half ? ' half' : ''}${v.status !== 'off' && v.isLast ? ' stamp' : ''}" style="${blkPos(it, s, H)};--c:${c.c};--bg:${c.bg}" onclick="${openAct(v)}">
+        <div class="nm">${it.n > 1 ? '' : mk1}<span class="wide">${esc(p.id)} </span>${esc(p.name)}</div><div class="tm">${esc(v.time)}${it.n > 1 ? '' : mk2}</div>${it.n > 1 && (mk1 || mk2) ? `<div class="mk">${mk1}${mk2}</div>` : ''}
       </div>`;
     }).join('');
-    const ex = (EXAMS[d] || []).map(pid => `🏥${esc(ptOf(pid).name)}`).join(' ');
-    return `<div class="wg-col${d === today ? ' today' : ''}" onclick="tlClick(event,'${d}',${s},${H})">${ex ? `<div class="wg-exam" onclick="event.stopPropagation();setView('day','${d}')">${ex}</div>` : ''}${blocks}${d === today ? nowLine(s, e, H) : ''}</div>`;
+    return `<div class="wg-col${d === today ? ' today' : ''}" onclick="tlClick(event,'${d}',${s},${H})">${blocks}${d === today ? nowLine(s, e, H) : ''}</div>`;
   }).join('');
-  const total = lists.flat().filter(v => v.status !== 'off');
-  $('weekList').innerHTML = `<div class="day-sum"><span>この週 訪問 <b>${total.length}</b>件</span><span>記録済み <b>${total.filter(isRecorded).length}</b></span></div>
-    <div class="wg-head"><div></div>${head}</div>
-    <div class="wg-body" style="height:${(e - s) / 60 * H}px">${hourLines(s, e, H)}<div class="wg-cols">${cols}</div></div>
-    <div class="tl-hint">曜日をタップ＝その日を表示　／　予定をタップ＝記録　／　空き時間をタップ＝予定追加</div>`;
+  const total = lists.flat().filter(v => v.status !== 'off').length;
+  $('weekList').innerHTML = `<div class="wg-head"><div class="wg-day wg-total ${weekLv(total)}">🏠🚙<b>${total}</b><small>件</small></div>${head}</div>
+    <div class="wg-exrow"><div>🏥</div>${days.map(d => { const ex = EXAMS[d] || [];   // 2人まで＝区の色とイニシャル／3人以上＝人数だけ
+      if (ex.length > 2) return `<div class="wg-ex" style="--c:#475569;--bg:#fff" onclick="setView('day','${d}')">${ex.length}名</div>`;
+      return ex.length ? `<div class="wg-exs">${ex.map(pid => { const c = ptColor(pid); return `<div class="wg-ex" style="--c:${c.c};--bg:${c.bg}" onclick="openPatient('${esc(pid)}')">${esc(ptOf(pid).name)}</div>`; }).join('')}</div>` : '<div></div>'; }).join('')}</div>
+    <div class="wg-body" style="height:${(e - s) / 60 * H}px">${hourLines(s, e, H)}<div class="wg-cols">${cols}</div></div>`;
 }
 
 function renderPatients(list) {
@@ -1585,7 +1856,7 @@ function renderPatients(list) {
         <button class="act-btn" onclick="event.stopPropagation();openPtModal('${esc(p.id)}')">✏️</button>
       </div>
       <div class="tmpl-detail">${esc(slots)}</div>
-      <div class="tmpl-detail">同意期限 ${st.none ? '—' : md(st.expiry)}（${st.none ? '未入力' : PHASE_LABEL[st.phase]}）　今月 ${n}回${n >= HALF_FROM ? ' <span class="badge b-half">半額あり</span>' : ''}</div>
+      <div class="tmpl-detail">同意期限 ${st.none ? '—' : md(st.expiry)}（${st.none ? '未入力' : phaseLabel(st)}）　今月 ${n}回${n >= HALF_FROM ? ' <span class="badge b-half">半額あり</span>' : ''}</div>
       ${al.length ? `<div class="tmpl-detail" style="color:var(--danger);font-weight:700">⚠️ ${esc(al[0].text)}${al.length > 1 ? ` ほか${al.length - 1}件` : ''}</div>` : ''}
     </div>`;
   }).join('');
@@ -1604,42 +1875,44 @@ function toggleCalView() {
   $('calViewBtn').textContent = calViewOpen ? '📋 一覧' : '📅 カレンダー';
   render();
 }
+// 午前・午後の達成バー：件数の数だけ塗り、塗った全部を同じ色にする
+// 目標の半分まで＝赤／半分を超えた＝黄／目標に届いた＝緑。⭐️は目標を「超えた」ときだけ（緑＝達成と区別する。12/15 tom）
+const goalAm = () => Number(S.master.goalAm) || 3, goalPm = () => Number(S.master.goalPm) || 5;
+const isAm = v => toMin(v.time) < 12 * 60;
+const goalLv = (n, goal) => n >= goal ? 'many' : n > goal / 2 ? 'mid' : 'few';
+const gaugeHTML = (n, goal, cols) => `<div class="gauge ${goalLv(n, goal)}" style="grid-template-columns:repeat(${cols},1fr)">${Array.from({ length: goal }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div>`;
+const calHalf = (n, goal, cols) => `<div class="mg-h">${gaugeHTML(n, goal, cols)}<span class="mg-n${n ? '' : ' zero'}">${n}</span><span class="mg-s">${n > goal ? '★' : ''}</span></div>`;
+// 午前・午後の行の高さ：1か月が1画面に入るように、画面の高さに合わせる
+function monthHalfH(weeks) {
+  const top = $('calBody').getBoundingClientRect().top + (window.scrollY || 0);
+  const avail = (window.innerHeight || 0) - top - 6 - 22 - 10;   // 6＝上の余白、22＝曜日の行、10＝下の余白
+  return Math.max(26, Math.min(44, Math.floor((avail / weeks - 24 - 18 - 2) / 2)));   // 24＝日付、18＝印
+}
 function renderCalendar(list) {
-  const tbody = $('calBody');
-  tbody.innerHTML = '';
-  const today = todayStr();
-  const first = new Date(curY, curM-1, 1);
+  const today = todayStr(), first = new Date(curY, curM-1, 1);
   const weeks = Math.ceil((first.getDay() + new Date(curY, curM, 0).getDate()) / 7);
-  // 各患者の「最終日の1つ前」の訪問
-  const secondLast = new Set(Object.values(list.filter(v => v.status !== 'off').sort(cmpDate)
-    .reduce((m, v) => ((m[v.pid] ||= []).push(v), m), {})).map(a => a.length > 1 ? a[a.length - 2].id : null).filter(Boolean));
+  const gA = goalAm(), gP = goalPm(), cols = Math.max(gA, gP);   // 1ます＝1件。午前と午後で、ますの大きさをそろえる
+  const live = list.filter(v => v.status !== 'off').sort(cmpDate);
+  // 押印モード：各患者の最終日と、その1つ前の訪問だけを、名前で出す
+  const secondLast = new Set(Object.values(live.reduce((m, v) => ((m[v.pid] ||= []).push(v), m), {})).map(a => a.length > 1 ? a[a.length - 2].id : null).filter(Boolean));
+  const stampChips = vs => vs.filter(v => v.isLast || secondLast.has(v.id)).map(v => `<span class="cal-chip ${v.isLast ? 'stamp' : 'stamp2'}">${v.isLast ? '🖋️' : ''}${esc(ptOf(v.pid).name)}</span>`).join('');
+  let html = `<div class="mg-row"><div></div>${DAYS.map((x, i) => `<div class="mg-hd${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${x}</div>`).join('')}</div>`;
   for (let w = 0; w < weeks; w++) {
-    const tr = document.createElement('tr');
+    html += `<div class="mg-row${w ? '' : ' first'}"><div class="mg-ax">${stampMode ? '' : '<div class="mg-top"></div><div class="mg-h">午前</div><div class="mg-h">午後</div>'}</div>`;
     for (let dow = 0; dow < 7; dow++) {
-      const d = new Date(curY, curM-1, 1 - first.getDay() + w*7 + dow);
-      const dStr = ds(d), inMonth = d.getMonth() === curM-1;
-      const td = document.createElement('td');
-      td.className = 'cal-cell' + (inMonth ? '' : ' other-month') + (dStr === today ? ' is-today' : '')
-        + (dow === 0 ? ' is-sun' : '') + (dow === 6 ? ' is-sat' : '');
-      let html = `<div class="cal-day-num">${d.getDate()}</div>`;
-      if (inMonth) {
-        for (const pid of EXAMS[dStr] || []) html += `<span class="cal-exam">🏥${esc(ptOf(pid).name)}受診</span>`;
-        for (const v of list.filter(v => v.date === dStr).sort(cmpDate)) {
-          const live = v.status !== 'off';
-          const stamp = live && v.isLast, stamp2 = live && secondLast.has(v.id);
-          if (stampMode && !stamp && !stamp2) continue;   // 押印モード：最終日と前回日だけ
-          const c = ptColor(v.pid);
-          const cls = ['cal-chip', 'cs-' + v.status, live && v.nth >= HALF_FROM ? 'cal-chip-half' : '',
-            stamp ? 'stamp' : stampMode && stamp2 ? 'stamp2' : '', isHandoff(v) ? 'hand' : ''].join(' ');
-          html += `<span class="${cls}" style="--c:${c.c};--bg:${c.bg};--tc:${c.tc}">${stamp ? '🖋' : ''}${isHandoff(v) ? '✉' : ''}${esc(ptOf(v.pid).name)}</span>`;
-        }
-        td.onclick = () => setView('day', dStr);
-      }
-      td.innerHTML = html;
-      tr.appendChild(td);
+      const d = new Date(curY, curM-1, 1 - first.getDay() + w*7 + dow), dStr = ds(d);
+      const top = `<div class="mg-top"><span class="mg-d">${d.getDate()}</span></div>`, wk = dow === 0 ? ' sun' : dow === 6 ? ' sat' : '';
+      if (d.getMonth() !== curM-1) { html += `<div class="mg-c oth">${top}</div>`; continue; }
+      const vs = live.filter(v => v.date === dStr), am = vs.filter(isAm).length;
+      const mark = (ic, n) => n ? `<span>${ic}${n}</span>` : '';
+      html += `<div class="mg-c${wk}${dStr === today ? ' tdy' : ''}" onclick="setView('day','${dStr}')">${top}${stampMode ? `<div class="mg-st">${stampChips(vs)}</div>`
+        : calHalf(am, gA, cols) + calHalf(vs.length - am, gP, cols)
+          + `<div class="mg-m">${mark('🏥', (EXAMS[dStr] || []).length)}${mark('✉️', vs.filter(isHandoff).length)}${mark('🖋️', vs.filter(v => v.isLast).length)}</div>`}</div>`;
     }
-    tbody.appendChild(tr);
+    html += '</div>';
   }
+  $('calBody').innerHTML = html;
+  $('calBody').style.setProperty('--hh', monthHalfH(weeks) + 'px');
 }
 function openDayPopup(dStr) {
   currentDayPopupDate = dStr;
@@ -1676,9 +1949,9 @@ function openRec(id) {
   $('recSub').innerHTML = [
     mv.nth ? (mv.nth >= HALF_FROM ? `<span class="badge b-half">今月${mv.nth}回目・半額</span>` : `<span class="badge b-count">今月${mv.nth}回目</span>`) : '',
     `<span class="badge b-extra" id="recTotal">通算${DB.histLoaded(v.pid) ? totalNth(v) : '…'}回目</span>`,
-    mv.isLast ? '<span class="badge b-stamp">🖋 今月最終・押印</span>' : '',
+    mv.isLast ? '<span class="badge b-stamp">🖋️ 今月最終・押印</span>' : '',
     (() => { if (!p.consentDate) return '<span class="badge b-expired">同意日 未入力</span>'; const st = consentState(p);
-      return `<span class="badge ${['work', 'expMonth', 'expired'].includes(st.phase) ? 'b-consent' : 'b-extra'}">同意 ${md(p.consentDate)}〜期限 ${md(st.expiry)}${st.phase !== 'normal' ? '・' + PHASE_LABEL[st.phase].replace(/（.*）/, '') : ''}</span>`; })(),
+      return `<span class="badge ${['work', 'expMonth', 'expired'].includes(st.phase) ? 'b-consent' : 'b-extra'}">同意 ${md(p.consentDate)}〜期限 ${md(st.expiry)}${st.phase !== 'normal' ? '・' + phaseLabel(st).replace(/（.*）/, '') : ''}</span>`; })(),
     ...visitConsentBadges(v),
     `<button class="btn btn-outline btn-sm" style="padding:2px 10px" onclick="openPatient('${esc(p.id)}')">患者ページ</button>`,
   ].join('');
@@ -1697,6 +1970,10 @@ function openRec(id) {
   renderVitals();
   $('recMemo').value = draft.memo || '';
   $('recStory').value = draft.story || '';
+  // 前回の本当の記録：入力欄には写さず、読むだけの箱で（ふだんはたたむ）
+  const ps = $('recPrevStory');
+  ps.open = false; ps.style.display = pr && pr.story ? '' : 'none';
+  if (pr && pr.story) { $('recPrevStorySum').textContent = `前回 ${md(pr.date)} の本当の記録を見る`; $('recPrevStoryText').textContent = pr.story; }
   renderCourse(pr?.course);
   renderTr();
   $('recClearBtn').style.display = isNew ? 'none' : '';
@@ -1960,7 +2237,7 @@ function saveRec(status) {
   S.visits[draft.id] = draft;
   save();
   closeRec();
-  toast(status === 'done' ? '完了しました ✓' : '補足待ちで保存しました 📝');
+  toast(status === 'done' ? '記録済みで保存しました ✓' : '補足待ちで保存しました 📝');
   render();
 }
 function clearRec() {
@@ -2120,7 +2397,7 @@ function renderPP() {
       <dt>同意日</dt><dd>${ymd(p.consentDate)}</dd>
       <dt>期限</dt><dd><b>${ymd(st.expiry)}</b></dd>
       <dt>予告／作業月</dt><dd>${ymLabel(st.noticeYM)} ／ <b>${ymLabel(st.workYM)}</b></dd>
-      <dt>いま</dt><dd><b style="color:${st.phase === 'normal' ? 'var(--success)' : st.phase === 'notice' ? 'var(--primary)' : 'var(--danger)'}">${PHASE_LABEL[st.phase]}</b></dd>
+      <dt>いま</dt><dd><b style="color:${st.phase === 'normal' || waitingNew(st) ? 'var(--success)' : st.phase === 'notice' ? 'var(--primary)' : 'var(--danger)'}">${phaseLabel(st)}</b></dd>
       ${(() => { const f = visitsRange(addDays(st.expiry, 1), addDays(st.expiry, 120)).filter(v => v.pid === p.id)[0];
         return `<dt>期限後の訪問</dt><dd>${f ? `${md(f.date)} が最初（新しい同意書が必要）` : '予定なし'}</dd>`; })()}
       ${r.examDate ? `<dt>受診日</dt><dd><b>🏥 ${ymd(r.examDate)}</b></dd>` : ''}
@@ -2463,6 +2740,7 @@ function applyPtImport() {
 
 /* ───────── 設定（マスタ） ───────── */
 let setDraft = null;
+function openData() { $('dataYm').textContent = `${curY}年${curM}月`; $('dataOverlay').classList.add('open'); }
 function openSettings() {
   setDraft = clone(S.master);
   renderSettings();
@@ -2501,6 +2779,22 @@ function renderSettings() {
   <div class="set-sec">
     <label class="flbl">1回の訪問の目安（分）※予定の重なり警告に使います</label>
     <input type="number" inputmode="numeric" class="fc" style="max-width:120px;margin-bottom:14px" value="${esc(m.visitMin || 60)}" onchange="setDraft.visitMin=Number(this.value)||60">
+    <label class="flbl">週の件数の色（この件数より少ないと赤）</label>
+    <div class="time-row" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+      <div><div class="vital-cap" style="text-align:left">黄：何件から</div><input type="number" inputmode="numeric" class="fc" value="${esc(m.weekMid || 30)}" onchange="setDraft.weekMid=Number(this.value)||30"></div>
+      <div><div class="vital-cap" style="text-align:left">緑：何件から</div><input type="number" inputmode="numeric" class="fc" value="${esc(m.weekMany || 40)}" onchange="setDraft.weekMany=Number(this.value)||40"></div>
+    </div>
+    <label class="flbl">週の「空き」の数え方（1件の長さは、上の「1回の訪問の目安」）</label>
+    <div class="time-row" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:14px">
+      <div><div class="vital-cap" style="text-align:left">何時から</div><input type="time" class="fc" value="${esc(m.openFrom || '08:30')}" onchange="setDraft.openFrom=this.value||'08:30'"></div>
+      <div><div class="vital-cap" style="text-align:left">何時まで</div><input type="time" class="fc" value="${esc(m.openTo || '18:00')}" onchange="setDraft.openTo=this.value||'18:00'"></div>
+      <div><div class="vital-cap" style="text-align:left">何分以上を空きに</div><input type="number" inputmode="numeric" min="15" class="fc" value="${esc(m.openMin || 60)}" onchange="setDraft.openMin=Math.max(15,Number(this.value)||60)"></div>
+    </div>
+    <label class="flbl">1日の目標の件数（月のカレンダーのバーと⭐️）</label>
+    <div class="time-row" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+      <div><div class="vital-cap" style="text-align:left">午前</div><input type="number" inputmode="numeric" min="1" max="12" class="fc" value="${esc(m.goalAm || 3)}" onchange="setDraft.goalAm=Math.min(12,Math.max(1,Math.round(Number(this.value))||3))"></div>
+      <div><div class="vital-cap" style="text-align:left">午後</div><input type="number" inputmode="numeric" min="1" max="12" class="fc" value="${esc(m.goalPm || 5)}" onchange="setDraft.goalPm=Math.min(12,Math.max(1,Math.round(Number(this.value))||5))"></div>
+    </div>
     <label class="flbl">CSVの既定値（入力はしない項目）</label>
     <div class="time-row" style="grid-template-columns:1fr 1fr">
       <div><div class="vital-cap" style="text-align:left">療区分</div><input class="fc" value="${esc(m.csv.ryo)}" onchange="setDraft.csv.ryo=this.value"></div>
@@ -2628,7 +2922,7 @@ document.body.addEventListener('touchend', e => {
   if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
 }, { passive:true });
 
-['loOverlay','planOverlay','moveOverlay','ptOverlay','setOverlay','todoOverlay','ppOverlay','impOverlay'].forEach(id =>
+['dataOverlay','loOverlay','planOverlay','moveOverlay','ptOverlay','setOverlay','todoOverlay','ppOverlay','impOverlay'].forEach(id =>
   $(id).addEventListener('click', e => { if (e.target === $(id)) tryClose(id); }));
 $('dayPopupOverlay').addEventListener('click', e => { if (e.target === $('dayPopupOverlay')) closeDayPopup(); });
 $('wheelOverlay').addEventListener('click', e => { if (e.target === $('wheelOverlay')) closeWheel(); });
