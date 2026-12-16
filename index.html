@@ -699,7 +699,8 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <button class="btn btn-success btn-block" onclick="exportCsv()">📤 <span id="dataYm"></span>の記録CSVを書き出す</button>
       <div class="hint">いつ：月に1回、その月の記録がそろったら。ほかの月は、画面をその月にしてから開く</div></div>
     <div class="data-row"><div class="data-fl">訪問アプリ → Macに控え</div>
-      <button class="btn btn-outline btn-block" onclick="exportJson()">💾 バックアップを取る</button>
+      <button class="btn btn-outline btn-block" id="bkBtn" onclick="exportJson()">💾 バックアップを取る</button>
+      <div id="bkMsg" role="status" style="font-size:14px;font-weight:700;margin-top:6px;white-space:pre-line"></div>
       <div class="hint">いつ：アプリを新しくする前、患者CSVを取り込んだあと。保存先は houmon-backup フォルダ</div></div>
     <div class="data-row data-warn"><div class="data-fl">Macの控え → 訪問アプリ</div>
       <label class="btn btn-outline btn-block">バックアップから戻す<input type="file" accept=".json" style="display:none" onchange="closeOv('dataOverlay');importJson(event)"></label>
@@ -2830,7 +2831,7 @@ function applyPtImport() {
 /* ───────── 設定（マスタ） ───────── */
 let setDraft = null;
 function setRest(dow, on) { const a = new Set(setDraft.restDays || [0, 6]); on ? a.add(dow) : a.delete(dow); setDraft.restDays = [...a].sort(); }
-function openData() { $('dataYm').textContent = `${curY}年${curM}月`; $('dataOverlay').classList.add('open'); }
+function openData() { if (!bkBusy) $('bkMsg').textContent = ''; $('dataYm').textContent = `${curY}年${curM}月`; $('dataOverlay').classList.add('open'); }
 function openSettings() {
   setDraft = clone(S.master);
   renderSettings();
@@ -2961,12 +2962,23 @@ function exportCsv() {
   download(`houmon_records_${ym}.csv`, recordCsvText(list), 'text/csv;charset=utf-8');
   toast(`${ym} のCSVを書き出しました（${list.length}回分）`);
 }
+// 全部をサーバーから読むので時間がかかる。待っている間の秒数と、終わったあとの件数を、ボタンの下に出したままにする（12/16 tom：すぐ消える知らせは見えない・待つ間が不安）
+let bkBusy = false;
 async function exportJson() {
+  if (bkBusy) return;
   if (pendingCount()) { alert('まだ送れていない変更があります。\n電波のある所で、上の印が「✓ 送信済み」になってから書き出してください。'); return; }
-  let all;
-  try { all = await DB.fetchAll(); } catch (e) { alert(`電波のある所でやり直してください。\n（${e.code || e.message}）`); return; }
-  download(`houmon_backup_${todayStr()}.json`, JSON.stringify({ version:1, exportedAt:new Date().toISOString(), ...all }, null, 2), 'application/json');
-  toast(`書き出しました（患者 ${all.patients.length}名・予定と記録 ${Object.keys(all.visits).length}件）`);
+  const t0 = Date.now(), msg = $('bkMsg'), wait = () => { msg.textContent = `⏳ 全部の記録を読んでいます… ${Math.floor((Date.now() - t0) / 1000)}秒（読み終わると、保存の窓が開きます）`; };
+  bkBusy = true; $('bkBtn').disabled = true; wait();
+  const timer = setInterval(wait, 1000);
+  try {
+    const all = await DB.fetchAll(), name = `houmon_backup_${todayStr()}.json`;
+    clearInterval(timer);
+    msg.textContent = `✓ 読み終わりました：患者 ${all.patients.length}名・予定と記録 ${Object.keys(all.visits).length}件\n保存の窓で「保存」を押すと完了です（${name}）`;
+    download(name, JSON.stringify({ version:1, exportedAt:new Date().toISOString(), ...all }, null, 2), 'application/json');
+  } catch (e) {
+    msg.textContent = '⚠️ 書き出せませんでした。バックアップはできていません';
+    alert(`電波のある所でやり直してください。\n（${e.code || e.message}）`);
+  } finally { clearInterval(timer); bkBusy = false; $('bkBtn').disabled = false; }
 }
 async function importJson(ev) {
   const file = ev.target.files[0]; if (!file) return;
