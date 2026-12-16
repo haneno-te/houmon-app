@@ -676,7 +676,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
 
 <div class="section">
   <div class="tmpl-header" onclick="togglePt()">
-    <div class="sec-title" style="margin:0">患者・通い方</div>
+    <div class="sec-title" style="margin:0">患者・基本の予定</div>
     <button class="btn btn-outline btn-sm" id="ptToggleBtn" onclick="event.stopPropagation();togglePt()">▼ 表示</button>
   </div>
   <div id="ptContent" style="display:none">
@@ -779,7 +779,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
     <div class="fg"><label class="flbl">患者</label><select class="fc" id="plPt"></select></div>
     <div class="fg"><label class="flbl">日付</label><input type="date" class="fc" id="plDate"></div>
     <div class="fg"><label class="flbl">時刻</label><select class="fc" id="plTime"></select></div>
-    <div class="hint">毎週の予定は、患者ページの「🔁 通い方を変える」で入れると自動で並びます。振替・休みは、その日の予定の🔁から。</div>
+    <div class="hint">毎週の予定は、患者ページの「日程変更」で入れると自動で並びます。振替・休みは、その日の予定の🔁から。</div>
     <div class="modal-actions">
       <button class="btn btn-outline btn-block" onclick="tryClose('planOverlay')">キャンセル</button>
       <button class="btn btn-primary btn-block" onclick="savePlan()">追加</button>
@@ -854,7 +854,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
     <div class="fg"><label class="flbl">区</label><select class="fc" id="ptArea"></select></div>
     <div class="fg"><label class="flbl">同意日（医師の日付）</label><input type="date" class="fc" id="ptConsent" oninput="ptExpiryHint()">
       <div class="hint" id="ptExpiryHint"></div></div>
-    <div class="hint" style="margin-bottom:12px">毎週の曜日と時刻は、患者ページの「🔁 通い方を変える」で入れます。</div>
+    <div class="hint" style="margin-bottom:12px">毎週の曜日と時刻は、患者ページの「日程変更」で入れます。</div>
     <div class="modal-actions">
       <button class="btn btn-outline btn-block" onclick="tryClose('ptOverlay')">キャンセル</button>
       <button class="btn btn-primary btn-block" onclick="savePt()">保存</button>
@@ -926,6 +926,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
     </div>
     <div class="set-account" id="setPlanCheck"></div>
     <div class="set-account">
+      <b>この画面の版：v11</b>（2026-12-16）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -1143,7 +1144,7 @@ function migrateSave() {
   const n = MIGRATED.size; MIGRATED.clear();
   save();
   const c = planCheck();
-  toast(`通い方を新しい形に移しました（${n}名）` + (c ? (c.bad.length ? `　⚠️ 不一致 ${c.bad.length}か月` : `　${c.months}か月分 一致 ✓`) : ''));
+  toast(`基本の予定を新しい形に移しました（${n}名）` + (c ? (c.bad.length ? `　⚠️ 不一致 ${c.bad.length}か月` : `　${c.months}か月分 一致 ✓`) : ''));
 }
 // 確かめ：移す前の形と新しい形で、予定の並びが同じか（去年の今月〜半年先。古い項目が残っていて、組を変えていない患者だけ）
 function planCheck() {
@@ -1240,7 +1241,7 @@ const slotsText = slots => slots.slice().sort((a, b) => a.dow - b.dow || a.time.
 const planRange = (p, pl) => `${pl.from ? ymd(pl.from) + 'から' : '始まりなし'}${pl !== latestPlan(p) && pl.to ? ` 〜 ${ymd(pl.to)}まで` : ''}`;
 function planSummary(p) {   // 一覧・患者ページの見出し用：今の組（と、これからの組）
   const t = todayStr(), cur = planOn(p, t), next = plansOf(p).find(pl => pl.from > t);
-  let s = cur ? slotsText(cur.slots) : '今は通い方なし';
+  let s = cur ? slotsText(cur.slots) : '今は毎週の予定なし';
   if (next) s += `　→ ${md(next.from)}から ${slotsText(next.slots)}`;
   return s;
 }
@@ -1646,7 +1647,7 @@ function renderEntries(list) {
   };
   const es = list.slice().sort((a, b) => (grp(a) - grp(b)) || cmpDate(a, b));
   const el = $('entriesList');
-  if (!es.length) { el.innerHTML = '<div class="empty">予定がありません。患者ページの「🔁 通い方を変える」で毎週の曜日と時刻を入れてください。</div>'; return; }
+  if (!es.length) { el.innerHTML = '<div class="empty">予定がありません。患者ページの「日程変更」で毎週の曜日と時刻を入れてください。</div>'; return; }
   const titles = ['やり残し（今日まで）','今後の予定','記録済み','休み（キャンセル）'];
   let html = '', g = -1;
   for (const v of es) {
@@ -2467,13 +2468,13 @@ function renderPP() {
     const ps = plansOf(p).reverse(), cur = planOn(p, t), last = ps[0];
     const tag = pl => pl === cur ? '<span class="badge b-count">今</span>' : pl.from > t ? '<span class="badge b-extra">これから</span>'
       : pl !== last && pl.to && pl.to < t ? '<span class="badge b-off">終了</span>' : '';
-    html += `<div class="pp-card"><h4>🗓 通い方（毎週の固定枠）</h4>${ps.length ? ps.map(pl => `<div class="plan-row${pl === cur ? ' now' : ''}">
+    html += `<div class="pp-card"><h4>🗓 基本の予定（毎週）</h4>${ps.length ? ps.map(pl => `<div class="plan-row${pl === cur ? ' now' : ''}">
         <div><b>${esc(slotsText(pl.slots))}</b> ${tag(pl)}</div><div class="hint" style="margin:0">${planRange(p, pl)}</div></div>`).join('')
-      : '<div class="hint" style="margin-bottom:8px">まだ通い方がありません。「通い方を変える」で、毎週の曜日と時刻を入れてください。</div>'}
+      : '<div class="hint" style="margin-bottom:8px">まだ毎週の予定がありません。「日程変更」で、毎週の曜日と時刻を入れてください。</div>'}
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn btn-primary btn-sm" onclick="openPlanEd()">🔁 通い方を変える</button>
+        <button class="btn btn-primary btn-sm" onclick="openPlanEd()">日程変更</button>
       </div>
-      ${last ? '<button class="link-btn" onclick="undoLatestPlan()">いちばん新しい組を取り消す</button>' : ''}
+      ${last ? '<button class="link-btn" onclick="undoLatestPlan()">いちばん新しい日程変更を取り消す</button>' : ''}
     </div>`;
   }
 
@@ -2615,7 +2616,7 @@ async function savePt() {
   } else S.patients.push(p);
   sortPatients();
   save(); closeOv('ptOverlay'); render();
-  if (!editPtId) { openPatient(id); toast('保存しました ✓ 次に「通い方を変える」で毎週の曜日と時刻を入れてください'); }
+  if (!editPtId) { openPatient(id); toast('保存しました ✓ 次に「日程変更」で毎週の曜日と時刻を入れてください'); }
   else toast('保存しました ✓');
 }
 
@@ -2623,10 +2624,11 @@ async function savePt() {
 let peSlots = [];
 function openPlanEd() {
   const p = ptOf(ppId), last = latestPlan(p);
-  $('peTitle').textContent = '🔁 通い方を変える';
-  $('peSub').innerHTML = `${ptLabel(p)}${last ? `　いまの組：${esc(slotsText(last.slots))}（${planRange(p, last)}）` : ''}`;
-  peSlots = []; $('peFrom').value = '';
-  $('peHint').textContent = last ? '前の組は、この日の前日で自動的に終わります（履歴として残ります）。記録・休み・振替は消えません。' : '';
+  $('peTitle').textContent = '日程変更（毎週の予定）';
+  $('peSub').innerHTML = `${ptLabel(p)}${last ? `　いまの予定：${esc(slotsText(last.slots))}（${planRange(p, last)}）` : ''}`;
+  peSlots = last ? clone(last.slots).sort((a, b) => (a.dow + 6) % 7 - (b.dow + 6) % 7) : [];   // いまの曜日が入った状態で開く（全部入れ直させない。12/16 tom）
+  $('peFrom').value = last && last.from >= todayStr() ? addDays(last.from, 1) : todayStr();
+  $('peHint').textContent = last ? 'いまの予定が入っています。変える所だけ直してください。前の予定は、この日の前日まで続きます。記録・休み・振替は消えません。' : '';
   peRenderSlots();
   $('planEdOverlay').classList.add('open');
   markClean('planEdOverlay');
@@ -2648,7 +2650,7 @@ function savePlanEd() {
     if (!peSlots.length) { alert('毎週の曜日と時刻を、1つ以上入れてください'); return; }
     if (new Set(peSlots.map(x => x.dow)).size !== peSlots.length) { alert('同じ曜日が2つあります（1日1件）'); return; }
     if (last && last.from && from <= last.from) {
-      alert(`「この日から」は、いちばん新しい組の開始日（${ymd(last.from)}）より後にしてください。\n間違えて作った組は、患者ページの「いちばん新しい組を取り消す」で消せます。`); return;
+      alert(`「この日から」は、前の日程変更の日（${ymd(last.from)}）より後にしてください。\n前の変更が間違いなら、患者ページの「いちばん新しい日程変更を取り消す」で消せます。`); return;
     }
     // ほかの患者の組と、同じ期間・同じ曜日で時間が重なるか
     const clash = [];
@@ -2660,14 +2662,21 @@ function savePlanEd() {
           clash.push(`${DAYS[x.dow]} ${x.time}　↔　${o.id} ${o.name}（${DAYS[os.dow]} ${os.time}）`);
       }
     }
-    if (clash.length && !confirm(`⚠️ ほかの患者の通い方と時間が重なっています（目安 ${visitMin()}分）\n\n${clash.join('\n')}\n\nこのまま保存しますか？`)) return;
-    const cut = !!last;
+    if (clash.length && !confirm(`⚠️ ほかの患者の毎週の予定と時間が重なっています（目安 ${visitMin()}分）\n\n${clash.join('\n')}\n\nこのまま保存しますか？`)) return;
+    const cut = !!last, old = p.plans, A = last ? last.slots : [], at = (l, d) => l.find(x => x.dow === d);
+    const diff = [1, 2, 3, 4, 5, 6, 0].flatMap(d => { const a = at(A, d), b = at(peSlots, d);
+      return !a && b ? [`足す：${DAYS[d]} ${b.time}`] : a && !b ? [`やめる：${DAYS[d]} ${a.time}`] : a && a.time !== b.time ? [`時刻を変える：${DAYS[d]} ${a.time} → ${b.time}`] : []; });
+    if (cut && !diff.length) { alert('変わった所がありません'); return; }
+    // 新しい予定を当ててみて、増える「未記録」を数える（保存は、確認のあと）
+    const loIds = () => leftovers().filter(v => v.pid === p.id), had = new Set(loIds().map(v => v.date));
+    const np = { from, to: '', slots: clone(peSlots) }, plans = clone(plansOf(p));
+    if (cut) { const l = plans[plans.length - 1]; np.prevTo = l.to || ''; l.to = addDays(from, -1); }
+    p.plans = [...plans, np];
+    const more = loIds().filter(v => !had.has(v.date)).map(v => md(v.date));
     if (!confirm(`${ptText(p)}\n\n${ymd(from)}から：${slotsText(peSlots)}\n\n`
-      + (cut ? `今の組（${slotsText(last.slots)}）は ${ymd(addDays(from, -1))} で終わります。\n` : '')
-      + `記録・休み・振替は消えません。\nこの内容で保存しますか？`)) return;
-    const np = { from, to: '', slots: clone(peSlots) };
-    if (cut) { np.prevTo = last.to || ''; last.to = addDays(from, -1); }
-    p.plans = [...plansOf(p), np];
+      + (cut ? `${diff.join('\n')}\n\n${md(addDays(from, -1))}までは、前の予定のままです。\n` : '')
+      + (more.length ? `⚠️ 過ぎた日の ${more.length}件が「未記録」に並びます（${more.slice(0, 6).join('・')}${more.length > 6 ? ' ほか' : ''}）\n` : '')
+      + `記録・休み・振替は消えません。\nこの内容で保存しますか？`)) { p.plans = old; return; }
   }
   save(); closeOv('planEdOverlay'); toast('保存しました ✓'); render(); renderPP();
 }
@@ -2675,8 +2684,8 @@ function undoLatestPlan() {
   const p = ptOf(ppId), a = plansOf(p), last = a.pop(), prev = a[a.length - 1];
   if (!last) return;
   const back = prev && 'prevTo' in last;
-  if (!confirm(`いちばん新しい組を取り消しますか？\n\n${slotsText(last.slots)}（${planRange(p, last)}）\n\n`
-    + (back ? `前の組（${slotsText(prev.slots)}）に戻します。\n` : '')
+  if (!confirm(`いちばん新しい日程変更を取り消しますか？\n\n${slotsText(last.slots)}（${planRange(p, last)}）\n\n`
+    + (back ? `前の予定（${slotsText(prev.slots)}）に戻します。\n` : '')
     + '記録・休み・振替は消えません。')) return;
   if (back) prev.to = last.prevTo;
   p.plans = a;
@@ -2799,7 +2808,7 @@ function renderImp() {
   let html = '';
   html += sec(`🚫 反映しない行 ${P.errors.length}件（CSVを直して取り込み直してください）`, P.errors.map(e => `<div class="imp-row imp-err">${e.line}行目：${esc(e.text)}</div>`).join(''));
   html += sec(`🆕 新規 ${P.added.length}名`, P.added.map(({ x, warns }) => `<div class="imp-row">${head(x)}
-    <div class="imp-diff">同意日 ${esc(x.consentDate) || '空欄'}／同意期限 ${esc(x.consentExpiry) || '空欄'}／通い方はあとで患者ページから</div>${warnHtml(warns)}</div>`).join(''));
+    <div class="imp-diff">同意日 ${esc(x.consentDate) || '空欄'}／同意期限 ${esc(x.consentExpiry) || '空欄'}／毎週の予定はあとで患者ページから</div>${warnHtml(warns)}</div>`).join(''));
   html += sec(`✏️ 変更 ${P.changed.length}名`, P.changed.map(({ x, cur, diffs, warns }) => `<div class="imp-row">${head(x)}
     ${isImported(cur) ? '' : '<div class="imp-diff">手入力 → 施術録から取込（以後は編集不可）</div>'}
     ${diffs.map(d => `<div class="imp-diff">${d.label}：${esc(d.from) || '空欄'} → <b>${esc(d.to) || '空欄'}</b></div>`).join('')}${warnHtml(warns)}</div>`).join(''));
@@ -2837,7 +2846,7 @@ function openSettings() {
   renderSettings();
   const c = planCheck();
   $('setPlanCheck').style.display = c ? '' : 'none';
-  if (c) $('setPlanCheck').innerHTML = `<b>通い方の移し替えの確認</b>（移す前の形と比べる。名前や中身は出しません）<br>`
+  if (c) $('setPlanCheck').innerHTML = `<b>基本の予定の移し替えの確認</b>（移す前の形と比べる。名前や中身は出しません）<br>`
     + (c.bad.length ? `<span style="color:var(--danger);font-weight:700">⚠️ ${c.n}名・${c.months}か月のうち ${c.bad.length}か月が不一致（${c.bad.join('、')}）</span>`
       : `<span style="color:var(--success);font-weight:700">${c.n}名・${c.months}か月分 一致 ✓</span>`);
   $('setOverlay').classList.add('open');
