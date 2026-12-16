@@ -1829,7 +1829,7 @@ function areaGuide(list) {
     + (n[''] ? bar('', '？', '区が空欄', '#5c5a56') : '');
 }
 function renderBase() {
-  const dows = [1, 2, 3, 4, 5, 6, 0], lists = dows.map(baseSlots), open = weekMode === 'open', gaps = open ? lists.map(openGaps) : [];
+  const dows = [1, 2, 3, 4, 5, 6, 0], lists = dows.map(d => baseSlots(d)), open = weekMode === 'open', gaps = open ? lists.map(openGaps) : [];
   let [s, e] = tlRange(lists.flat());
   s = Math.min(s, Math.floor(openFrom() / 60) * 60); e = Math.max(e, Math.ceil(openTo() / 60) * 60);   // 全予約と空きで、表の時間の範囲をそろえる
   const H = weekH((e - s) / 60), total = lists.flat().length;   // 空きの画面でも、数字は予約の件数（空きに何件入るかは場所や長さで変わるので、数にしない。12/15 tom）
