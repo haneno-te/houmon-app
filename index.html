@@ -389,7 +389,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
 /* 月：満ち具合を見渡す表。週ごとに「日付／午前／午後／印」の高さをそろえ、左の見出しとまっすぐ並べる */
 .mg { padding: 6px 6px 0; }
 .mg-row { display: grid; grid-template-columns: 22px repeat(7, minmax(0, 1fr)); }
-.mg-hd { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 20px; }
+.mg-hd { text-align: center; font-size: 12px; font-weight: 500; color: var(--text); line-height: 20px; }
 .mg-hd.sun, .mg-c.sun .mg-d { color: #dc2626; }
 .mg-hd.sat, .mg-c.sat .mg-d { color: #2563eb; }
 .mg-ax, .mg-c { border-bottom: 1px solid #cbd5e1; }
@@ -397,38 +397,43 @@ svg .ax { font-size: 9px; fill: #64748b; }
 .mg-row > .mg-c:last-child { border-right: 1px solid #cbd5e1; }
 .mg-row.first .mg-c { border-top: 1px solid #cbd5e1; }
 .mg-c:hover { background: #f8fafc; }
-.mg-c.oth { background: #f1f5f9; color: #cbd5e1; cursor: default; }
-.mg-c.oth .mg-d { color: #cbd5e1; }
-.mg-c.tdy { box-shadow: inset 0 0 0 3px #dc2626; }
-.mg-top { height: 24px; padding: 2px 4px 0; }
-.mg-d { display: inline-block; min-width: 20px; line-height: 20px; font-size: 13px; font-weight: 700; }
-.mg-c.tdy .mg-d { background: #dc2626; color: #fff; border-radius: 10px; text-align: center; padding: 0 4px; }
-.mg-h { height: var(--hh, 28px); display: flex; align-items: center; gap: 3px; padding: 0 4px; border-top: 1px solid #eef2f7; }
-.mg-ax .mg-h { padding: 0; justify-content: center; font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1.1; border-top-color: transparent; text-align: center; }
-.gauge { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.gauge i { height: 12px; border-radius: 2px; background: #e5eaf0; }
-.gauge.few i.on { background: #dc2626; }
-.gauge.mid i.on { background: #facc15; }
-.gauge.many i.on { background: #16a34a; }
-.mg-n { min-width: 12px; text-align: right; font-size: 14px; font-weight: 800; color: var(--text); }
-.mg-n.zero { color: #cbd5e1; }
-.mg-s { width: 13px; flex-shrink: 0; text-align: center; font-size: 14px; line-height: 1; color: #f59e0b; -webkit-text-stroke: .6px #92400e; }
-.mg-m { min-height: 18px; padding: 0 4px 2px; display: flex; flex-wrap: wrap; gap: 0 5px; font-size: 10px; line-height: 16px; font-weight: 700; }
+.mg-c.oth { background: #f1f5f9; cursor: default; }
+.mg-c.oth .mg-d { opacity: .35; }
+.mg-c.tdy { box-shadow: inset 0 0 0 3px #1e3a8a; }   /* 今日＝紺の太い枠（赤は「少ない」の意味に使うため） */
+.mg-top { height: 24px; padding: 3px 5px 0; display: flex; align-items: center; justify-content: space-between; white-space: nowrap; overflow: hidden; }
+.mg-d { line-height: 20px; font-size: 13px; font-weight: 500; }
+/* 右上：★（午前・午後の目標を超えた数だけ並べる。幅が足りなければ重なる）と、1日の総件数 */
+.mg-r { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; flex: 1; margin-left: 4px; }
+.mg-o { display: flex; min-width: 0; color: #7c3aed; font-size: 12px; line-height: 1; padding-right: 8px; }
+.mg-o i { font-style: normal; flex: 0 1 12px; width: 12px; min-width: 0; margin-right: 0; }
+.mg-t { flex-shrink: 0; min-width: 20px; padding: 0 4px; font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; color: #fff; }
+.mg-t.few { background: #ec8583; } .mg-t.mid { background: #f8d764; } .mg-t.many { background: #76c792; } .mg-t.over { background: #af8fef; }   /* 淡い色：バーより主張させない（12/16 tom） */
+.mg-t.none { color: var(--text); }
+.mg-h { height: var(--hh, 28px); padding: 1px 4px; }
+.mg-ax .mg-h { padding: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text); line-height: 1.1; text-align: center; }
+/* 1段＝件数／つながった直角のバー（1件ごとに薄い線）／前の週との増減。画面の幅で形を変えない（12/16 tom「変化がストレス」）。増減だけは、入る幅がないiPhoneでは出さない */
+.mg-k { height: 100%; display: flex; align-items: center; gap: 3px; }
+.mg-k b { min-width: 9px; font-size: 13px; font-weight: 500; color: var(--text); text-align: right; }
+.mg-k div { flex: 0 1 auto; min-width: 0; display: grid; }   /* 増減がブロックのすぐ右に来るように、幅は中身の分だけ */
+.mg-k i { height: 13px; border-left: 1px solid rgba(255,255,255,.55); }
+.mg-k i:first-child { border-left: 0; }
+.mg-k.few i.on { background: #dc2626; } .mg-k.mid i.on { background: #facc15; } .mg-k.many i.on { background: #16a34a; } .mg-k.over i.on { background: #7c3aed; }
+.mg-k small { display: none; width: 20px; flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.mg-k small.up { color: #3f7d58; } .mg-k small.dn { color: #b4534f; }   /* 増減は、達成の色より落ち着いた緑・赤 */
+@media (min-width: 600px) { .mg-k { gap: 6px; } .mg-k b { font-size: 16px; min-width: 14px; } .mg-k small { display: block; } }
+.mg-m { min-height: 18px; padding: 0 5px 2px; display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 11px; line-height: 16px; color: var(--text); }
 .mg-m span { white-space: nowrap; }
 .mg-st { padding: 2px 3px 4px; min-height: 60px; }
-@media (max-width: 459px) {   /* iPhoneの幅：数字と★の下にバー */
-  .mg-c .mg-h { flex-wrap: wrap; align-content: center; justify-content: flex-start; gap: 1px 2px; padding: 0 3px; }
-  .mg-c .gauge { order: 3; flex: 0 0 100%; gap: 1px; } .gauge i { height: 8px; }
-  .mg-n { text-align: left; min-width: 0; line-height: 15px; }
+@media (max-width: 459px) {
+  .mg-top { padding: 3px 3px 0; } .mg-d { font-size: 12px; } .mg-r { gap: 1px; margin-left: 2px; } .mg-o { font-size: 9px; padding-right: 4px; } .mg-o i { flex-basis: 9px; width: 9px; } .mg-t { font-size: 11px; min-width: 14px; padding: 0 2px; line-height: 15px; }
+  .mg-h { padding: 1px 2px; }
   .mg-m { padding: 0 2px 2px; gap: 0 2px; font-size: 9px; line-height: 13px; }
 }
 @media (min-width: 900px) {
   .mg { padding: 6px 14px 0; }
   .mg-row { grid-template-columns: 36px repeat(7, minmax(0, 1fr)); }
-  .mg-top { padding: 3px 8px 0; } .mg-h { padding: 0 8px; gap: 6px; } .mg-m { padding: 0 8px 2px; font-size: 12px; gap: 0 10px; }
+  .mg-top { padding: 3px 8px 0; } .mg-h { padding: 1px 6px; } .mg-m { padding: 0 8px 2px; font-size: 12px; gap: 0 10px; }
   .mg-ax .mg-h { font-size: 12px; }
-  .gauge { gap: 3px; } .gauge i { height: 16px; border-radius: 3px; }
-  .mg-n { font-size: 18px; min-width: 20px; } .mg-s { width: 20px; font-size: 20px; }
 }
 /* 月の数字は1行に（主役はカレンダー） */
 #monthSummary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding: 6px 14px 0; }
@@ -1480,7 +1485,7 @@ function step(d) {
   }
   render();
 }
-function goToday() { weekMode = 'now'; curDate = todayStr(); render(); }
+function goToday() { weekMode = 'now'; curDate = todayStr(); const d = pd(curDate); curY = d.getFullYear(); curM = d.getMonth() + 1; render(); }   // 月の画面でも今月へ戻る
 const weekStart = date => addDays(date, -((pd(date).getDay() + 6) % 7));   // 月曜はじまり
 function visitsOn(date) {
   const d = pd(date);
@@ -1875,13 +1880,34 @@ function toggleCalView() {
   $('calViewBtn').textContent = calViewOpen ? '📋 一覧' : '📅 カレンダー';
   render();
 }
-// 午前・午後の達成バー：件数の数だけ塗り、塗った全部を同じ色にする
-// 目標の半分まで＝赤／半分を超えた＝黄／目標に届いた＝緑。⭐️は目標を「超えた」ときだけ（緑＝達成と区別する。12/15 tom）
+// 月の達成の色：目標の半分まで＝赤／半分を超えた＝黄／届いた＝緑（午前3・午後5なら、1｜2｜3以上、1〜2｜3〜4｜5以上）
+// ★は目標を「超えた」数だけ並べる（緑＝達成と区別する。12/15 tom）。休みの曜日は目標0件とみなし、入った訪問は全部★（紫）
 const goalAm = () => Number(S.master.goalAm) || 3, goalPm = () => Number(S.master.goalPm) || 5;
 const isAm = v => toMin(v.time) < 12 * 60;
 const goalLv = (n, goal) => n >= goal ? 'many' : n > goal / 2 ? 'mid' : 'few';
-const gaugeHTML = (n, goal, cols) => `<div class="gauge ${goalLv(n, goal)}" style="grid-template-columns:repeat(${cols},1fr)">${Array.from({ length: goal }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div>`;
-const calHalf = (n, goal, cols) => `<div class="mg-h">${gaugeHTML(n, goal, cols)}<span class="mg-n${n ? '' : ' zero'}">${n}</span><span class="mg-s">${n > goal ? '★' : ''}</span></div>`;
+const restDays = () => Array.isArray(S.master.restDays) ? S.master.restDays : [0, 6];   // 休みの曜日（初めは土・日。週5日×8件＝週40件が基本の目標）
+const isRest = date => restDays().includes(pd(date).getDay());
+// 件数・達成・患者数に数える訪問。数える決まりは、ここ1か所（無償の患者を外すときは、ここに足す）
+const counted = list => list.filter(v => v.status !== 'off');
+// 1日の午前・午後の件数、色、目標を超えた数
+function dayScore(date, vs) {
+  const rest = isRest(date), am = vs.filter(isAm).length;
+  const half = (n, goal) => ({ n, over: rest ? n : Math.max(0, n - goal), lv: rest ? (n ? 'over' : 'rest') : n ? goalLv(n, goal) : 'none' });
+  const A = half(am, goalAm()), P = half(vs.length - am, goalPm());
+  return { am: A, pm: P, over: A.over + P.over };
+}
+// 1段の組み立て：件数／1件1マス／前の週の同じ曜日との増減（「＋1」「−2」）
+// 1日の総件数の色：4以下＝赤／5〜6＝黄／7〜8＝緑／9以上＝紫（12/16 tom）。境目は設定で変えられる。0件は色なし、休みの曜日は全部が上乗せなので紫
+const dayLv = (date, n) => !n ? 'none' : isRest(date) || n >= (Number(S.master.dayOver) || 9) ? 'over' : n >= (Number(S.master.dayMany) || 7) ? 'many' : n >= (Number(S.master.dayMid) || 5) ? 'mid' : 'few';
+function dayTotal(date, x) {
+  const n = x.am.n + x.pm.n;
+  if (!n && isRest(date)) return '';
+  return `<span class="mg-r">${x.over ? `<span class="mg-o">${'<i>★</i>'.repeat(x.over)}</span>` : ''}<span class="mg-t ${dayLv(date, n)}">${n}</span></span>`;
+}
+function calHalf(x, before, goal, cols) {
+  const rest = x.lv === 'rest' || x.lv === 'over', cells = Math.min(x.n, rest ? cols : goal), d = x.n - before;
+  return `<div class="mg-h"><div class="mg-k ${x.lv}"><b>${x.lv === 'rest' ? '' : x.n}</b><div style="grid-template-columns:repeat(${cols},minmax(0,14px))">${'<i class="on"></i>'.repeat(cells)}</div><small class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d ? (d > 0 ? '+' : '−') + Math.abs(d) : ''}</small></div></div>`;
+}
 // 午前・午後の行の高さ：1か月が1画面に入るように、画面の高さに合わせる
 function monthHalfH(weeks) {
   const top = $('calBody').getBoundingClientRect().top + (window.scrollY || 0);
@@ -1891,8 +1917,10 @@ function monthHalfH(weeks) {
 function renderCalendar(list) {
   const today = todayStr(), first = new Date(curY, curM-1, 1);
   const weeks = Math.ceil((first.getDay() + new Date(curY, curM, 0).getDate()) / 7);
-  const gA = goalAm(), gP = goalPm(), cols = Math.max(gA, gP);   // 1ます＝1件。午前と午後で、ますの大きさをそろえる
-  const live = list.filter(v => v.status !== 'off').sort(cmpDate);
+  const live = counted(list).sort(cmpDate);
+  const pm = new Date(curY, curM-2, 1), withPrev = [...counted(monthVisits(pm.getFullYear(), pm.getMonth() + 1)), ...live];   // 月初めの▲▼は、前の月の最後の週と比べる
+  const cols = Math.max(goalAm(), goalPm());
+  const score = date => dayScore(date, withPrev.filter(v => v.date === date));
   // 押印モード：各患者の最終日と、その1つ前の訪問だけを、名前で出す
   const secondLast = new Set(Object.values(live.reduce((m, v) => ((m[v.pid] ||= []).push(v), m), {})).map(a => a.length > 1 ? a[a.length - 2].id : null).filter(Boolean));
   const stampChips = vs => vs.filter(v => v.isLast || secondLast.has(v.id)).map(v => `<span class="cal-chip ${v.isLast ? 'stamp' : 'stamp2'}">${v.isLast ? '🖋️' : ''}${esc(ptOf(v.pid).name)}</span>`).join('');
@@ -1901,12 +1929,12 @@ function renderCalendar(list) {
     html += `<div class="mg-row${w ? '' : ' first'}"><div class="mg-ax">${stampMode ? '' : '<div class="mg-top"></div><div class="mg-h">午前</div><div class="mg-h">午後</div>'}</div>`;
     for (let dow = 0; dow < 7; dow++) {
       const d = new Date(curY, curM-1, 1 - first.getDay() + w*7 + dow), dStr = ds(d);
-      const top = `<div class="mg-top"><span class="mg-d">${d.getDate()}</span></div>`, wk = dow === 0 ? ' sun' : dow === 6 ? ' sat' : '';
-      if (d.getMonth() !== curM-1) { html += `<div class="mg-c oth">${top}</div>`; continue; }
-      const vs = live.filter(v => v.date === dStr), am = vs.filter(isAm).length;
+      const top = `<div class="mg-top"><span class="mg-d">${d.getDate()}</span>`, wk = dow === 0 ? ' sun' : dow === 6 ? ' sat' : '';
+      if (d.getMonth() !== curM-1) { html += `<div class="mg-c oth">${top}</div></div>`; continue; }
+      const vs = live.filter(v => v.date === dStr), x = score(dStr), bf = score(addDays(dStr, -7));
       const mark = (ic, n) => n ? `<span>${ic}${n}</span>` : '';
-      html += `<div class="mg-c${wk}${dStr === today ? ' tdy' : ''}" onclick="setView('day','${dStr}')">${top}${stampMode ? `<div class="mg-st">${stampChips(vs)}</div>`
-        : calHalf(am, gA, cols) + calHalf(vs.length - am, gP, cols)
+      html += `<div class="mg-c${wk}${dStr === today ? ' tdy' : ''}" onclick="setView('day','${dStr}')">${top}${stampMode ? '' : dayTotal(dStr, x)}</div>${stampMode ? `<div class="mg-st">${stampChips(vs)}</div>`
+        : calHalf(x.am, bf.am.n, goalAm(), cols) + calHalf(x.pm, bf.pm.n, goalPm(), cols)
           + `<div class="mg-m">${mark('🏥', (EXAMS[dStr] || []).length)}${mark('✉️', vs.filter(isHandoff).length)}${mark('🖋️', vs.filter(v => v.isLast).length)}</div>`}</div>`;
     }
     html += '</div>';
@@ -2740,6 +2768,7 @@ function applyPtImport() {
 
 /* ───────── 設定（マスタ） ───────── */
 let setDraft = null;
+function setRest(dow, on) { const a = new Set(setDraft.restDays || [0, 6]); on ? a.add(dow) : a.delete(dow); setDraft.restDays = [...a].sort(); }
 function openData() { $('dataYm').textContent = `${curY}年${curM}月`; $('dataOverlay').classList.add('open'); }
 function openSettings() {
   setDraft = clone(S.master);
@@ -2790,7 +2819,13 @@ function renderSettings() {
       <div><div class="vital-cap" style="text-align:left">何時まで</div><input type="time" class="fc" value="${esc(m.openTo || '18:00')}" onchange="setDraft.openTo=this.value||'18:00'"></div>
       <div><div class="vital-cap" style="text-align:left">何分以上を空きに</div><input type="number" inputmode="numeric" min="15" class="fc" value="${esc(m.openMin || 60)}" onchange="setDraft.openMin=Math.max(15,Number(this.value)||60)"></div>
     </div>
-    <label class="flbl">1日の目標の件数（月のカレンダーのバーと⭐️）</label>
+    <label class="flbl">1日の総件数の色（月のカレンダーの右上。この件数より少ないと赤）</label>
+    <div class="time-row" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:14px">
+      ${[['dayMid', '黄', 5], ['dayMany', '緑', 7], ['dayOver', '紫', 9]].map(([k, t, n]) => `<div><div class="vital-cap" style="text-align:left">${t}：何件から</div><input type="number" inputmode="numeric" min="1" class="fc" value="${esc(m[k] || n)}" onchange="setDraft.${k}=Number(this.value)||${n}"></div>`).join('')}
+    </div>
+    <label class="flbl">休みの曜日（月の目標に入れない。休みの日に行ったぶんは、全部「目標超え」の★になる）</label>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:14px">${DAYS.map((x, i) => `<label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" ${(m.restDays || [0, 6]).includes(i) ? 'checked' : ''} onchange="setRest(${i},this.checked)">${x}</label>`).join('')}</div>
+    <label class="flbl">1日の目標の件数（月のカレンダーの色と★）</label>
     <div class="time-row" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
       <div><div class="vital-cap" style="text-align:left">午前</div><input type="number" inputmode="numeric" min="1" max="12" class="fc" value="${esc(m.goalAm || 3)}" onchange="setDraft.goalAm=Math.min(12,Math.max(1,Math.round(Number(this.value))||3))"></div>
       <div><div class="vital-cap" style="text-align:left">午後</div><input type="number" inputmode="numeric" min="1" max="12" class="fc" value="${esc(m.goalPm || 5)}" onchange="setDraft.goalPm=Math.min(12,Math.max(1,Math.round(Number(this.value))||5))"></div>
