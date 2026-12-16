@@ -624,7 +624,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
   <div class="hdr-row">
     <div class="hdr-l">
       <button class="plus-btn data-btn" onclick="openData()" title="データの出し入れ">⇄</button>
-      <button class="plus-btn" onclick="openPlanModal(null)" title="予定を足す">＋</button>
+      <button class="plus-btn" onclick="openPlanModal(null)" title="予定を追加">＋</button>
       <button class="today-btn" onclick="goToday()">今日</button>
     </div>
     <div class="month-nav">
@@ -1793,8 +1793,8 @@ function renderDay() {
   let html = weekStrip(curDate) + examTag(curDate);
   html += `<div class="day-sum"><span>訪問 <b>${act.length}</b>件</span><span>記録済み <b>${rec}</b>/${act.length}</span><span>補足待ち <b>${pend}</b></span></div>`;
   html += list.length ? `<div class="pcards">${list.map(v => dayCardHTML(v, stamps)).join('')}</div>`
-    : '<div class="empty">この日の予定はありません。予定を足すときは、日付の横の「＋」を押してください。</div>';
-  html += '<div class="tl-hint">カードを押す＝記録の入力　／　予定を足す＝日付の横の「＋」</div>';
+    : '<div class="empty">この日の予定はありません。予定を追加するときは、画面の左上の「＋」を押してください。</div>';
+  html += '<div class="tl-hint">カードを押す＝記録の入力　／　予定を追加＝画面の左上の「＋」</div>';
   $('dayList').innerHTML = html;
 }
 
@@ -2628,7 +2628,7 @@ function openPlanEd() {
   $('peSub').innerHTML = `${ptLabel(p)}${last ? `　いまの予定：${esc(slotsText(last.slots))}（${planRange(p, last)}）` : ''}`;
   peSlots = last ? clone(last.slots).sort((a, b) => (a.dow + 6) % 7 - (b.dow + 6) % 7) : [];   // いまの曜日が入った状態で開く（全部入れ直させない。12/16 tom）
   $('peFrom').value = last && last.from >= todayStr() ? addDays(last.from, 1) : todayStr();
-  $('peHint').textContent = last ? 'いまの予定が入っています。変える所だけ直してください。前の予定は、この日の前日まで続きます。記録・休み・振替は消えません。' : '';
+  $('peHint').textContent = last ? 'いまの予定が入っています。変更する曜日だけ直してください。前の予定は、この日の前日まで続きます。記録・休み・振替は消えません。' : '';
   peRenderSlots();
   $('planEdOverlay').classList.add('open');
   markClean('planEdOverlay');
@@ -2665,8 +2665,8 @@ function savePlanEd() {
     if (clash.length && !confirm(`⚠️ ほかの患者の毎週の予定と時間が重なっています（目安 ${visitMin()}分）\n\n${clash.join('\n')}\n\nこのまま保存しますか？`)) return;
     const cut = !!last, old = p.plans, A = last ? last.slots : [], at = (l, d) => l.find(x => x.dow === d);
     const diff = [1, 2, 3, 4, 5, 6, 0].flatMap(d => { const a = at(A, d), b = at(peSlots, d);
-      return !a && b ? [`足す：${DAYS[d]} ${b.time}`] : a && !b ? [`やめる：${DAYS[d]} ${a.time}`] : a && a.time !== b.time ? [`時刻を変える：${DAYS[d]} ${a.time} → ${b.time}`] : []; });
-    if (cut && !diff.length) { alert('変わった所がありません'); return; }
+      return !a && b ? [`追加：${DAYS[d]} ${b.time}`] : a && !b ? [`削除：${DAYS[d]} ${a.time}`] : a && a.time !== b.time ? [`時刻変更：${DAYS[d]} ${a.time} → ${b.time}`] : []; });
+    if (cut && !diff.length) { alert('変更がありません'); return; }
     // 新しい予定を当ててみて、増える「未記録」を数える（保存は、確認のあと）
     const loIds = () => leftovers().filter(v => v.pid === p.id), had = new Set(loIds().map(v => v.date));
     const np = { from, to: '', slots: clone(peSlots) }, plans = clone(plansOf(p));
@@ -2872,7 +2872,7 @@ function renderSettings() {
   <div class="set-sec">
     <label class="flbl">場所（「、」区切り）</label>
     ${SITE_TYPES.map(t => `<div class="fg" style="margin-bottom:8px">
-      <div class="vital-cap" style="text-align:left;font-weight:700">${t}${t === '自由入力' ? '（入力時に足したもの）' : ''}</div>
+      <div class="vital-cap" style="text-align:left;font-weight:700">${t}${t === '自由入力' ? '（入力時に追加したもの）' : ''}</div>
       <textarea class="fc" rows="2" onchange="setDraft.sites['${t}']=splitList(this.value)">${esc((m.sites[t] || []).join('、'))}</textarea>
     </div>`).join('')}
   </div>
