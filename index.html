@@ -471,6 +471,8 @@ svg .ax { font-size: 9px; fill: #64748b; }
 .ask-row span { white-space: pre-line; font-weight: 600; }
 .ask-row.one { grid-template-columns: 1fr; }
 .ask-row.when { font-size: 18px; }
+.cnt-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 14px; line-height: 1.5; }
+.cnt-row b { text-align: right; white-space: nowrap; }
 #askNo:focus { outline: 3px solid #93c5fd; outline-offset: 1px; }
 #toast {
   position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
@@ -933,7 +935,11 @@ svg .ax { font-size: 9px; fill: #64748b; }
     </div>
     <div class="set-account" id="setPlanCheck"></div>
     <div class="set-account">
-      <b>この画面の版：v12</b>（2026-12-17）<br>
+      <div class="row"><button class="btn btn-outline btn-sm" id="cntBtn" onclick="countCheck()">件数を調べる</button></div>
+      <div id="cntBody" role="status"></div>
+    </div>
+    <div class="set-account">
+      <b>この画面の版：v13</b>（2026-12-18）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -3007,6 +3013,7 @@ let setDraft = null;
 function setRest(dow, on) { const a = new Set(setDraft.restDays || [0, 6]); on ? a.add(dow) : a.delete(dow); setDraft.restDays = [...a].sort(); }
 function openData() { if (!bkBusy) $('bkMsg').textContent = ''; $('dataYm').textContent = `${curY}年${curM}月`; $('dataOverlay').classList.add('open'); }
 function openSettings() {
+  $('cntBody').innerHTML = '';   // 前に数えた件数を残さない
   setDraft = clone(S.master);
   renderSettings();
   const c = planCheck();
@@ -3086,6 +3093,45 @@ function saveSettings() {
   if (!save()) return;
   closeOv('setOverlay'); toast('設定を保存しました ✓'); render();
 }
+/* ───────── 似た患者（設計書6.1）。判定はここ1か所 ─────────
+   同じ区で、イニシャルが同じか1字違い（1字足りない・多いも入れる）。区が空欄どうしは、同じ区かもしれないので同じとみなす */
+function within1(a, b) {   // 1字を変える・足す・抜く、のどれか1回以内で同じになるか
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
+const iniOf = p => [...String(p.name || '').normalize('NFKC').toUpperCase().replace(/\s/g, '')];
+const isSimilar = (a, b) => a.id !== b.id && (a.area || '') === (b.area || '') && within1(iniOf(a).join(''), iniOf(b).join(''));
+
+/* ───────── 件数を調べる（設計書4.8）：数えるだけ。データは変えない。患者の名前・ID・日付は出さない ───────── */
+function countAll(all) {
+  const L = Object.entries(all.visits).map(([no, v]) => ({ v, m: no.match(/^(.*)_(\d{4}-\d{2}-\d{2})(-\d+)?$/) }));
+  const days = new Map();
+  for (const { v } of L) { const k = vkey(v.pid, v.date); days.set(k, [...(days.get(k) || []), v]); }
+  const two = [...days.values()].filter(l => l.length > 1), n = f => L.filter(f).length;
+  return [
+    ['訪問番号の日付と、実際の日付が違う1件', `${n(x => !x.m || x.m[2] !== x.v.date)}件`],
+    ['「-2」などが付いた1件', `${n(x => x.m && x.m[3])}件`],
+    ['訪問番号の患者IDと、今の患者IDが違う1件', `${n(x => !x.m || x.m[1] !== x.v.pid)}件`],
+    ['同じ患者・同じ日に2件以上ある日', `${two.length}日`],
+    ['4のうち、記録が2件以上ある日', `${two.filter(l => l.filter(isRecorded).length > 1).length}日`],
+    ['似た患者の組の数', `${all.patients.reduce((k, a, i) => k + all.patients.slice(i + 1).filter(b => isSimilar(a, b)).length, 0)}組`],
+    ['本番に残っている、9で始まる試し用の患者と予約の数', `${all.patients.filter(p => isTestId(p.id)).length}名・${n(x => isTestId(x.v.pid))}件`],
+  ];
+}
+async function countCheck() {
+  const el = $('cntBody'), t0 = Date.now(), wait = () => { el.textContent = `⏳ 全部の記録を読んでいます… ${Math.floor((Date.now() - t0) / 1000)}秒`; };
+  if ($('cntBtn').disabled) return;
+  $('cntBtn').disabled = true; wait();
+  const timer = setInterval(wait, 1000);
+  try {
+    const rows = countAll(await DB.fetchAll());
+    el.innerHTML = rows.map(([k, x], i) => `<div class="cnt-row"><span>${i + 1}. ${k}</span><b>${x}</b></div>`).join('');
+  } catch (e) { el.textContent = `電波のある所でやり直してください。（${e.code || e.message}）`; }
+  finally { clearInterval(timer); $('cntBtn').disabled = false; }
+}
+
 /* ───────── テストデータ（90000番台の架空の患者） ───────── */
 function testDataAdd() {
   if (S.patients.some(p => isTestId(p.id))) { alert('テストデータがもう入っています。\n入れ直すときは、先に「テストデータを全部消す」を押してください。'); return; }
