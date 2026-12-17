@@ -91,7 +91,6 @@ body[data-auth="in"] #loginScreen { display: none; }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-success { background: var(--success); color: #fff; }
 .btn-warn { background: #f59e0b; color: #fff; }
-.btn-danger { background: var(--danger); color: #fff; }
 .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
 .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
 .btn-block { flex: 1; justify-content: center; }
@@ -169,7 +168,7 @@ body[data-auth="in"] #loginScreen { display: none; }
 .data-fl { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
 .data-row .hint { font-size: 12px; margin-top: 6px; }
 .data-warn { margin-top: 10px; border-top: 2px solid var(--danger); }
-.data-warn .btn, .data-warn .hint { color: var(--danger); }
+.data-warn .hint { color: var(--danger); }
 .overlay {
   display: none; position: fixed; inset: 0;
   background: rgba(0,0,0,.5); z-index: 200;
@@ -465,6 +464,14 @@ svg .ax { font-size: 9px; fill: #64748b; }
 #toolbar .btn { padding: 4px 10px; font-size: 12px; }
 .wg-exam { position: absolute; left: 1px; right: 1px; top: 1px; z-index: 4; font-size: 9px; font-weight: 800; background: #fff; border: 1px solid #0f172a; border-radius: 3px; text-align: center; overflow: hidden; white-space: nowrap; }
 .tl-blk.stamp { box-shadow: 0 0 0 2px #7c3aed; }
+/* 消す前の確認（すべての消す操作がここを通る） */
+.ask-pt { font-size: 22px; font-weight: 800; margin: 10px 0 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ask-row { display: grid; grid-template-columns: 84px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; line-height: 1.5; }
+.ask-row b { font-size: 12px; color: var(--muted); padding-top: 2px; }
+.ask-row span { white-space: pre-line; font-weight: 600; }
+.ask-row.one { grid-template-columns: 1fr; }
+.ask-row.when { font-size: 18px; }
+#askNo:focus { outline: 3px solid #93c5fd; outline-offset: 1px; }
 #toast {
   position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
   background: #1e293b; color: #fff; padding: 9px 20px;
@@ -779,7 +786,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
     <div class="fg"><label class="flbl">患者</label><select class="fc" id="plPt"></select></div>
     <div class="fg"><label class="flbl">日付</label><input type="date" class="fc" id="plDate"></div>
     <div class="fg"><label class="flbl">時刻</label><select class="fc" id="plTime"></select></div>
-    <div class="hint">毎週の予定は、患者ページの「日程変更」で入れると自動で並びます。振替・休みは、その日の予定の🔁から。</div>
+    <div class="hint">毎週の予定は、患者ページの「日程変更」で入れると自動で並びます。振替・予約取消は、その日の予定の🔁から。</div>
     <div class="modal-actions">
       <button class="btn btn-outline btn-block" onclick="tryClose('planOverlay')">キャンセル</button>
       <button class="btn btn-primary btn-block" onclick="savePlan()">追加</button>
@@ -788,17 +795,17 @@ svg .ax { font-size: 9px; fill: #64748b; }
 </div>
 
 <!-- Move / off modal -->
-<!-- やり残し：要対応から開く（記録する／休みにする） -->
+<!-- やり残し：要対応から開く（記録する／予約取消） -->
 <div class="overlay" id="loOverlay">
   <div class="modal" style="max-width:400px">
     <div class="modal-x"><button onclick="closeOv('loOverlay')" title="閉じる">✕</button></div>
     <div class="modal-title" id="loTitle"></div>
     <div class="modal-sub" id="loSub"></div>
     <div class="modal-actions">
-      <button class="btn btn-outline btn-block" id="loOffBtn" onclick="loOff()">💤 休みにする</button>
+      <button class="btn btn-outline btn-block" id="loOffBtn" onclick="loOff()">💤 予約取消</button>
       <button class="btn btn-primary btn-block" onclick="loRec()">📝 記録する</button>
     </div>
-    <div class="hint" style="margin-top:10px">やり残しは「記録する」か「休みにする」で消えます。後ろに出ているのが、その日の予定です。</div>
+    <div class="hint" style="margin-top:10px">やり残しは「記録する」か「予約取消」で消えます。後ろに出ているのが、その日の予定です。</div>
   </div>
 </div>
 
@@ -810,7 +817,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
     <div class="fg"><label class="flbl">振替先の日付</label><input type="date" class="fc" id="mvDate"></div>
     <div class="fg"><label class="flbl">時刻</label><select class="fc" id="mvTime"></select></div>
     <div class="modal-actions">
-      <button class="btn btn-outline btn-block" onclick="doOff()">💤 この日は休み</button>
+      <button class="btn btn-outline btn-block" onclick="doOff()">💤 予約取消</button>
       <button class="btn btn-primary btn-block" onclick="doMove()">🔁 振替する</button>
     </div>
     <div class="modal-actions" style="margin-top:8px">
@@ -921,14 +928,27 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <b>テストデータ</b>（90000番台の架空の患者。本物のデータには触りません）
       <div class="row">
         <button class="btn btn-outline btn-sm" onclick="testDataAdd()">テストデータを入れる</button>
-        <button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="testDataClear()">テストデータを全部消す</button>
+        <button class="btn btn-outline btn-sm" onclick="testDataClear()">テストデータを全部消す</button>
       </div>
     </div>
     <div class="set-account" id="setPlanCheck"></div>
     <div class="set-account">
-      <b>この画面の版：v11</b>（2026-12-16）<br>
+      <b>この画面の版：v12</b>（2026-12-17）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 消す前の確認。初めの選択は「キャンセル」、Enterでは消えない -->
+<div class="overlay" id="askOverlay" style="z-index:500" role="alertdialog" aria-labelledby="askTitle">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title" id="askTitle"></div>
+    <div class="ask-pt" id="askPt"></div>
+    <div id="askRows"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-block" id="askNo" onclick="askDone(false)">キャンセル</button>
+      <button class="btn btn-primary btn-block" id="askYes" onclick="askDone(true)"></button>
     </div>
   </div>
 </div>
@@ -1091,22 +1111,87 @@ function canon(o) {   // キーの順番によらない比較用の文字列
   return JSON.stringify(o ?? null);
 }
 function cleanObj(o) { const c = JSON.parse(JSON.stringify(o)); for (const k of TRANSIENT) delete c[k]; return c; }
-function save() {
-  if (!window.DB || !DB.ready()) { toast('まだ読み込み中です。少し待ってからやり直してください'); return; }
+// 読み終えていない月・患者・設定には送らない（まだ見えていない記録を上書きしないための、最後の止め）
+// known：サーバーから全部読んだ直後の操作（バックアップから戻す・患者の削除など）
+function canSend(o) {
+  if (o.col === 'patients') return DB.baseReady('patients');
+  if (o.col === 'master') return DB.baseReady('master');
+  const was = o.prev && o.prev !== '-' ? JSON.parse(o.prev).date.slice(0, 7) : null;
+  return [o.data && o.data.monthKey, was].filter(Boolean).every(mk => DB.monthReady(mk));
+}
+function undoOp(o) {   // 送れなかった変更を、画面のデータからも取り消す
+  const old = o.prev && o.prev !== '-' ? JSON.parse(o.prev) : null;
+  if (o.col === 'visits') { if (old) S.visits[o.id] = old; else delete S.visits[o.id]; }
+  else if (o.col === 'patients') { S.patients = S.patients.filter(p => p.id !== o.id); if (old) S.patients.push(old); sortPatients(); }
+  else if (old) S.master = { ...defaultMaster(), ...old };
+}
+function save({ known = false } = {}) {
+  if (!window.DB || !DB.ready()) { toast('まだ読み込み中です。少し待ってからやり直してください'); return false; }
   const ops = [], seenP = new Set();
   for (const p of S.patients) {
     const c = cleanObj(p), k = canon(c); seenP.add(p.id);
-    if (SYNCED.p[p.id] !== k) { ops.push({ col: 'patients', id: p.id, data: c }); SYNCED.p[p.id] = k; }
+    if (SYNCED.p[p.id] !== k) ops.push({ col: 'patients', id: p.id, data: c, k, prev: SYNCED.p[p.id] });
   }
-  for (const id of Object.keys(SYNCED.p)) if (!seenP.has(id)) { ops.push({ col: 'patients', id, del: true }); delete SYNCED.p[id]; }
+  for (const id of Object.keys(SYNCED.p)) if (!seenP.has(id)) ops.push({ col: 'patients', id, del: true, prev: SYNCED.p[id] });
   for (const [id, v] of Object.entries(S.visits)) {
     const c = cleanObj(v), k = canon(c);
-    if (SYNCED.v[id] !== k) { ops.push({ col: 'visits', id, data: { ...c, monthKey: c.date.slice(0, 7) } }); SYNCED.v[id] = k; }
+    if (SYNCED.v[id] !== k) ops.push({ col: 'visits', id, data: { ...c, monthKey: c.date.slice(0, 7) }, k, prev: SYNCED.v[id] });
   }
-  for (const id of Object.keys(SYNCED.v)) if (!(id in S.visits)) { ops.push({ col: 'visits', id, del: true }); delete SYNCED.v[id]; }
+  for (const id of Object.keys(SYNCED.v)) if (!(id in S.visits)) ops.push({ col: 'visits', id, del: true, prev: SYNCED.v[id] });
   const m = cleanObj(S.master), mk = canon(m);
-  if (SYNCED.m !== mk) { ops.push({ col: 'master', id: 'main', data: m }); SYNCED.m = mk; }
-  if (ops.length) DB.write(ops);
+  if (SYNCED.m !== mk) ops.push({ col: 'master', id: 'main', data: m, k: mk, prev: SYNCED.m });
+  if (!known && !ops.every(canSend)) {
+    ops.forEach(undoOp);
+    alert('まだ全部を読み込めていないため、保存しませんでした。\n電波のある所で、もう一度やり直してください。');
+    scheduleRender();
+    return false;
+  }
+  for (const o of ops) {
+    if (o.col === 'master') SYNCED.m = o.k;
+    else { const box = o.col === 'patients' ? SYNCED.p : SYNCED.v; if (o.del) delete box[o.id]; else box[o.id] = o.k; }
+  }
+  if (ops.length) DB.write(ops.map(({ col, id, data, del }) => del ? { col, id, del } : { col, id, data }));
+  return true;
+}
+/* ───────── 予定・記録を書く前の確かめ（書き込む入り口は、すべてここを通る） ───────── */
+let busy = false;
+async function solo(f) {   // 確かめの間に、もう一度押されても2回書かない
+  if (busy) return;
+  busy = true;
+  try { await f(); }
+  catch (e) { console.error(e); alert(`うまくいきませんでした。保存できているか、画面で確かめてください。\n（${e.message || e}）`); }
+  finally { busy = false; }
+}
+// その日付の月を読み終えているか。まだなら読みに行き、だめなら保存しない
+async function monthsOk(...dates) {
+  const mks = [...new Set(dates.filter(Boolean).map(d => d.slice(0, 7)))];
+  const slow = setTimeout(() => toast('記録を読み込んで確かめています…'), 400);
+  let ok = false;
+  try { ok = !!DB.readMonths && await DB.readMonths(mks); } finally { clearTimeout(slow); }
+  if (!ok) alert(`まだ ${mks.map(k => `${k.slice(0, 4)}年${Number(k.slice(5))}月`).join('・')} の記録を読み終えていないため、保存しませんでした。\n\n電波のある所で、もう一度押してください。\n入力中の内容は、画面に残っています。`);
+  return ok;
+}
+const idDate = id => (id.match(/_(\d{4}-\d{2}-\d{2})/) || [])[1];
+const visitMonths = v => [v.date, v.origDate, idDate(v.id)];
+// 新しく作る訪問IDが、画面に読んでいない所で使われていないか（使われていれば読み込んでから決める。IDの作り方は同じ）
+async function checkNewId(pid, date) {
+  for (let n = 0; n < 20; n++) {
+    const id = newVisitId(pid, date), d = await DB.readVisit(id);
+    if (!d) return;
+    S.visits[id] = cleanObj(d); SYNCED.v[id] = canon(cleanObj(d));
+  }
+}
+// 開いたときから変わっていないか（読み込みが遅れて届いた・ほかの端末で書いた）。変わっていたら上書きしない
+function unchanged(v) {
+  const cur = findVisit(v.id);
+  if (cur && canon(cleanObj(cur)) === canon(cleanObj(v))) return true;
+  alert('この予定は、開いたあとに内容が変わりました（ほかの端末で保存した、など）。\n上書きしないように、保存しませんでした。\n\nいちど閉じて、今の内容を確かめてください。');
+  return false;
+}
+async function readyToWrite(v, ...more) {
+  if (!await monthsOk(...visitMonths(v), ...more)) return false;
+  if (!S.visits[v.id]) await checkNewId(v.pid, v.date);
+  return unchanged(v);
 }
 // Firestoreから届いた内容を S に反映する（モジュール側から呼ばれる）
 function syncVisits(mk, changes) {
@@ -1134,7 +1219,7 @@ function syncPatients(docs) {
   }
   for (const k of [...PENDING]) if (k.startsWith('patients/') && !docs.some(d => 'patients/' + d.id === k)) PENDING.delete(k);
   for (const p of S.patients) if (migratePlans(p)) MIGRATED.add(p.id);
-  if (MIGRATED.size && DB.ready()) migrateSave();
+  if (MIGRATED.size && DB.ready() && DB.baseReady('patients')) migrateSave();
   sortPatients();
   scheduleRender();
 }
@@ -1216,7 +1301,7 @@ function ensureMaster() { if (!S.master) syncMaster(false, null, true, false); }
 function appStart() {
   appStarted = true;
   $('setEmail').textContent = DB.email();
-  if (MIGRATED.size) migrateSave();
+  if (MIGRATED.size && DB.baseReady('patients')) migrateSave();
   goToday();
 }
 
@@ -1648,7 +1733,7 @@ function renderEntries(list) {
   const es = list.slice().sort((a, b) => (grp(a) - grp(b)) || cmpDate(a, b));
   const el = $('entriesList');
   if (!es.length) { el.innerHTML = '<div class="empty">予定がありません。患者ページの「日程変更」で毎週の曜日と時刻を入れてください。</div>'; return; }
-  const titles = ['やり残し（今日まで）','今後の予定','記録済み','休み（キャンセル）'];
+  const titles = ['やり残し（今日まで）','今後の予定','記録済み','予約取消'];
   let html = '', g = -1;
   for (const v of es) {
     if (grp(v) !== g) { g = grp(v); html += `<div class="grp-title">${titles[g]}</div>`; }
@@ -1666,7 +1751,7 @@ function buildCardHTML(v, showDate, big) {
   if (v.status !== 'off' && v.isLast) badges.push('<span class="badge b-stamp">🖋️ 押印</span>');
   if (v.origDate) badges.push(`<span class="badge b-move">振替（元 ${md(v.origDate)}）</span>`);
   if (!v.fixed && !v.origDate && v.status === 'planned') badges.push('<span class="badge b-extra">臨時</span>');
-  if (v.status === 'off') badges.push('<span class="badge b-off">休み</span>');
+  if (v.status === 'off') badges.push('<span class="badge b-off">予約取消</span>');
   if (v.status === 'pending') badges.push('<span class="badge b-pending">補足待ち</span>');
   if (isUnsent(v)) badges.push('<span class="badge b-unsent">⏳ 未送信</span>');
   badges.push(...visitConsentBadges(v));
@@ -1695,7 +1780,7 @@ function buildCardHTML(v, showDate, big) {
       </div>
       <div class="entry-card-actions">
         ${v.status !== 'off' ? `<button class="act-btn" onclick="openRec('${v.id}')" title="記録">${icon}</button>` : ''}
-        ${canMove ? `<button class="act-btn" onclick="openMove('${v.id}')" title="振替・休み">🔁</button>` : ''}
+        ${canMove ? `<button class="act-btn" onclick="openMove('${v.id}')" title="振替・予約取消">🔁</button>` : ''}
         ${isRecorded(v) ? `<button class="act-btn" onclick="openRec('${v.id}')" title="編集">✏️</button>` : ''}
       </div>
     </div>
@@ -1760,7 +1845,7 @@ const openAct = v => v.status === 'off' ? `openMove('${v.id}')` : `openRec('${v.
 const blkPos = (it, s, H) => `top:${(it.s - s) / 60 * H + 1}px;height:${Math.max(visitMin() / 60 * H - 2, 22)}px;left:calc(${it.lane / it.n * 100}% + 2px);width:calc(${100 / it.n}% - 4px)`;
 
 // 日：患者ごとのカードを時間の順に（今日の訪問を回すための台帳）。カードを押す＝記録の入力
-const ST_WORD = { planned:'⬜ 未記録', pending:'📝 補足待ち', done:'✅ 記録済み', off:'💤 休み' };
+const ST_WORD = { planned:'⬜ 未記録', pending:'📝 補足待ち', done:'✅ 記録済み', off:'💤 予約取消' };
 function dayCardHTML(v, stamps) {
   const p = ptOf(v.pid), off = v.status === 'off', b = [];
   if (!off && v.nth) b.push(v.nth >= HALF_FROM ? `<span class="badge b-half">今月${v.nth}回目・半額</span>` : `<span class="badge b-count">今月${v.nth}回目</span>`);
@@ -1775,7 +1860,7 @@ function dayCardHTML(v, stamps) {
     <div class="pc-h"><span class="pc-t">${esc(v.time)}</span><span class="pc-nm">${ptLabel(p)}</span>${b.join('')}<span class="pc-st">${ST_WORD[v.status]}</span></div>
     ${off ? '' : itemsHTML(cardItems(p, v, stamps))}
     ${now ? `<div class="pc-now">今回：${esc(now)}</div>` : ''}
-    ${canMove ? `<div class="pc-f2"><button class="pc-mv" onclick="event.stopPropagation();openMove('${v.id}')">🔁 振替・休み</button></div>` : ''}
+    ${canMove ? `<div class="pc-f2"><button class="pc-mv" onclick="event.stopPropagation();openMove('${v.id}')">🔁 振替・予約取消</button></div>` : ''}
   </div>`;
 }
 // 日の画面の上：その週の7日（押すとその日へ）
@@ -2019,7 +2104,7 @@ function openDayPopup(dStr) {
 function closeDayPopup() { $('dayPopupOverlay').classList.remove('open'); currentDayPopupDate = null; }
 
 /* ───────── 記録入力 ───────── */
-let draft = null;
+let draft = null, draftFrom = null;   // draftFrom：開いたときの元の内容
 
 function openRec(id) {
   const v = findVisit(id); if (!v) return;
@@ -2027,7 +2112,7 @@ function openRec(id) {
   const p = ptOf(v.pid);
   const pr = prevRecord(v.pid, v.date);
   const isNew = !isRecorded(v);
-  draft = clone(v);
+  draft = clone(v); draftFrom = clone(v);
   delete draft.virtual; delete draft.nth; delete draft.isLast; delete draft.fixed;
   if (isNew) {
     draft.course = ''; draft.vitals = {}; draft.story = '';
@@ -2320,26 +2405,35 @@ function renderSiteList() {
   $('siteList').innerHTML = SITE_TYPES.flatMap(t => (S.master.sites[t] || []).map(n => `<option value="${esc(n)}">${t}</option>`)).join('');
 }
 function saveRec(status) {
-  draft.memo = $('recMemo').value;
-  draft.story = $('recStory').value;
-  draft.treatments = draft.treatments.filter(t => t.tool);
-  draft.status = status;
-  if (!S.visits[draft.id]) draft.id = newVisitId(draft.pid, draft.date);
-  S.visits[draft.id] = draft;
-  save();
-  closeRec();
-  toast(status === 'done' ? '記録済みで保存しました ✓' : '補足待ちで保存しました 📝');
-  render();
+  return solo(async () => {
+    const d = draft, from = draftFrom;
+    if (!await readyToWrite(from) || draft !== d) return;
+    d.memo = $('recMemo').value;
+    d.story = $('recStory').value;
+    const v = { ...clone(d), treatments: d.treatments.filter(t => t.tool), status };
+    if (!S.visits[v.id]) v.id = newVisitId(v.pid, v.date);
+    S.visits[v.id] = v;
+    if (!save()) return;
+    closeRec();
+    toast(status === 'done' ? '記録済みで保存しました ✓' : '補足待ちで保存しました 📝');
+    render();
+  });
 }
 function clearRec() {
-  if (!confirm('この日の記録を消して、予定に戻しますか？')) return;
-  const v = S.visits[draft.id];
-  const fixed = v && isFixedOn(v.pid, v.date, v.time);
-  if (v && !v.origDate && fixed) delete S.visits[v.id];
-  else if (v) S.visits[v.id] = { id:v.id, pid:v.pid, date:v.date, time:v.time, status:'planned', ...(v.origDate ? { origDate:v.origDate } : {}) };
-  save(); closeRec(); toast('予定に戻しました'); render();
+  return solo(async () => {
+    const d = draft, v = clone(S.visits[d.id]), weekly = isFixedOn(v.pid, v.date, v.time);
+    const apply = () => {
+      if (!v.origDate && weekly) delete S.visits[v.id];
+      else S.visits[v.id] = { id:v.id, pid:v.pid, date:v.date, time:v.time, status:'planned', ...(v.origDate ? { origDate:v.origDate } : {}) };
+    };
+    if (!await askVisit('記録を消して予定に戻す', v, '記録を消す')) return;
+    if (!await readyToWrite(draftFrom)) return;
+    apply();
+    if (!save()) return;
+    closeRec(); toast(`${ptText(ptOf(v.pid))}　${md(v.date)} の記録を消しました`); render();
+  });
 }
-function closeRec() { $('recOverlay').classList.remove('open'); draft = null; }
+function closeRec() { $('recOverlay').classList.remove('open'); draft = null; draftFrom = null; }
 
 /* ───────── 予定追加（臨時） ───────── */
 function timeOptions() {
@@ -2376,18 +2470,54 @@ function openPlanModal(date, time) {
   markClean('planOverlay');
 }
 function savePlan() {
-  const pid = $('plPt').value, date = $('plDate').value, time = $('plTime').value;
-  if (!pid || !date) { alert('患者と日付を選んでください'); return; }
-  if (existsOn(pid, date)) { alert('この患者はこの日すでに予定があります（1日1件）'); return; }
-  if (!overlapOk(date, time, pid)) return;
-  const k = newVisitId(pid, date);
-  S.visits[k] = { id:k, pid, date, time, status:'planned' };
-  save(); closeOv('planOverlay'); toast('追加しました ✓'); render();
+  return solo(async () => {
+    const pid = $('plPt').value, date = $('plDate').value, time = $('plTime').value;
+    if (!pid || !date) { alert('患者と日付を選んでください'); return; }
+    if (!await monthsOk(date)) return;
+    await checkNewId(pid, date);
+    if (!$('planOverlay').classList.contains('open')) return;   // 確かめの間に閉じた
+    if (existsOn(pid, date)) { alert('この患者はこの日すでに予定があります（1日1件）'); return; }
+    if (!overlapOk(date, time, pid)) return;
+    const k = newVisitId(pid, date);
+    S.visits[k] = { id:k, pid, date, time, status:'planned' };
+    if (!save()) return;
+    closeOv('planOverlay'); toast('追加しました ✓'); render();
+  });
 }
 
-/* ───────── 振替・休み ───────── */
+/* ───────── 消す前の確認 ─────────
+   消す操作は、すべてこの1つの窓を通す。誰の・いつの・何をするかを出す。ボタンはほかの窓と同じ（左が白のキャンセル、右が青の決定）
+   ブラウザの確認の窓は、初めの選択を決められず Enter で進んでしまうので使わない（12/17） */
+let askEnd = null, askAt = 0;
+function ask({ title, pt, rows, yes }) {
+  $('askTitle').textContent = title;
+  $('askPt').innerHTML = pt ? `${esc(pt.id)} ${areaChip(pt.area)} ${esc(pt.name)}` : '';
+  $('askPt').style.display = pt ? '' : 'none';
+  $('askRows').innerHTML = rows.filter(r => r[1]).map(([k, t]) => `<div class="ask-row${k ? '' : ' one when'}">${k ? `<b>${esc(k)}</b>` : ''}<span>${esc(t)}</span></div>`).join('');
+  $('askYes').textContent = yes;
+  $('askOverlay').classList.add('open');
+  $('askNo').focus();
+  askAt = Date.now();
+  return new Promise(res => { askEnd = res; });
+}
+function askDone(yes) {
+  if (!askEnd || (yes && Date.now() - askAt < 400)) return;   // 窓が出た瞬間の、二度押しでは消さない
+  const f = askEnd; askEnd = null;
+  closeOv('askOverlay'); f(yes);
+}
+// 窓が出ている間のキー：Enter・Escはキャンセル。Tabは2つのボタンの間だけ
+function askKey(e) {
+  if (!askEnd) return;
+  if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); askDone(false); }
+  else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('askNo') ? $('askYes') : $('askNo')).focus(); }
+}
+// 訪問1件の確認：題・患者・日付と時刻・ボタン2つだけ（12/17 施術PA）。戻すと予定ごと消えるときだけ、注意を1行
+const askVisit = (title, v, yes, note = '') => ask({ title, pt: ptOf(v.pid), yes, rows: [['', `${md(v.date)} ${v.time}`], ['注意', note]] });
+const lostNote = v => !v.fixed && !v.origDate ? '毎週の予定ではないため、「予約に戻す」を押すと、予定ごと消えます' : '';
+
+/* ───────── 振替・予約取消 ───────── */
 let mvTarget = null;
-// 要対応のやり残し → その日の予定を出して、記録する／休みにする をすぐ押せる形で開く
+// 要対応のやり残し → その日の予定を出して、記録する／予約取消 をすぐ押せる形で開く
 let loTarget = null;
 function openLeftover(id) {
   const v = findVisit(id); if (!v) return;
@@ -2396,16 +2526,13 @@ function openLeftover(id) {
   loTarget = id;
   $('loTitle').innerHTML = `${md(v.date)} ${esc(v.time)}　${ptLabel(ptOf(v.pid))}`;
   $('loSub').textContent = v.status === 'pending' ? '補足待ちです。記録の続きを書いてください。' : 'まだ記録していません。';
-  $('loOffBtn').style.display = v.status === 'planned' ? '' : 'none';   // 補足待ち（記録済み）は休みにしない
+  $('loOffBtn').style.display = v.status === 'planned' ? '' : 'none';   // 補足待ち（記録済み）は予約取消にしない
   $('loOverlay').classList.add('open');
 }
 function loRec() { closeOv('loOverlay'); openRec(loTarget); }
 function loOff() {
   const v = findVisit(loTarget); if (!v) return;
-  if (!confirm(`${ptText(ptOf(v.pid))}\n${md(v.date)} ${v.time}\n\nこの日は休みにしますか？`)) return;
-  mvTarget = { ...clone(v), fixed: isFixedOn(v.pid, v.date) };
-  closeOv('loOverlay');
-  doOff();
+  return offVisit({ ...clone(v), fixed: isFixedOn(v.pid, v.date) }, 'loOverlay');
 }
 function openMove(id) {
   const v = findVisit(id); if (!v) return;
@@ -2415,7 +2542,7 @@ function openMove(id) {
   $('mvDate').value = v.date;
   $('mvTime').innerHTML = timeOptions(); $('mvTime').value = v.time;
   const btn = $('mvRestoreBtn');
-  if (v.status === 'off' || v.origDate) { btn.style.display = ''; btn.textContent = v.origDate ? `振替を取り消して元の日（${md(v.origDate)}）に戻す` : '休みを取り消す'; }
+  if (v.status === 'off' || v.origDate) { btn.style.display = ''; btn.textContent = v.origDate ? `振替を取り消して元の日（${md(v.origDate)}）に戻す` : '予約に戻す'; }
   else if (!v.fixed && S.visits[v.id]) { btn.style.display = ''; btn.textContent = 'この臨時予定を削除'; }
   else btn.style.display = 'none';
   closeDayPopup();
@@ -2423,29 +2550,47 @@ function openMove(id) {
   markClean('moveOverlay');
 }
 function doMove() {
-  const v = mvTarget, date = $('mvDate').value, time = $('mvTime').value;
-  if (!date) { alert('日付を選んでください'); return; }
-  const orig = v.origDate || v.date;
-  if (date !== v.date && existsOn(v.pid, date, v.id)) { alert('振替先の日にすでに予定があります（1日1件）'); return; }
-  if (date === v.date && time === v.time) { alert('日付か時刻を変えてください'); return; }
-  const p = ptOf(v.pid);
-  if (!confirm(`${ptText(p)}\n\n元　　：${md(v.date)} ${v.time}\n振替先：${md(date)} ${time}\n\nこの内容で変更しますか？`)) return;
-  if (!overlapOk(date, time, v.pid)) return;
-  const k = storedId(v);   // 振替しても訪問IDは変えない
-  const nv = { id:k, pid:v.pid, date, time, status:'planned' };
-  if (date !== orig && (v.fixed || v.origDate)) nv.origDate = orig;
-  S.visits[k] = nv;
-  save(); closeOv('moveOverlay'); toast(date === v.date ? '時刻を変更しました ✓' : `${md(date)} に振替しました ✓`); render();
+  return solo(async () => {
+    const v = mvTarget, date = $('mvDate').value, time = $('mvTime').value;
+    if (!date) { alert('日付を選んでください'); return; }
+    if (date === v.date && time === v.time) { alert('日付か時刻を変えてください'); return; }
+    if (!await readyToWrite(v, date)) return;
+    if (!$('moveOverlay').classList.contains('open')) return;   // 確かめの間に閉じた
+    const orig = v.origDate || v.date;
+    if (date !== v.date && existsOn(v.pid, date, v.id)) { alert('振替先の日にすでに予定があります（1日1件）'); return; }
+    if (!await ask({ title: '予定の変更', pt: ptOf(v.pid), yes: '振替する', rows: [['元', `${md(v.date)} ${v.time}`], ['振替先', `${md(date)} ${time}`]] })) return;
+    if (!await readyToWrite(v, date)) return;   // 窓が出ている間に、届いた変更がないか
+    if (date !== v.date && existsOn(v.pid, date, v.id)) { alert('振替先の日にすでに予定があります（1日1件）'); return; }
+    if (!overlapOk(date, time, v.pid)) return;
+    const k = storedId(v);   // 振替しても訪問IDは変えない
+    const nv = { id:k, pid:v.pid, date, time, status:'planned' };
+    if (date !== orig && (v.fixed || v.origDate)) nv.origDate = orig;
+    S.visits[k] = nv;
+    if (!save()) return;
+    closeOv('moveOverlay'); toast(date === v.date ? '時刻を変更しました ✓' : `${md(date)} に振替しました ✓`); render();
+  });
 }
-function doOff() {
-  const v = mvTarget;
-  const k = storedId(v);
-  S.visits[k] = { id:k, pid:v.pid, date:v.date, time:v.time, status:'off', ...(v.origDate ? { origDate:v.origDate } : {}) };
-  save(); closeOv('moveOverlay'); toast('休みにしました'); render();
+// 予約取消（🔁の窓と、要対応のやり残しの両方から）
+function offVisit(v, ov) {
+  return solo(async () => {
+    const apply = () => { const k = storedId(v); S.visits[k] = { id:k, pid:v.pid, date:v.date, time:v.time, status:'off', ...(v.origDate ? { origDate:v.origDate } : {}) }; };
+    if (!await askVisit('予約取消', v, '予約取消', lostNote(v))) return;
+    if (!await readyToWrite(v)) return;
+    apply();
+    if (!save()) return;
+    closeOv(ov); toast(`${ptText(ptOf(v.pid))}　${md(v.date)} を予約取消にしました`); render();
+  });
 }
-function doRestore() {
-  delete S.visits[mvTarget.id];
-  save(); closeOv('moveOverlay'); toast('元に戻しました'); render();
+function doOff() { return offVisit(mvTarget, 'moveOverlay'); }
+function doRestore() {   // 予約に戻す・振替を取り消す・予定を削除
+  return solo(async () => {
+    const v = mvTarget, off = v.status === 'off' && !v.origDate, yes = v.origDate ? '取り消す' : off ? '予約に戻す' : '削除する';
+    if (!await askVisit($('mvRestoreBtn').textContent, v, yes, off ? lostNote(v) : '')) return;
+    if (!await readyToWrite(v)) return;
+    delete S.visits[v.id];
+    if (!save()) return;
+    closeOv('moveOverlay'); toast(`${ptText(ptOf(v.pid))}　${md(v.date)} を${v.origDate ? '取り消しました' : off && v.fixed ? '予約に戻しました' : '削除しました'}`); render();
+  });
 }
 
 /* ───────── 患者ページ ───────── */
@@ -2544,7 +2689,8 @@ function setRenew(key, val) {
     p.renew.examHistory = [...(p.renew.examHistory || []), { date: p.renew.examDate, changedAt: todayStr() }];
   }
   if (val) p.renew[key] = val; else delete p.renew[key];
-  save(); renderPP(); render();
+  if (!save()) { renderPP(); return; }
+  renderPP(); render();
 }
 function markHanded() {
   const d = $('ppHand').value;
@@ -2561,7 +2707,8 @@ function receiveConsent() {
   if (!confirm(`新しい同意日 ${ymd(nd)}\n→ 期限 ${ymd(e)}（作業月 ${ymLabel(addYM(e, -1))}）\n\nこれで更新しますか？`)) return;
   if (p.consentDate) p.consentHistory = [...(p.consentHistory || []), { consentDate: p.consentDate, expiry: consentExpiry(p.consentDate), ...(p.renew || {}), receivedAt: t }];
   p.consentDate = nd; p.renew = {};
-  save(); renderPP(); render(); toast('同意日を更新しました ✓');
+  if (!save()) { renderPP(); return; }
+  renderPP(); render(); toast('同意日を更新しました ✓');
 }
 
 /* ───────── 患者 ───────── */
@@ -2615,7 +2762,8 @@ async function savePt() {
     }
   } else S.patients.push(p);
   sortPatients();
-  save(); closeOv('ptOverlay'); render();
+  if (!save({ known: !!editPtId && id !== editPtId })) return;   // IDの変更は、上で全記録を読んでいる
+  closeOv('ptOverlay'); render();
   if (!editPtId) { openPatient(id); toast('保存しました ✓ 次に「日程変更」で毎週の曜日と時刻を入れてください'); }
   else toast('保存しました ✓');
 }
@@ -2628,7 +2776,7 @@ function openPlanEd() {
   $('peSub').innerHTML = `${ptLabel(p)}${last ? `　いまの予定：${esc(slotsText(last.slots))}（${planRange(p, last)}）` : ''}`;
   peSlots = last ? clone(last.slots).sort((a, b) => (a.dow + 6) % 7 - (b.dow + 6) % 7) : [];   // いまの曜日が入った状態で開く（全部入れ直させない。12/16 tom）
   $('peFrom').value = last && last.from >= todayStr() ? addDays(last.from, 1) : todayStr();
-  $('peHint').textContent = last ? 'いまの予定が入っています。変更する曜日だけ直してください。前の予定は、この日の前日まで続きます。記録・休み・振替は消えません。' : '';
+  $('peHint').textContent = last ? 'いまの予定が入っています。変更する曜日だけ直してください。前の予定は、この日の前日まで続きます。記録・予約取消・振替は消えません。' : '';
   peRenderSlots();
   $('planEdOverlay').classList.add('open');
   markClean('planEdOverlay');
@@ -2676,27 +2824,42 @@ function savePlanEd() {
     if (!confirm(`${ptText(p)}\n\n${ymd(from)}から：${slotsText(peSlots)}\n\n`
       + (cut ? `${diff.join('\n')}\n\n${md(addDays(from, -1))}までは、前の予定のままです。\n` : '')
       + (more.length ? `⚠️ 過ぎた日の ${more.length}件が「未記録」に並びます（${more.slice(0, 6).join('・')}${more.length > 6 ? ' ほか' : ''}）\n` : '')
-      + `記録・休み・振替は消えません。\nこの内容で保存しますか？`)) { p.plans = old; return; }
+      + `記録・予約取消・振替は消えません。\nこの内容で保存しますか？`)) { p.plans = old; return; }
   }
-  save(); closeOv('planEdOverlay'); toast('保存しました ✓'); render(); renderPP();
+  if (!save()) return;
+  closeOv('planEdOverlay'); toast('保存しました ✓'); render(); renderPP();
 }
 function undoLatestPlan() {
-  const p = ptOf(ppId), a = plansOf(p), last = a.pop(), prev = a[a.length - 1];
-  if (!last) return;
-  const back = prev && 'prevTo' in last;
-  if (!confirm(`いちばん新しい日程変更を取り消しますか？\n\n${slotsText(last.slots)}（${planRange(p, last)}）\n\n`
-    + (back ? `前の予定（${slotsText(prev.slots)}）に戻します。\n` : '')
-    + '記録・休み・振替は消えません。')) return;
-  if (back) prev.to = last.prevTo;
-  p.plans = a;
-  save(); toast('取り消しました'); render(); renderPP();
+  return solo(async () => {
+    const pid = ppId, was = canon(ptOf(pid).plans), a0 = plansOf(ptOf(pid)), last0 = a0[a0.length - 1], prev0 = a0[a0.length - 2];
+    if (!last0) return;
+    const back = prev0 && 'prevTo' in last0;
+    if (!await ask({ title: 'いちばん新しい日程変更を取り消す', pt: ptOf(pid), yes: '取り消す', rows: [
+      ['消えるもの', `毎週の予定：${slotsText(last0.slots)}\n（${planRange(ptOf(pid), last0)}）`],
+      ['そのあと', back ? `前の予定に戻ります：${slotsText(prev0.slots)}` : prev0 ? `前の予定が続きます：${slotsText(prev0.slots)}` : '毎週の予定がなくなります'],
+      ['注意', '保存した記録・予約取消・振替は消えません']] })) return;
+    const p = ptOf(pid);   // 待っている間に届いた内容で、入れ物が替わっていることがある
+    if (canon(p.plans) !== was) { alert('開いたあとに内容が変わりました。いちど閉じて、確かめてください。'); return; }
+    const a = clone(plansOf(p)), last = a.pop(), prev = a[a.length - 1];
+    if (back) prev.to = last.prevTo;
+    p.plans = a;
+    if (!save()) { renderPP(); return; }
+    toast('取り消しました'); render(); renderPP();
+  });
 }
-async function delPt() {
-  if (!confirm('この患者と、その記録をすべて削除しますか？')) return;
-  if (!(await DB.loadHistory(editPtId))) { alert('電波のある所でやり直してください（この患者の記録をすべて読めませんでした）'); return; }
-  S.patients = S.patients.filter(p => p.id !== editPtId);
-  for (const v of Object.values(S.visits)) if (v.pid === editPtId) delete S.visits[v.id];
-  save(); closeOv('ptOverlay'); toast('削除しました'); render();
+function delPt() {
+  return solo(async () => {
+    const pid = editPtId, p = ptOf(pid);
+    if (!(await DB.loadHistory(pid))) { alert('電波のある所でやり直してください（この患者の記録をすべて読めませんでした）'); return; }
+    const mine = () => Object.values(S.visits).filter(v => v.pid === pid), l = mine();
+    if (!await ask({ title: 'この患者を削除', pt: p, yes: '削除する', rows: [
+      ['消えるもの', `患者の情報と毎週の予定\n記録 ${l.filter(isRecorded).length}件\n予約取消・振替などの予定 ${l.filter(v => !isRecorded(v)).length}件`],
+      ['注意', '消したものは、元に戻せません']] })) return;
+    S.patients = S.patients.filter(x => x.id !== pid);
+    for (const v of mine()) delete S.visits[v.id];
+    if (!save({ known: true })) return;
+    closeOv('ptOverlay'); toast('削除しました'); render();
+  });
 }
 
 /* ───────── 患者CSVの取り込み（連携仕様書 4章） ───────── */
@@ -2796,6 +2959,7 @@ async function importPtCsv(ev) {
   const file = ev.target.files[0];
   ev.target.value = '';
   if (!file) return;
+  if (!DB.baseReady('patients')) { alert('まだ患者の一覧を読み終えていません。電波のある所で、少し待ってからやり直してください。'); return; }
   try { impPlan = planPtImport(await file.text()); }
   catch (e) { alert('読み込み失敗：' + e.message); return; }
   renderImp();
@@ -2832,7 +2996,8 @@ function applyPtImport() {
     Object.assign(p, fields(x));
   }
   sortPatients();
-  save(); closeOv('impOverlay'); render();
+  if (!save()) return;
+  closeOv('impOverlay'); render();
   toast(`新規 ${P.added.length}名・変更 ${P.changed.length}名を反映しました ✓${P.errors.length ? `（反映しない行 ${P.errors.length}件）` : ''}`);
   impPlan = null;
 }
@@ -2918,7 +3083,8 @@ function saveSettings() {
   const fixedSites = SITE_TYPES.filter(t => t !== '自由入力').flatMap(t => setDraft.sites[t] || []);
   setDraft.sites['自由入力'] = [...new Set((setDraft.sites['自由入力'] || []).filter(n => !fixedSites.includes(n)))];
   S.master = setDraft;
-  save(); closeOv('setOverlay'); toast('設定を保存しました ✓'); render();
+  if (!save()) return;
+  closeOv('setOverlay'); toast('設定を保存しました ✓'); render();
 }
 /* ───────── テストデータ（90000番台の架空の患者） ───────── */
 function testDataAdd() {
@@ -2927,18 +3093,20 @@ function testDataAdd() {
   if (!confirm(`テストデータを入れますか？\n・架空の患者 ${d.patients.length}名（${d.patients[0].id}〜）\n・予定と記録 ${Object.keys(d.visits).length}件（過去半年分）`)) return;
   S.patients.push(...d.patients); sortPatients();
   Object.assign(S.visits, d.visits);
-  save(); closeOv('setOverlay'); toast('テストデータを入れました ✓'); render();
+  save({ known: true }); closeOv('setOverlay'); toast('テストデータを入れました ✓'); render();
 }
 async function testDataClear() {
   let f;
   try { f = await DB.findTest(); } catch (e) { alert(`電波のある所でやり直してください。\n（${e.code || e.message}）`); return; }
   if (!f.patients.length && !f.visits.length) { toast('テストデータはありません'); return; }
-  if (!confirm(`テストデータを全部消します。\n・患者 ${f.patients.length}名（90000番台）\n・その予定と記録 ${f.visits.length}件\n\n90000番台以外の患者には触りません。\n消したものは元に戻せません。消しますか？`)) return;
+  if (!await ask({ title: 'テストデータを全部消す', yes: '全部消す', rows: [
+    ['消えるもの', `架空の患者 ${f.patients.length}名（90000番台）\nその予定と記録 ${f.visits.length}件`],
+    ['そのまま', '90000番台以外の患者には触りません'], ['注意', '消したものは、元に戻せません']] })) return;
   S.patients = S.patients.filter(p => !isTestId(p.id));
   for (const id of f.patients) SYNCED.p[id] ??= '-';
   for (const id of f.visits) { delete S.visits[id]; SYNCED.v[id] ??= '-'; }
   for (const [id, v] of Object.entries(S.visits)) if (isTestId(v.pid)) delete S.visits[id];
-  save(); closeOv('setOverlay'); toast('テストデータを全部消しました'); render();
+  save({ known: true }); closeOv('setOverlay'); toast('テストデータを全部消しました'); render();
 }
 
 /* ───────── 書き出し ───────── */
@@ -2994,7 +3162,10 @@ async function importJson(ev) {
   try {
     const data = JSON.parse(await file.text());
     if (!data.patients || !data.visits || !data.master) throw new Error('形式が違います');
-    if (!confirm(`今のデータを、このファイルの内容で置き換えますか？\n（患者 ${data.patients.length}名・予定と記録 ${Object.keys(data.visits).length}件）\n\nファイルに無い患者・記録は消えます。`)) return;
+    if (!await ask({ title: 'バックアップから戻す', yes: '置き換える', rows: [
+      ['ファイル', `${file.name}\n患者 ${data.patients.length}名・予定と記録 ${Object.keys(data.visits).length}件`],
+      ['消えるもの', '今のデータのうち、このファイルに無い患者・予定・記録'],
+      ['注意', 'ファイルを書き出したあとの変更は、なくなります']] })) return;
     if (pendingCount()) { alert('まだ送れていない変更があります。電波のある所で送信が終わってから読み込んでください。'); return; }
     const cur = await DB.fetchAll();   // サーバーの今の中身と比べて、違う所だけを送る
     SYNCED = { p: {}, v: {}, m: canon(cur.master) };
@@ -3005,7 +3176,7 @@ async function importJson(ev) {
     S = { patients: data.patients, visits, master: data.master };
     S.patients.forEach(migratePlans);
     sortPatients();
-    save(); toast('読み込みました ✓'); render();
+    save({ known: true }); toast('読み込みました ✓'); render();
   } catch(e) { alert('読み込み失敗: ' + e.message); }
   ev.target.value = '';
 }
@@ -3043,6 +3214,8 @@ document.body.addEventListener('touchend', e => {
 
 ['dataOverlay','loOverlay','planOverlay','moveOverlay','ptOverlay','setOverlay','todoOverlay','ppOverlay','impOverlay'].forEach(id =>
   $(id).addEventListener('click', e => { if (e.target === $(id)) tryClose(id); }));
+$('askOverlay').addEventListener('click', e => { if (e.target === $('askOverlay')) askDone(false); });
+document.addEventListener('keydown', askKey, true);
 $('dayPopupOverlay').addEventListener('click', e => { if (e.target === $('dayPopupOverlay')) closeDayPopup(); });
 $('wheelOverlay').addEventListener('click', e => { if (e.target === $('wheelOverlay')) closeWheel(); });
 

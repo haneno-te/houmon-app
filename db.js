@@ -4,7 +4,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebas
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where,
-  onSnapshot, getDocs, getDocsFromServer, getDocFromServer, writeBatch, terminate, clearIndexedDbPersistence }
+  onSnapshot, getDoc, getDocs, getDocsFromServer, getDocFromServer, writeBatch, terminate, clearIndexedDbPersistence }
   from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 // Firebaseの設定（秘密の値ではありません。ログインの入口の名前です）
@@ -26,6 +26,26 @@ const unsubs = [];
 const months = new Map();      // monthKey → 最初のデータが届いたら解決する Promise
 const histories = new Map();     // 患者ID → 読み込みの Promise（true＝サーバーから全部読めた）
 const histDone = new Set();       // 全記録を読み終えた患者ID
+
+// 読み終えたかどうか（まだ見えていない記録を、知らずに上書きしないため）
+// arrived：この画面に届いた／server：この起動の間にサーバーから読めた／seen：この端末で一度でもサーバーから読めた（圏外でも使う）
+const SEEN_KEY = 'houmon-seen', arrived = new Set(), server = new Set();
+let seen = new Set();
+try { seen = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); } catch (_) { /* 使えない時は、毎回サーバーから読む */ }
+const keepSeen = () => { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (_) { /* 同上 */ } };
+function markRead(key, fromCache) {
+  arrived.add(key);
+  if (fromCache) return;
+  server.add(key);
+  if (!seen.has(key)) { seen.add(key); keepSeen(); }
+}
+const isRead = key => arrived.has(key) && (server.has(key) || seen.has(key));
+async function until(cond, ms) {
+  const end = Date.now() + ms;
+  while (!cond() && Date.now() < end) await timeout(100);
+  return cond();
+}
+let weakTill = 0;   // 電波が弱いと分かった後の1分は、サーバーを待たない
 
 function setScreen(state, msg, { button = false, outButton = false, err = '' } = {}) {
   document.body.dataset.auth = state;
@@ -51,8 +71,9 @@ function watchMonth(mk) {
       W.syncVisits(mk, snap.docChanges({ includeMetadataChanges: true }).map(ch => ({
         type: ch.type, id: ch.doc.id, data: ch.type === 'removed' ? null : ch.doc.data(), pending: ch.doc.metadata.hasPendingWrites,
       })));
+      markRead(mk, snap.metadata.fromCache);
       res();
-    }, e => { onErr(e); res(); }));
+    }, e => { months.delete(mk); arrived.delete(mk); server.delete(mk); onErr(e); res(); }));
   });
   months.set(mk, p);
   return p;
@@ -66,10 +87,14 @@ async function startData() {
   setScreen('loading', 'データを読み込んでいます…');
   const first = [];
   first.push(new Promise(res => unsubs.push(onSnapshot(collection(db, 'patients'), { includeMetadataChanges: true }, snap => {
+    // 端末の写しが空：写しが消えている。前に読んだ印も使えない
+    if (snap.metadata.fromCache && snap.empty) { seen = new Set(); keepSeen(); }
+    markRead('patients', snap.metadata.fromCache);
     W.syncPatients(snap.docs.map(d => ({ id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites })));
     res();
   }, e => { onErr(e); res(); }))));
   first.push(new Promise(res => unsubs.push(onSnapshot(doc(db, 'master', 'main'), { includeMetadataChanges: true }, snap => {
+    markRead('master', snap.metadata.fromCache);
     W.syncMaster(snap.exists(), snap.exists() ? snap.data() : null, snap.metadata.fromCache, snap.metadata.hasPendingWrites);
     res();
   }, e => { onErr(e); res(); }))));
@@ -111,12 +136,31 @@ W.DB = {
     if (!confirm('ログアウトしますか？\n\n・記録はすべてネット上（Firebase）に残ります。消えません。\n・この端末に一時的に置いている写しだけを片付けます。\n・もう一度ログインすれば、同じ記録がまた表示されます。')) return;
     loggingOut = true;
     unsubs.forEach(u => u());
+    try { localStorage.removeItem(SEEN_KEY); } catch (_) { /* なくてよい */ }
     try { await terminate(db); await clearIndexedDbPersistence(db); }
     catch (e) { console.warn('cache clear', e); }
     try { await signOut(auth); } catch (e) { console.warn(e); }
     location.reload();
   },
   ensureMonths(list) { return Promise.all(list.map(watchMonth)); },
+  monthReady: isRead,
+  baseReady: isRead,
+  // その月を読み終えているか。電波があればサーバーの今の中身を待ち、だめなら前に読んだ写しで確かめる
+  async readMonths(list) {
+    list.forEach(watchMonth);
+    const keys = [...list, 'patients'], fresh = () => keys.every(k => server.has(k)), ok = () => keys.every(isRead);
+    if (fresh()) return true;
+    if (navigator.onLine && Date.now() > weakTill) {
+      if (await until(fresh, 4000)) return true;
+      if (ok()) weakTill = Date.now() + 60000;
+    }
+    return ok() || until(ok, navigator.onLine ? 4000 : 1000);
+  },
+  // 訪問1件を、IDで直接たずねる（無い・電波がなくて分からない時は null）
+  readVisit: id => Promise.race([
+    getDoc(doc(db, 'visits', id)).then(d => d.exists() ? d.data() : null, () => null),
+    timeout(navigator.onLine ? 4000 : 1000).then(() => null),
+  ]),
   histLoaded: pid => histDone.has(pid),
   // その患者の全記録を読む（1回の起動で1度だけ）。サーバーから全部読めたら true
   loadHistory(pid) {
