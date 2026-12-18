@@ -939,7 +939,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <div id="cntBody" role="status"></div>
     </div>
     <div class="set-account">
-      <b>この画面の版：v13</b>（2026-12-18）<br>
+      <b>この画面の版：v14</b>（2026-12-18）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -2414,6 +2414,10 @@ function saveRec(status) {
   return solo(async () => {
     const d = draft, from = draftFrom;
     if (!await readyToWrite(from) || draft !== d) return;
+    if (!isRecorded(S.visits[d.id] || {}) && hasSimilar(d.pid)) {
+      if (!await askSimilar(d.pid, d.date, d.time, 0)) return;
+      if (!await readyToWrite(from) || draft !== d) return;   // 窓が出ている間に、届いた変更がないか
+    }
     d.memo = $('recMemo').value;
     d.story = $('recStory').value;
     const v = { ...clone(d), treatments: d.treatments.filter(t => t.tool), status };
@@ -2483,7 +2487,11 @@ function savePlan() {
     await checkNewId(pid, date);
     if (!$('planOverlay').classList.contains('open')) return;   // 確かめの間に閉じた
     if (existsOn(pid, date)) { alert('この患者はこの日すでに予定があります（1日1件）'); return; }
-    if (!overlapOk(date, time, pid)) return;
+    if (hasSimilar(pid)) {   // 似た患者：窓は1つだけ。重なりはその窓の1行にする（設計書6.3）
+      if (!await askSimilar(pid, date, time, overlapsOn(date, time, pid).length)) return;
+      if (!$('planOverlay').classList.contains('open')) return;
+      if (existsOn(pid, date)) { alert('この患者はこの日すでに予定があります（1日1件）'); return; }
+    } else if (!overlapOk(date, time, pid)) return;
     const k = newVisitId(pid, date);
     S.visits[k] = { id:k, pid, date, time, status:'planned' };
     if (!save()) return;
@@ -2519,6 +2527,10 @@ function askKey(e) {
 }
 // 訪問1件の確認：題・患者・日付と時刻・ボタン2つだけ（12/17 施術PA）。戻すと予定ごと消えるときだけ、注意を1行
 const askVisit = (title, v, yes, note = '') => ask({ title, pt: ptOf(v.pid), yes, rows: [['', `${md(v.date)} ${v.time}`], ['注意', note]] });
+// 似た患者の確認の窓（設計書6.2。文はTom決定 12/17）。判定は isSimilar の1か所。時間が重なるときだけ1行
+const SIM_TITLE = '入力されている患者に間違いはありませんか？', OVL_LINE = '時間が重なる予約があります';
+const hasSimilar = pid => { const p = ptOf(pid); return !!p && S.patients.some(o => isSimilar(p, o)); };
+const askSimilar = (pid, date, time, ov) => ask({ title: SIM_TITLE, pt: ptOf(pid), yes: '保存する', rows: [['', `${md(date)} ${time}`], ['注意', ov ? OVL_LINE : '']] });
 const lostNote = v => !v.fixed && !v.origDate ? '毎週の予定ではないため、「予約に戻す」を押すと、予定ごと消えます' : '';
 
 /* ───────── 振替・予約取消 ───────── */
@@ -2564,10 +2576,12 @@ function doMove() {
     if (!$('moveOverlay').classList.contains('open')) return;   // 確かめの間に閉じた
     const orig = v.origDate || v.date;
     if (date !== v.date && existsOn(v.pid, date, v.id)) { alert('振替先の日にすでに予定があります（1日1件）'); return; }
-    if (!await ask({ title: '予定の変更', pt: ptOf(v.pid), yes: '振替する', rows: [['元', `${md(v.date)} ${v.time}`], ['振替先', `${md(date)} ${time}`]] })) return;
+    const sim = hasSimilar(v.pid), simOv = sim && overlapsOn(date, time, v.pid).length > 0;   // 似た患者：振替の窓に1行ずつ足し、窓は1つだけ（設計書6.3）
+    if (!await ask({ title: '予定の変更', pt: ptOf(v.pid), yes: '振替する', rows: [['元', `${md(v.date)} ${v.time}`], ['振替先', `${md(date)} ${time}`],
+      ['注意', sim ? SIM_TITLE : ''], ['注意', simOv ? OVL_LINE : '']] })) return;
     if (!await readyToWrite(v, date)) return;   // 窓が出ている間に、届いた変更がないか
     if (date !== v.date && existsOn(v.pid, date, v.id)) { alert('振替先の日にすでに予定があります（1日1件）'); return; }
-    if (!overlapOk(date, time, v.pid)) return;
+    if (!sim && !overlapOk(date, time, v.pid)) return;
     const k = storedId(v);   // 振替しても訪問IDは変えない
     const nv = { id:k, pid:v.pid, date, time, status:'planned' };
     if (date !== orig && (v.fixed || v.origDate)) nv.origDate = orig;
@@ -3094,7 +3108,7 @@ function saveSettings() {
   closeOv('setOverlay'); toast('設定を保存しました ✓'); render();
 }
 /* ───────── 似た患者（設計書6.1）。判定はここ1か所 ─────────
-   同じ区で、イニシャルが同じか1字違い（1字足りない・多いも入れる）。区が空欄どうしは、同じ区かもしれないので同じとみなす */
+   同じ区で、イニシャルが同じか1字違い（1字足りない・多いも入れる）。区が空の患者は、どの区の患者とも同じ区とみなす（v1.2 12/18） */
 function within1(a, b) {   // 1字を変える・足す・抜く、のどれか1回以内で同じになるか
   if (Math.abs(a.length - b.length) > 1) return false;
   let i = 0;
@@ -3102,7 +3116,7 @@ function within1(a, b) {   // 1字を変える・足す・抜く、のどれか1
   return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 }
 const iniOf = p => [...String(p.name || '').normalize('NFKC').toUpperCase().replace(/\s/g, '')];
-const isSimilar = (a, b) => a.id !== b.id && (a.area || '') === (b.area || '') && within1(iniOf(a).join(''), iniOf(b).join(''));
+const isSimilar = (a, b) => a.id !== b.id && (!a.area || !b.area || a.area === b.area) && within1(iniOf(a).join(''), iniOf(b).join(''));
 
 /* ───────── 件数を調べる（設計書4.8）：数えるだけ。データは変えない。患者の名前・ID・日付は出さない ───────── */
 function countAll(all) {
