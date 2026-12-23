@@ -557,6 +557,13 @@ svg .ax { font-size: 9px; fill: #64748b; }
   .tl-blk.wk.nar .nm { font-size: 12px; line-height: 1.2; }
   .tl-blk.wk.nar .tm { font-size: 9px; letter-spacing: -.4px; line-height: 1.2; }
 }
+/* これから始まる予定：時刻のあとに「1/5から」。細い列では折り返して3行になるので、いちばん低い箱にも入るよう行を詰める */
+.tl-blk.wk.next { padding: 1px 2px; }
+.tl-blk.wk.next .nm { font-size: 12px; line-height: 1; }
+.tl-blk.wk.next .tm { font-size: 9.5px; line-height: 1.05; }
+.tl-blk.wk.next .tm span { white-space: nowrap; }
+@media (min-width: 600px) { .tl-blk.wk.next .nm { font-size: 13px; line-height: 1.15; } .tl-blk.wk.next .tm { font-size: 10.5px; line-height: 1.15; } }
+@media (max-width: 599px) { .tl-blk.wk.next.nar .tm { font-size: 8.5px; } }
 /* 画面の頭：1行（入りきらないときだけ折り返す） */
 .hdr { padding: 6px 8px; }
 .hdr-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 5px; }   /* 左右を同じ幅にして、日付をまん中に */
@@ -940,7 +947,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <div id="cntBody" role="status"></div>
     </div>
     <div class="set-account">
-      <b>この画面の版：v15</b>（2026-12-23）<br>
+      <b>この画面の版：v16</b>（2026-12-24）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -1895,6 +1902,13 @@ const weekMid = () => Number(S.master.weekMid) || 30, weekMany = () => Number(S.
 const weekLv = n => n >= weekMany() ? 'many' : n >= weekMid() ? 'mid' : 'few';
 // 全予約：今日の時点で有効な基本の予定を、曜日ごとに。日付がないので、押しても何も起きない
 const baseSlots = (dow, t = todayStr()) => { return S.patients.flatMap(p => slotsOn(p, t).filter(sl => sl.dow === dow).map(sl => ({ pid: p.id, date: '', time: sl.time, status: 'planned' }))).sort(cmpDate); };
+// これから始まる毎週の予定（12/16 tom）：二重に予約を入れないように、全予約と空きでは、始まる前から埋まった枠として出す。
+// 今と同じ曜日・同じ時刻が続くだけのものは出さない。件数と曜日ごとの達成度には入れない（始まってから数える）
+const nextSlots = (dow, t = todayStr()) => S.patients.flatMap(p => {
+  const seen = new Set(slotsOn(p, t).filter(sl => sl.dow === dow).map(sl => sl.time)), out = [];
+  for (const pl of plansOf(p)) if (pl.from > t) for (const sl of pl.slots) if (sl.dow === dow && !seen.has(sl.time)) { seen.add(sl.time); out.push({ pid: p.id, date: '', time: sl.time, status: 'planned', from: pl.from }); }
+  return out;
+});
 // 空き：1日の範囲（設定）の中で、予定と予定のあいだが、決めた分数（設定）以上あいている所。1件の長さは「1回の訪問の目安」
 // まるごと空いている日も出す（12/15 tom：特別にその日に回ることもあるため、隠さない）
 const openMin = () => Number(S.master.openMin) || 60, openFrom = () => toMin(S.master.openFrom || '08:30'), openTo = () => toMin(S.master.openTo || '18:00');
@@ -1922,18 +1936,18 @@ function areaGuide(list) {
     + (n[''] ? bar('', '？', '区が空欄', '#5c5a56') : '');
 }
 function renderBase() {
-  const dows = [1, 2, 3, 4, 5, 6, 0], lists = dows.map(d => baseSlots(d)), open = weekMode === 'open', gaps = open ? lists.map(openGaps) : [];
+  const dows = [1, 2, 3, 4, 5, 6, 0], now = dows.map(d => baseSlots(d)), lists = dows.map((d, i) => [...now[i], ...nextSlots(d)].sort(cmpDate)), open = weekMode === 'open', gaps = open ? lists.map(openGaps) : [];
   let [s, e] = tlRange(lists.flat());
   s = Math.min(s, Math.floor(openFrom() / 60) * 60); e = Math.max(e, Math.ceil(openTo() / 60) * 60);   // 全予約と空きで、表の時間の範囲をそろえる
-  const H = weekH((e - s) / 60), total = lists.flat().length;   // 空きの画面でも、数字は予約の件数（空きに何件入るかは場所や長さで変わるので、数にしない。12/15 tom）
-  const head = dows.map((dow, i) => { const n = lists[i].length; return `<div class="wg-day${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}"><br><b>${DAYS[dow]}</b><small>${n ? n + '件' : '—'}</small></div>`; }).join('');
+  const H = weekH((e - s) / 60), total = now.flat().length;   // 空きの画面でも、数字は予約の件数（空きに何件入るかは場所や長さで変わるので、数にしない。12/15 tom）
+  const head = dows.map((dow, i) => { const n = now[i].length; return `<div class="wg-day${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}"><br><b>${DAYS[dow]}</b><small>${n ? n + '件' : '—'}</small></div>`; }).join('');
   const cols = lists.map((l, i) => {
     const show = open ? l.filter(v => gaps[i].some(g => g.near.includes(v))) : l;   // 空きでは、空きのすぐ前と後ろの予定だけ
     return `<div class="wg-col">${(gaps[i] || []).map(g => `<div class="wg-open" style="top:${(g.a - s) / 60 * H + 2}px;height:${(g.b - g.a) / 60 * H - 4}px"><span>${hm(g.a)}–<wbr>${hm(g.b)}</span></div>`).join('')}${layoutLanes(show).map(it => { const p = ptOf(it.v.pid), c = ptColor(p.id);
-    return `<div class="tl-blk wk${it.n > 1 ? ' nar' : ''} st-planned" style="${blkPos(it, s, H)};--c:${c.c};--bg:${c.bg}">
-        <div class="nm"><span class="wide">${esc(p.id)} </span>${esc(p.name)}</div><div class="tm">${esc(it.v.time)}</div></div>`; }).join('')}</div>`; }).join('');
+    return `<div class="tl-blk wk${it.n > 1 ? ' nar' : ''}${it.v.from ? ' next' : ''} st-planned" style="${blkPos(it, s, H)};--c:${c.c};--bg:${c.bg}">
+        <div class="nm"><span class="wide">${esc(p.id)} </span>${esc(p.name)}</div><div class="tm">${it.v.from ? `<span>${esc(it.v.time)}</span> <span>${md(it.v.from).replace(/\(.*/, '')}から</span>` : esc(it.v.time)}</div></div>`; }).join('')}</div>`; }).join('');
   $('weekList').innerHTML = `<div class="wg-head"><div class="wg-day wg-total ${weekLv(total)}"><span style="letter-spacing:0">毎週</span><b>${total}</b><small>件</small></div>${head}</div>
-    <div class="wg-exrow wg-guide">${areaGuide(lists.flat())}</div>
+    <div class="wg-exrow wg-guide">${areaGuide(now.flat())}</div>
     <div class="wg-body" style="height:${(e - s) / 60 * H}px">${hourLines(s, e, H)}<div class="wg-cols">${cols}</div></div>`;
 }
 function renderWeek() {
