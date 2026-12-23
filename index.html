@@ -705,7 +705,8 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <label class="btn btn-primary btn-block">📥 患者CSVを取り込む<input type="file" accept=".csv,text/csv" style="display:none" onchange="closeOv('dataOverlay');importPtCsv(event)"></label>
       <div class="hint">いつ：施術録で、患者の情報や同意日を変えたとき</div></div>
     <div class="data-row"><div class="data-fl">訪問アプリ → 施術録</div>
-      <button class="btn btn-success btn-block" onclick="exportCsv()">📤 <span id="dataYm"></span>の記録CSVを書き出す</button>
+      <button class="btn btn-success btn-block" id="csvBtn" onclick="exportCsv()">📤 <span id="dataYm"></span>の記録CSVを書き出す</button>
+      <div id="csvMsg" role="status" style="font-size:14px;font-weight:700;margin-top:6px;white-space:pre-line"></div>
       <div class="hint">いつ：月に1回、その月の記録がそろったら。ほかの月は、画面をその月にしてから開く</div></div>
     <div class="data-row"><div class="data-fl">訪問アプリ → Macに控え</div>
       <button class="btn btn-outline btn-block" id="bkBtn" onclick="exportJson()">💾 バックアップを取る</button>
@@ -939,7 +940,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <div id="cntBody" role="status"></div>
     </div>
     <div class="set-account">
-      <b>この画面の版：v14</b>（2026-12-18）<br>
+      <b>この画面の版：v15</b>（2026-12-23）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -3025,7 +3026,7 @@ function applyPtImport() {
 /* ───────── 設定（マスタ） ───────── */
 let setDraft = null;
 function setRest(dow, on) { const a = new Set(setDraft.restDays || [0, 6]); on ? a.add(dow) : a.delete(dow); setDraft.restDays = [...a].sort(); }
-function openData() { if (!bkBusy) $('bkMsg').textContent = ''; $('dataYm').textContent = `${curY}年${curM}月`; $('dataOverlay').classList.add('open'); }
+function openData() { if (!bkBusy) $('bkMsg').textContent = ''; if (!csvBusy) $('csvMsg').textContent = ''; $('dataYm').textContent = `${curY}年${curM}月`; $('dataOverlay').classList.add('open'); }
 function openSettings() {
   $('cntBody').innerHTML = '';   // 前に数えた件数を残さない
   setDraft = clone(S.master);
@@ -3179,10 +3180,10 @@ function download(name, text, type) {
 // 記録CSV（連携仕様書 5章）。列名・順番は固定。変更は仕様書の版を上げてから
 const REC_COLS = ['訪問ID','日付','患者ID','ネーム','経過','血圧上','血圧下','脈拍','体温','明細No','分類','道具','規格','数量','場所','施術メモ','本当の記録','療区分','電療加算'];
 const csvCell = x => { const t = String(x ?? ''); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-function recordCsvText(list) {
-  const { ryo, den } = S.master.csv, rows = [REC_COLS];
+function recordCsvText(list, { patients, master }) {
+  const { ryo, den } = master.csv, rows = [REC_COLS], pts = new Map(patients.map(p => [p.id, p]));
   for (const v of list) {
-    const p = ptOf(v.pid), vt = v.vitals || {};
+    const p = pts.get(v.pid) || { id: v.pid, name: '(不明)' }, vt = v.vitals || {};
     const base = [v.id, v.date, p.id, p.name, v.course, vt.bpH, vt.bpL, vt.pulse, vt.temp];
     const tail = [v.memo, v.story, ryo, den];
     const trs = v.treatments || [];
@@ -3192,18 +3193,33 @@ function recordCsvText(list) {
   }
   return '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
-function exportCsv() {
-  const ym = `${curY}-${zp(curM)}`;
-  const list = monthVisits(curY, curM).filter(isRecorded).sort(cmpDate);
-  if (!list.length) { toast(`${ym} の記録がありません`); return; }
-  download(`houmon_records_${ym}.csv`, recordCsvText(list), 'text/csv;charset=utf-8');
-  toast(`${ym} のCSVを書き出しました（${list.length}回分）`);
+// その月を、毎回サーバーから読み直して作る（12/23）。画面にある中身は使わない：
+// 読み終える前だと一部の患者だけになり、施術録が「その月を丸ごと置き換える」ときに、ほかの人の記録が消えるため
+const UNSENT_MSG = 'まだ送れていない変更があります。\n電波のある所で、上の印が「✓ 送信済み」になってから書き出してください。';
+let csvBusy = false;
+async function exportCsv() {
+  if (csvBusy) return;
+  const ym = `${curY}-${zp(curM)}`, msg = $('csvMsg'), t0 = Date.now();
+  if (pendingCount()) { msg.textContent = UNSENT_MSG; return; }
+  const wait = () => { msg.textContent = `⏳ 記録を読み込んで確かめています… ${Math.floor((Date.now() - t0) / 1000)}秒`; };
+  csvBusy = true; $('csvBtn').disabled = true; wait();
+  const timer = setInterval(wait, 1000);
+  let limit;
+  try {
+    const all = await Promise.race([DB.fetchMonth(ym), new Promise((_, no) => { limit = setTimeout(() => no(new Error('時間切れ')), 60000); })]);
+    if (pendingCount()) { msg.textContent = UNSENT_MSG; return; }   // 読んでいる間に保存した分は、まだ入っていない
+    const list = Object.values(all.visits).filter(v => isRecorded(v) && v.date.startsWith(ym)).sort(cmpDate);
+    if (!list.length) { msg.textContent = `${ym} の記録がありません`; return; }
+    download(`houmon_records_${ym}.csv`, recordCsvText(list, all), 'text/csv;charset=utf-8');
+    msg.textContent = `${ym} のCSVを書き出しました（${list.length}回分）`;
+  } catch (e) { msg.textContent = `電波のある所でやり直してください。（${e.code || e.message}）`; }
+  finally { clearInterval(timer); clearTimeout(limit); csvBusy = false; $('csvBtn').disabled = false; }
 }
 // 全部をサーバーから読むので時間がかかる。待っている間の秒数と、終わったあとの件数を、ボタンの下に出したままにする（12/16 tom：すぐ消える知らせは見えない・待つ間が不安）
 let bkBusy = false;
 async function exportJson() {
   if (bkBusy) return;
-  if (pendingCount()) { alert('まだ送れていない変更があります。\n電波のある所で、上の印が「✓ 送信済み」になってから書き出してください。'); return; }
+  if (pendingCount()) { alert(UNSENT_MSG); return; }
   const t0 = Date.now(), msg = $('bkMsg'), wait = () => { msg.textContent = `⏳ 全部の記録を読んでいます… ${Math.floor((Date.now() - t0) / 1000)}秒（読み終わると、保存の窓が開きます）`; };
   bkBusy = true; $('bkBtn').disabled = true; wait();
   const timer = setInterval(wait, 1000);

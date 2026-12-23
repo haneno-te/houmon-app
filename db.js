@@ -196,6 +196,17 @@ W.DB = {
     ]);
     return { patients: ps.docs.map(d => d.id), visits: vs.docs.map(d => d.id) };
   },
+  // 記録CSV用：その月の訪問と、患者・設定を、必ずサーバーから読む（端末の写しは使わない。読めなければ失敗にする）
+  async fetchMonth(mk) {
+    const [vs, ps, m] = await Promise.all([
+      getDocsFromServer(query(collection(db, 'visits'), where('monthKey', '==', mk))),
+      getDocsFromServer(collection(db, 'patients')),
+      getDocFromServer(doc(db, 'master', 'main')),
+    ]);
+    const visits = {};
+    for (const d of vs.docs) visits[d.id] = W.cleanObj(d.data());
+    return { visits, patients: ps.docs.map(d => W.cleanObj(d.data())), master: { ...W.defaultMaster(), ...(m.exists() ? W.cleanObj(m.data()) : {}) } };
+  },
   // バックアップ用：全データをサーバーから読む
   async fetchAll() {
     const [ps, vs, m] = await Promise.all([
