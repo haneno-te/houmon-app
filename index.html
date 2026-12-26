@@ -249,19 +249,27 @@ textarea.fc { resize: vertical; min-height: 64px; font-family: inherit; line-hei
   font-size: 12px; color: #0369a1; margin-bottom: 14px;
 }
 .tr-row { border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-bottom: 8px; background: #f8fafc; }
-.tr-top { display: grid; grid-template-columns: 1.3fr 1fr 64px auto; gap: 6px; align-items: center; }
-.tr-top .fc { padding: 8px 8px; font-size: 15px; }
-.tr-unit { font-size: 11px; color: var(--muted); }
-.site-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 6px; }
-.site-chip {
-  display: inline-flex; align-items: center; gap: 4px;
-  background: #fff; border: 1.5px solid #bfdbfe; border-radius: 100px;
-  padding: 3px 4px 3px 10px; font-size: 13px; cursor: pointer; user-select: none;
-}
-.site-chip .side { font-size: 11px; font-weight: 700; color: var(--primary); background: #eff6ff; border-radius: 100px; padding: 1px 7px; }
-.site-chip .x { font-size: 12px; color: var(--muted); padding: 0 4px; }
-.site-add { display: flex; gap: 6px; }
-.site-add .fc { padding: 7px 10px; font-size: 15px; }
+.tr-row.on { border-color: var(--primary); background: #fff; }
+.tr-h { display: flex; align-items: center; gap: 6px; }
+.tr-t { flex: 1; min-width: 0; min-height: 40px; border: 0; background: none; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--text); padding: 4px; cursor: pointer; }
+.tr-t b { color: var(--danger); margin-left: 6px; }
+.tb-c { font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
+.tb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tb button { min-height: 40px; min-width: 40px; border: 1.5px solid var(--border); background: #fff; border-radius: 8px; padding: 4px 11px; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; }
+.tb button.on { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+.tb i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; border: 1px solid rgba(0,0,0,.18); }
+.tb-s { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; min-height: 40px; } .tb-s > span { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; } .tb-s .tb { flex-wrap: nowrap; gap: 5px; } .tb-s .tb button { padding: 4px 9px; min-width: 38px; }
+.tb-s.ph { color: #94a3b8; font-size: 13px; }
+.tb button:disabled { opacity: .35; cursor: default; }
+#trList button, #trSave button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }   /* 続けて速く押しても、画面が拡大しない */
+.tr-ok { width: 100%; margin-top: 14px; }
+.tr-row.on .tr-t { min-height: 53px; }                          /* 2行分とっておく。文が長くなっても、下のボタンが動かない */
+.tr-row.pale { border-style: dashed; } .tr-row.pale .tr-t { color: #94a3b8; }
+.tr-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; margin: 8px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tr-bar button { min-height: 40px; border: 1.5px solid var(--primary); background: #fff; color: var(--primary); border-radius: 8px; padding: 4px 14px; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.tb-p { display: grid; } .tb-p > .tb { grid-area: 1 / 1; align-content: flex-start; visibility: hidden; } .tb-p > .tb.on { visibility: visible; }   /* どのタブでも高さは同じ */
+.tb.tabs { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); } .tb.tabs button { border-radius: 100px; font-size: 14px; }
+.tb-f { position: relative; margin: 8px 0; } .tb-f .sugg { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; }
 .sugg { background: #fff; border: 1px solid var(--border); border-radius: 8px; margin-top: 4px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
 .sugg:empty { display: none; }
 .sugg-cap { font-size: 11px; color: var(--muted); font-weight: 700; padding: 7px 12px 2px; }
@@ -282,6 +290,7 @@ textarea.fc { resize: vertical; min-height: 64px; font-family: inherit; line-hei
 .set-sec:first-child { border-top: none; padding-top: 0; margin-top: 0; }
 .set-tool { display: grid; grid-template-columns: 70px 1fr 1.6fr auto; gap: 6px; margin-bottom: 6px; }
 .set-tool .fc { padding: 7px 8px; font-size: 14px; }
+.set-tab { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; margin-bottom: 12px; } .set-tab textarea { grid-column: 1 / -1; }
 .slot-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-bottom: 6px; }
 .seg { display: flex; background: var(--bg); border-radius: 8px; padding: 2px; gap: 2px; }
 .seg button { border: none; background: none; padding: 5px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
@@ -609,10 +618,11 @@ svg .ax { font-size: 9px; fill: #64748b; }
 .pc-st { margin-left: auto; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .pc-fl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); }
 .pc-f small { display: block; font-size: 10.5px; color: #94a3b8; white-space: nowrap; }
-.pc-f span { font-size: 13px; color: #6b7280; }
+.pc-f span { font-size: 13px; color: #6b7280; word-break: keep-all; overflow-wrap: anywhere; }
 .pc-f i { display: block; font-style: normal; font-size: 10.5px; color: #94a3b8; }
 .pc-f i.red { color: var(--danger); font-weight: 700; }
 .pc-f.pf-r span { color: var(--danger); font-weight: 800; }
+.pc-f.pf-r small { color: var(--danger); font-weight: 700; }   /* 何を急ぐのかが、いっしょに目に入るように（12/25 tom） */
 .pc-f.pf-ok span { color: var(--success); font-weight: 700; }
 .pc-now { font-size: 12px; color: #166534; margin-top: 6px; }
 .pc-f2 { display: flex; justify-content: flex-end; margin-top: 6px; }
@@ -622,6 +632,64 @@ svg .ax { font-size: 9px; fill: #64748b; }
 .prev-story { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; font-size: 13px; }
 .prev-story summary { color: #0369a1; font-weight: 600; cursor: pointer; font-size: 12px; }
 .prev-story div { white-space: pre-wrap; margin-top: 6px; line-height: 1.6; }
+/* 清書 */
+.se-tabs { display: flex; border-bottom: 1px solid var(--border); margin: 6px 0 12px; }
+.se-tabs button { flex: 1; border: 0; background: none; padding: 10px 4px; font-size: 15px; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+.se-tabs button.on { color: var(--primary); border-color: var(--primary); }
+.se-tabs2 { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.se-tabs2 button { border: 1.5px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 11px; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
+.se-tabs2 button.on { border-color: var(--primary); background: #eff6ff; }
+.se-nt { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 0 0 12px; }
+.se-sec { margin-bottom: 18px; }
+.se-sec h3 { font-size: 15px; margin: 0 0 6px; padding-bottom: 5px; border-bottom: 2px solid var(--text); }
+/* 左＝話したまま、右＝直した文（どちらも全文が1つの箱）。右端は、いま押している文への操作 */
+.se-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 150px; gap: 14px; }
+.se-cl, .se-cr { display: flex; flex-direction: column; min-width: 0; }
+.se-cap { font-size: 13px; font-weight: 700; color: var(--muted); padding: 0 2px 6px; }
+.se-cap b { color: var(--danger); }
+.se-raw, .se-box { flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 16px; line-height: 2; min-height: 180px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.se-raw { background: #f8fafc; color: #475569; }
+.se-box { background: #fff; cursor: text; -webkit-user-select: text; user-select: text; }
+.se-box:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+.se-o { border-bottom: 2px solid #94a3b8; padding: 2px 1px; cursor: pointer; }
+.se-o.off, .se-off { border-bottom: 2px dotted #94a3b8; }
+.se-l.on { background: #e2e8f0; border-radius: 4px; }
+.se-u.memo, .se-key.memo { background: #e0f2fe; border-radius: 4px; }
+.se-u.out { text-decoration: line-through; }   /* 「かたまりで整理」で外した文 */
+.se-hit { color: var(--danger); font-weight: 700; }
+/* かたまりで整理：1行＝同じ話のかたまり。左が付箋の言葉 */
+.se-g { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 12px 8px; border-bottom: 1px solid var(--border); }
+.se-gt { background: #f1f5f9; border-radius: 8px; padding: 6px 10px; font-size: 14px; font-weight: 700; line-height: 1.5; min-height: 33px; overflow-wrap: anywhere; cursor: text; -webkit-user-select: text; user-select: text; }
+.se-gt:focus { outline: 2px solid var(--primary); background: #fff; }
+.se-gt:empty::before { content: '付箋なし'; color: #94a3b8; font-weight: 400; }
+.se-gx { font-size: 16px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.se-gb { display: flex; gap: 6px; }
+.se-gb button { border: 1.5px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; min-height: 38px; padding: 4px 11px; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.se-gb button.on { border-color: #ca8a04; background: #fef08a; }
+.se-g.star { background: #fefce8; } .se-g.star .se-gx { font-weight: 700; }
+.se-g.out .se-gx, .se-g.out .se-gt { color: #94a3b8; text-decoration: line-through; }
+.se-hit[data-j], .se-off[data-j] { cursor: pointer; }
+.se-side { position: relative; }
+.se-talk { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #eff6ff; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 15px; line-height: 1.7; }
+.se-talk small { display: block; font-size: 12px; color: var(--muted); } .se-talk button { white-space: nowrap; }
+.se-n { position: absolute; left: 0; right: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.se-tag { width: 100%; border: 1.5px solid #7dd3fc; background: #fff; color: #0369a1; border-radius: 8px; font-size: 13px; font-weight: 700; padding: 6px 4px; cursor: pointer; }
+.se-tipr { padding: 4px 2px; }
+.se-tipr button { border: 0; background: none; color: var(--primary); font-size: 13px; font-weight: 700; padding: 4px 6px; cursor: pointer; }
+@media (max-width: 760px) {   /* iPhone：上に直した文、下に話したまま */
+  .se-two { grid-template-columns: minmax(0, 1fr); }
+  .se-cr { order: 1; } .se-side { order: 2; min-height: 0 !important; position: sticky; bottom: 58px; z-index: 4; background: #fff; } .se-cl { order: 3; }
+  .se-g { grid-template-columns: minmax(0, 1fr); gap: 6px; } .se-gt { justify-self: start; } .se-gb { justify-content: flex-end; }
+  .se-n { position: static; margin-bottom: 6px; } .se-n.q { display: none; } .se-tag { padding: 10px 4px; font-size: 15px; }
+}
+.se-tip { background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.se-foot { position: sticky; bottom: -16px; z-index: 5; background: rgba(255,255,255,.96); margin: 14px -20px -20px; padding: 10px 20px 14px; border-radius: 0 0 14px 14px; border-top: 1px solid var(--border); }
+.se-foot:empty { display: none; }
+.se-w { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--border); font-size: 15px; }
+.se-w b { min-width: 6em; } .se-w small { color: var(--muted); flex: 1; font-size: 13px; }
+.se-sc { width: 100%; border-collapse: collapse; font-size: 14px; }
+.se-sc th, .se-sc td { padding: 7px 5px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+.se-sc th { font-size: 12px; color: var(--muted); } .se-sc th:first-child, .se-sc td:first-child { text-align: left; }
 </style>
 </head>
 <body data-auth="wait">
@@ -712,9 +780,10 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <label class="btn btn-primary btn-block">📥 患者CSVを取り込む<input type="file" accept=".csv,text/csv" style="display:none" onchange="closeOv('dataOverlay');importPtCsv(event)"></label>
       <div class="hint">いつ：施術録で、患者の情報や同意日を変えたとき</div></div>
     <div class="data-row"><div class="data-fl">訪問アプリ → 施術録</div>
+      <div id="seAll"></div>
       <button class="btn btn-success btn-block" id="csvBtn" onclick="exportCsv()">📤 <span id="dataYm"></span>の記録CSVを書き出す</button>
       <div id="csvMsg" role="status" style="font-size:14px;font-weight:700;margin-top:6px;white-space:pre-line"></div>
-      <div class="hint">いつ：月に1回、その月の記録がそろったら。ほかの月は、画面をその月にしてから開く</div></div>
+      <div class="hint">いつ：清書が終わったら。毎日でも、数日まとめてでもよい。ほかの月は、画面をその月にしてから開く</div></div>
     <div class="data-row"><div class="data-fl">訪問アプリ → Macに控え</div>
       <button class="btn btn-outline btn-block" id="bkBtn" onclick="exportJson()">💾 バックアップを取る</button>
       <div id="bkMsg" role="status" style="font-size:14px;font-weight:700;margin-top:6px;white-space:pre-line"></div>
@@ -764,8 +833,10 @@ svg .ax { font-size: 9px; fill: #64748b; }
 
     <div class="fg">
       <label class="flbl"><span>施術内容</span><span class="prev" id="recTrNote"></span></label>
-      <div id="trList"></div>
+      <div id="trList" onclick="trTap(event)"></div>
       <button class="btn btn-outline btn-sm" onclick="addTr()">＋ 施術を追加</button>
+      <button class="btn btn-outline btn-sm" onclick="trBox()">基本形・セットに登録</button>
+      <div id="trSave" onclick="trTap(event)"></div>
     </div>
 
     <div class="fg">
@@ -785,6 +856,17 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <button class="btn btn-success btn-block" onclick="saveRec('done')">✅ 記録済み</button>
     </div>
     <button class="link-btn" id="recClearBtn" onclick="clearRec()">記録を消して予定に戻す</button>
+  </div>
+</div>
+
+<!-- 清書 -->
+<div class="overlay" id="seiOverlay">
+  <div class="modal" style="max-width:1240px">
+    <div class="modal-x"><button onclick="tryClose('seiOverlay')" title="閉じる">✕</button></div>
+    <div class="modal-title" id="seTitle"></div>
+    <div class="se-tabs" id="seTabs"></div>
+    <div id="seBody"></div>
+    <div class="modal-actions se-foot" id="seFoot"></div>
   </div>
 </div>
 
@@ -947,7 +1029,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <div id="cntBody" role="status"></div>
     </div>
     <div class="set-account">
-      <b>この画面の版：v16</b>（2026-12-24）<br>
+      <b>この画面の版：v17</b>（2026-12-26）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -1012,7 +1094,7 @@ function defaultMaster() {
       { cat:'鍼', name:'てい鍼', specs:[] },
       { cat:'灸', name:'台座灸', specs:[] },
       { cat:'灸', name:'直接灸', specs:[] },
-      { cat:'電療', name:'経皮パルス', specs:[] },
+      { cat:'電療', name:'TENS', specs:[] },
       { cat:'電療', name:'鍼通電',     specs:[] },
       { cat:'電療', name:'電子温灸',   specs:[] },
     ],
@@ -1059,7 +1141,7 @@ function demoData() {
     '90004': [
       { cat:'鍼', tool:'てい鍼', spec:'', n:'', sites:[{name:'百会',side:'なし'},{name:'頭部',side:'なし'}] },
       { cat:'灸', tool:'直接灸', spec:'', n:5, sites:[{name:'足三里',side:'両側'}] },
-      { cat:'電療', tool:'経皮パルス', spec:'', n:'', sites:[{name:'前腕',side:'右'}] },
+      { cat:'電療', tool:'TENS', spec:'', n:'', sites:[{name:'前腕',side:'右'}] },
     ],
   };
   const memo = {
@@ -1410,10 +1492,12 @@ function vitalsText(vt) {
   return a.join(' ');
 }
 function sideShort(s) { return s === 'なし' ? '' : `(${s})`; }
+// 施術の1行。tomの言い順：場所 → 色 → 種類 → 本数 → 術式（12/24）。例「神庭：赤（寸3）1本 置鍼」
+const trSpec = t => !t.len ? t.spec || '' : !t.spec ? `（${t.len}）` : /）$/.test(t.spec) ? t.spec.replace(/）$/, `・${t.len}）`) : `${t.spec}（${t.len}）`;
 function trText(t) {
-  const head = t.tool + (t.spec ? `・${t.spec}` : '') + (t.n ? ` ${t.n}${UNIT[t.cat]||''}` : '');
-  const sites = (t.sites||[]).map(s => s.name + sideShort(s.side)).join('、');
-  return sites ? `${head}：${sites}` : head;
+  const n = t.n ? `${t.n}${UNIT[t.cat] || ''}` : '', head = t.len && t.spec ? trSpec(t) : t.len ? t.tool + trSpec(t) : [t.tool, t.spec].filter(Boolean).join(' ');
+  const sites = (t.sites || []).map(s => s.name + sideShort(s.side)).join('・');
+  return (sites ? sites + '：' : '') + [head + n, t.te].filter(Boolean).join(' ');
 }
 /* ───────── 同意書・施術報告書（最重要） ───────── */
 // 区：旧版 harikyu-app の札幌10区の配色
@@ -1778,7 +1862,7 @@ function buildCardHTML(v, showDate, big) {
       ${v.course ? `<span>経過 <b>${esc(v.course)}</b></span>` : ''}
       ${vt ? `<span style="color:var(--muted)">${esc(vt)}</span>` : ''}
     </div>
-    <div class="entry-card-meta">${(v.treatments||[]).map(t => `<span>${esc(trText(t))}</span>`).join('')}</div>`;
+    <div class="entry-card-meta">${v.trPrev ? '<span style="color:var(--warn)">施術は前回のまま</span>' : ''}${(v.treatments||[]).map(t => `<span>${esc(trText(t))}</span>`).join('')}</div>`;
   } else if (v.status === 'planned') {
     const pr = prevRecord(v.pid, v.date);
     if (pr) body = `<div class="prev-line">前回 ${md(pr.date)}：${esc(pr.course || '—')}${vitalsText(pr.vitals) ? '　' + esc(vitalsText(pr.vitals)) : ''}</div>`;
@@ -1891,6 +1975,7 @@ function renderDay() {
   const stamps = stampMap(curDate.slice(0, 7));
   let html = weekStrip(curDate) + examTag(curDate);
   html += `<div class="day-sum"><span>訪問 <b>${act.length}</b>件</span><span>記録済み <b>${rec}</b>/${act.length}</span><span>補足待ち <b>${pend}</b></span></div>`;
+  if (rec && SE_ON) { const n = seLeft(act); html += `<button class="btn btn-outline btn-sm" style="margin:0 2px 10px;font-size:14px" onclick="openSei(curDate)">✏️ 清書する${n ? `（まだ ${n}件）` : ''}</button>`; }
   html += list.length ? `<div class="pcards">${list.map(v => dayCardHTML(v, stamps)).join('')}</div>`
     : '<div class="empty">この日の予定はありません。予定を追加するときは、画面の左上の「＋」を押してください。</div>';
   html += '<div class="tl-hint">カードを押す＝記録の入力　／　予定を追加＝画面の左上の「＋」</div>';
@@ -2133,13 +2218,14 @@ function openRec(id) {
   const p = ptOf(v.pid);
   const pr = prevRecord(v.pid, v.date);
   const isNew = !isRecorded(v);
-  draft = clone(v); draftFrom = clone(v);
+  draft = clone(v); draftFrom = clone(v); trStart();
   delete draft.virtual; delete draft.nth; delete draft.isLast; delete draft.fixed;
   if (isNew) {
     draft.course = ''; draft.vitals = {}; draft.story = '';
     // 前回の施術内容・施術メモは読み込む（当日は足し引きするだけ）
     draft.treatments = pr ? clone(pr.treatments || []) : [];
     draft.memo = pr ? (pr.memo || '') : '';
+    if (draft.treatments.length) draft.trPrev = true;   // 確かめるまでは「前回のまま」
   }
   const mv = monthVisits(pd(v.date).getFullYear(), pd(v.date).getMonth()+1).find(x => x.id === v.id) || {};
   $('recTitle').innerHTML = `${md(v.date)} ${esc(v.time)}　${ptLabel(p)}`;
@@ -2183,31 +2269,213 @@ function renderCourse(prevCourse) {
     `<div class="radio-opt${c === prevCourse ? ' was' : ''}"><input type="radio" name="course" id="co${i}" value="${esc(c)}" ${draft.course === c ? 'checked' : ''} onclick="if (draft.course === this.value) { this.checked = false; draft.course = ''; } else draft.course = this.value"><label for="co${i}">${esc(c)}</label></div>`
   ).join('');
 }
-function renderTr() {
-  const tools = S.master.tools;
-  $('trList').innerHTML = draft.treatments.map((t, i) => {
-    const tm = tools.find(x => x.name === t.tool);
-    const specs = tm ? tm.specs : [];
-    const toolSel = `<select class="fc" onchange="setTool(${i},this.value)"><option value="">道具を選ぶ</option>${
-      CATS.map(c => `<optgroup label="${c}">${tools.filter(x => x.cat === c).map(x => `<option ${x.name === t.tool ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')
-    }</select>`;
-    const specSel = specs.length
-      ? `<select class="fc" onchange="draft.treatments[${i}].spec=this.value"><option value="">規格</option>${specs.map(s => `<option ${s === t.spec ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`
-      : '<span></span>';
-    const unit = UNIT[t.cat] || '';
-    const num = unit
-      ? `<div style="display:flex;align-items:center;gap:2px"><input type="number" inputmode="numeric" class="fc" style="padding:8px 4px;text-align:center" value="${esc(t.n)}" onchange="draft.treatments[${i}].n=this.value"><span class="tr-unit">${unit}</span></div>`
-      : '<span></span>';
-    const chips = (t.sites || []).map((s, j) =>
-      `<span class="site-chip" onclick="cycleSide(${i},${j})">${esc(s.name)}<span class="side">${esc(s.side)}</span><span class="x" onclick="event.stopPropagation();delSite(${i},${j})">✕</span></span>`).join('');
-    return `<div class="tr-row">
-      <div class="tr-top">${toolSel}${specSel}${num}<button class="act-btn" onclick="delTr(${i})" title="この施術を削除">🗑️</button></div>
-      <div class="site-chips">${chips || '<span class="hint" style="margin:0">場所を追加（左右はタップで切替）</span>'}</div>
-      <div class="site-add"><input class="fc" id="siteIn${i}" autocomplete="off" placeholder="場所を入力（1〜2文字で候補）" oninput="suggest(${i})" onfocus="suggest(${i})" onblur="setTimeout(()=>hideSugg(${i}),200)" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();addSite(${i})}"><button class="btn btn-outline btn-sm" onclick="addSite(${i})">＋</button></div>
-      <div class="sugg" id="sugg${i}"></div>
-    </div>`;
-  }).join('') || '<div class="hint" style="margin-bottom:8px">施術内容はまだありません</div>';
+/* 施術内容：1行＝1つの施術。行を押すと、すぐ下にボタンが開く。プルダウンは使わない（12/24 tom）
+   ・並びは tomの言い順：場所 → 色 → 種類 → 本数 → 術式。種類は寸3、術式は置鍼から始まる
+   ・押しても、ほかのボタンは動かさない：高さを先にとっておき、変わった所だけを書きかえる（morph） */
+let trUsual = null, trBar = false, trOn = -1, trTab = 0, trBack = null, trSeen = false, trBoxOn = false, trNext = false;   // 開いている行・場所のタブ・元に戻す用・前回のままを確かめたか・登録の欄・続けて確かめる
+const TR_DOT = [['水色', '#7dd3fc'], ['黄緑', '#a3e635'], ['青', '#2563eb'], ['黄', '#facc15'], ['赤', '#dc2626'], ['緑', '#16a34a'], ['紫', '#9333ea']];
+const TR_MID = new Set('神庭 百会 印堂 上星 風府 大椎 身柱 至陽 筋縮 命門 腰陽関 廉泉 天突 膻中 上脘 中脘 下脘 神闕 気海 石門 関元 中極 承漿'.split(' '));   // 体の真ん中のツボ：左右は「なし」から
+// 設定で変えていなければ、この一覧を使う（仮。12/24 tom「後で精査したい」）
+const TR_LEN = ['1寸', '寸3', '寸6'], TR_TE = ['置鍼', '単刺', '横刺', '斜刺'];
+const TR_TABS = [['頭', '百会 神庭 上星 印堂 頭維 率谷 頭部'], ['耳', '耳 耳門 聴宮 聴会 翳風 角孫'], ['首・肩', '肩井 風池 天柱 肩髃 肩外兪 大椎 僧帽筋 胸鎖乳突筋 三角筋 頸部 肩'],
+  ['腕', '合谷 曲池 手三里 内関 外関 神門 列缺 前腕 上腕 手関節 上腕外側の三焦経ライン'], ['前面', '中府 膻中 中脘 天枢 気海 関元 帯脈 胸部 腹部 側腹部'], ['背面', '腎兪 大腸兪 志室 肝兪 脾兪 命門 脊椎夾脊 天宗 脊柱起立筋 背部 腰部 背部の膀胱経ライン'],
+  ['足', '足三里 三陰交 太衝 委中 承山 陽陵泉 陰陵泉 太渓 大腿四頭筋 腓腹筋 膝 足関節 足底 大腿外側の胆経ライン']].map(([n, s]) => ({ n, s: s.split(' ') }));
+const trLens = x => x?.lens || (x?.name === '豪鍼' ? TR_LEN : []), trTes = () => S.master.tes || TR_TE, trTool = n => S.master.tools.find(x => x.name === n), trCol = s => String(s || '').replace(/（.*$/, '');
+const trRecs = () => Object.values(S.visits).filter(v => v.pid === draft.pid && v.date < draft.date && isRecorded(v)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+function trSites() {   // 「いつもの」の並び：この人の前回 → この人が最近使った → 全体でよく使う → 一覧の順
+  const pt = new Map(), hit = (n, x) => pt.set(n, (pt.get(n) || 0) + x);
+  trRecs().forEach((v, i) => (v.treatments || []).forEach(t => (t.sites || []).forEach(s => hit(s.name, i ? 1e3 : 1e6))));
+  for (const v of Object.values(S.visits)) if (isRecorded(v)) for (const t of v.treatments || []) for (const s of t.sites || []) hit(s.name, 1);
+  const top = [...pt].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  return [...new Set([...top, ...SITE_TYPES.flatMap(t => S.master.sites[t] || [])])].slice(0, 12);
 }
+function trTabs() {   // 場所のタブ。どのタブにもない場所（自分で登録した物）は「そのほか」に出る
+  const T = S.master.tabs || TR_TABS, has = new Set(T.flatMap(x => x.s)), etc = SITE_TYPES.flatMap(t => S.master.sites[t] || []).filter(n => !has.has(n));
+  return [{ n: 'いつもの', s: trUsual ||= trSites() }, ...T, ...(etc.length ? [{ n: 'そのほか', s: [...new Set(etc)] }] : [])];
+}
+const trSide = name => trRecs().flatMap(v => (v.treatments || []).flatMap(t => t.sites || [])).find(s => s.name === name)?.side || (TR_MID.has(name) ? 'なし' : '両側');
+const trAsk = t => !(t.sites || []).length ? '場所は？' : trTool(t.tool)?.specs.length && !t.spec ? '色は？' : '';
+const trReal = t => t.tool && ((t.sites || []).length || t.spec || t.n || !trLens(trTool(t.tool)).length);   // 開いただけで何も押していない行は、残さない
+const trClean = L => L.filter(trReal).map(({ cat, tool, spec, len, te, n, sites }) => ({ cat, tool, spec, ...(len ? { len } : {}), ...(te ? { te } : {}), n, sites: clone(sites || []) }));
+function trKind(t, x, len) {   // 種類を決める。同じ色がその種類にもあれば、色は残す
+  const c = trCol(t.spec), L = trLens(x);
+  Object.assign(t, { cat: x.cat, tool: x.name, spec: x.specs.find(s => trCol(s) === c) || '' });
+  if (L.length) { t.len = len || (L.includes('寸3') ? '寸3' : L[0]); t.te ||= trTes()[0] || ''; } else { delete t.len; delete t.te; }
+  if (!UNIT[x.cat]) t.n = '';
+}
+function morph(el, html) {   // 変わった所だけを書きかえる。全部を作り直すと、押すたびにちらつき、続けて押した分が抜ける
+  const box = document.createElement('template'); if (!box.content) { el.innerHTML = html; return; }
+  box.innerHTML = html;
+  const go = (a, b) => {
+    const X = [...a.childNodes], Y = [...b.childNodes];
+    Y.forEach((y, i) => {
+      const x = X[i];
+      if (!x) a.appendChild(y);
+      else if (x.nodeName !== y.nodeName) a.replaceChild(y, x);
+      else if (x.nodeType !== 1) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; }
+      else {
+        for (const k of [...x.attributes]) if (!y.hasAttribute(k.name)) x.removeAttribute(k.name);
+        for (const k of [...y.attributes]) if (x.getAttribute(k.name) !== k.value) x.setAttribute(k.name, k.value);
+        go(x, y);
+      }
+    });
+    X.slice(Y.length).forEach(x => x.remove());
+  };
+  go(el, box.content);
+}
+const trEl = k => $(SD ? (k === 'list' ? 'seTr' : 'seTrSave') : k === 'list' ? 'trList' : 'trSave');
+function trStart() { trOn = -1; trTab = 0; trBack = trUsual = null; trSeen = trBoxOn = trBar = false; }
+const trBtn = (a, v, label, on, s = '', off = false) => `<button type="button" data-a="${a}" data-v="${esc(v)}"${s ? ` data-s="${esc(s)}"` : ''} class="${on ? 'on' : ''}" aria-pressed="${!!on}"${off ? ' disabled' : ''}>${label}</button>`;
+function trPanel(t) {
+  const b = trBtn, x = trTool(t.tool), tools = S.master.tools, own = tools.filter(y => y.specs.length), T = trTabs(), sites = (t.sites || []).map(s => s.name), noN = !UNIT[t.cat], noTe = !trLens(x).length;
+  const cols = [...new Set(own.flatMap(y => y.specs.map(trCol)))], dot = c => { const d = TR_DOT.find(([k]) => c.startsWith(k)); return d ? `<i style="background:${d[1]}"></i>` : ''; };
+  return `<div class="tb-c">場所</div><div class="tb tabs">${T.map((y, i) => b('tab', i, esc(y.n), i === trTab)).join('')}</div>`
+    + `<div class="tb-p">${T.map((y, i) => `<div class="tb${i === trTab ? ' on' : ''}">${y.s.map(n => b('site', n, esc(n), sites.includes(n))).join('')}</div>`).join('')}</div>`
+    + `<div class="tb-f"><input class="fc" id="siteIn" autocomplete="off" placeholder="ほかの場所（ひらがなでも探せます）" oninput="suggest()" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();addSite()}"><div class="sugg" id="sugg"></div></div>`
+    + `<div>${sites.length ? t.sites.map((s, j) => `<div class="tb-s"><span>${esc(s.name)}</span><div class="tb">${SIDES.map(d => b('side', d, d, s.side === d, String(j))).join('')}</div><button type="button" class="act-btn" data-a="site" data-v="${esc(s.name)}" title="この場所を外す">✕</button></div>`).join('')
+      : '<div class="tb-s ph">場所を押すと、ここで左右を選べます</div>'}</div>`
+    + `<div class="tb-c">色</div><div class="tb">${cols.map(c => b('col', c, dot(c) + esc(c), trCol(t.spec) === c)).join('')}</div>`
+    + `<div class="tb-c">種類</div><div class="tb">${tools.flatMap(y => trLens(y).length ? trLens(y).map(l => b('tool', y.name, esc(l), t.tool === y.name && t.len === l, l)) : [b('tool', y.name, esc(y.name), t.tool === y.name)]).join('')}</div>`
+    + `<div class="tb-c">数</div><div class="tb">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => b('n', n, n, String(t.n) === String(n), '', noN)).join('')}${b('step', -1, '−', false, '', noN)}${b('step', 1, '＋', false, '', noN)}</div>`
+    + `<div class="tb-c">術式</div><div class="tb">${trTes().map(x => b('te', x, esc(x), t.te === x, '', noTe)).join('')}</div>`
+    + '<button type="button" class="btn btn-primary btn-block tr-ok" data-a="ok">決定</button>';
+}
+function renderTr() {
+  const F = ptOf(draft.pid).trForms || [], Z = S.master.trSets || [], pale = !!draft.trPrev, now = draft.treatments.some(t => t.now);
+  const bar = pale ? `<span>${now ? '薄い字は前回の分。まだ確かめていません' : '前回のまま。まだ確かめていません'}</span><span style="display:flex;gap:6px">${now ? '<button type="button" data-a="drop">前回の分を外す</button>' : ''}<button type="button" data-a="same">今日もこれ</button></span>`
+    : trBack ? `<span>${esc(trBack.msg)}</span><button type="button" data-a="back">元に戻す</button>` : trSeen ? '<span>✓ 確かめました</span>' : '';
+  morph(trEl('list'), `<div>${(F.length ? `<div class="tb-c" style="margin-top:0">基本形（押すと、下が全部入れかわる）</div><div class="tb">${F.map((x, i) => trBtn('form', i, esc(x.name))).join('')}</div>` : '')
+    + (Z.length ? `<div class="tb-c">セット（押すと、下に追加される）</div><div class="tb">${Z.map((x, i) => trBtn('set', i, esc(x.name))).join('')}</div>` : '')}</div>`
+    + ((trBar ||= !!(bar || F.length || Z.length)) ? `<div class="tr-bar">${bar}</div>` : '<div></div>')
+    + (draft.treatments.map((t, i) => `<div class="tr-row${i === trOn ? ' on' : pale && !t.now ? ' pale' : ''}"><div class="tr-h"><button type="button" class="tr-t" data-a="open" data-v="${i}">${esc(trReal(t) ? trText(t) : '新しい施術')}${trAsk(t) ? `<b>${trAsk(t)}</b>` : ''}</button><button type="button" class="act-btn" data-a="del" data-v="${i}" title="この施術を削除">🗑️</button></div>${i === trOn ? trPanel(t) : ''}</div>`).join('')
+      || '<div class="hint" style="margin-bottom:8px">施術内容はまだありません</div>'));
+  trDrawBox(); if (SD) seSide();
+}
+function trTap(ev) { const x = ev.target.closest('[data-a]'); if (x && !x.disabled) trAct(x.dataset.a, x.dataset.v, x.dataset.s); }
+function trAct(a, v, s = '') {
+  const L = draft.treatments, t = L[trOn], keep = msg => { trBack = { msg, list: clone(L), prev: !!draft.trPrev }; };
+  if (a === 'open') { trOn = +v === trOn ? -1 : +v; trTab = 0; renderTr(); return; }
+  if (a === 'ok') { const i = trOn; trOn = -1; renderTr(); trEl('list').querySelectorAll('.tr-row')[i]?.scrollIntoView?.({ block: 'center' }); return; }   // 畳むだけ。前回のままの印は変えない。畳んだ行が見える所へ
+  if (a === 'tab') { trTab = +v; renderTr(); return; }
+  if (a === 'unreg') { trUnreg(s, +v); return; }
+  if (a === 'add') { if (t && !t.sites.some(x => x.name === v)) a = 'site'; else { $('siteIn').value = ''; $('sugg').innerHTML = ''; return; } }   // 探した場所：もう選んであれば、外さない
+  if (a === 'back') { if (trBack) { draft.treatments = trBack.list; draft.trPrev = trBack.prev; if (!draft.trPrev) delete draft.trPrev; const f = trBack.undo; trBack = null; trOn = -1; renderTr(); f?.(); } return; }
+  if (!['same', 'drop', 'form', 'set', 'del'].includes(a) && !t) return;
+  if (a === 'form' || a === 'set') {
+    const x = (a === 'form' ? ptOf(draft.pid).trForms : S.master.trSets)?.[+v]; if (!x) return;
+    keep(a === 'form' ? `「${x.name}」に入れかえました` : `「${x.name}」を追加しました`);
+    draft.treatments = [...(a === 'form' ? [] : L.filter(trReal)), ...clone(x.treatments)]; trOn = -1;
+  } else if (a === 'drop') { keep('前回の分を外しました'); draft.treatments = L.filter(x => x.now); trOn = -1; }
+  else if (a === 'del') { keep('1つ削除しました'); L.splice(+v, 1); trOn = +v === trOn ? -1 : +v < trOn ? trOn - 1 : trOn; }
+  else {
+    trBack = null;
+    if (a === 'site') { const k = t.sites.findIndex(x => x.name === v); if (k >= 0) t.sites.splice(k, 1); else t.sites.push({ name: v, side: trSide(v) }); $('siteIn').value = ''; $('sugg').innerHTML = ''; }
+    else if (a === 'side') t.sites[+s].side = v;
+    else if (a === 'col') {   // その色がいまの種類になければ、その色のある種類に変える（緑は円皮鍼だけ、など）
+      let x = trTool(t.tool); const has = y => y?.specs.find(z => trCol(z) === v);
+      if (!has(x)) { x = S.master.tools.find(has); if (!x) return; trKind(t, x); }
+      t.spec = trCol(t.spec) === v ? '' : has(x);
+    }
+    else if (a === 'tool') { const x = trTool(v); if (x) trKind(t, x, s); }
+    else if (a === 'n') t.n = String(t.n) === v ? '' : v;
+    else if (a === 'step') { const n = (Number(t.n) || 0) + Number(v); t.n = n > 0 ? String(n) : ''; }
+    else if (a === 'te') t.te = t.te === v ? '' : v;
+  }
+  if (draft.trPrev) trSeen = true;
+  delete draft.trPrev;   // どれか1つでも触ったら、前回のままではない
+  renderTr();
+}
+/* 基本形（その患者だけ・押すと全部入れかわる）とセット（どの患者でも・押すと追加）。いまの施術内容に名前を付けて登録する */
+const trBoxIn = k => (k === 'form' ? ptOf(draft.pid).trForms : S.master.trSets) || [];
+function trBox() { trBoxOn = !trBoxOn; trDrawBox(); }
+function trDrawBox() {
+  const row = (k, w) => trBoxIn(k).map((x, i) => `<div class="tb-s"><span>${w}　${esc(x.name)}</span><button type="button" class="act-btn" data-a="unreg" data-v="${i}" data-s="${k}" title="この${w}を削除">🗑️</button></div>`).join('');
+  morph(trEl('save'), trBoxOn ? `<div class="tr-row on" style="margin-top:10px"><div class="tb-c" style="margin-top:0">いまの施術内容に、名前を付けて登録</div><input class="fc" id="trNm" autocomplete="off" placeholder="名前（例：足の日）">`
+    + `<div class="tb" style="margin-top:8px"><button type="button" onclick="trReg('form')">基本形に登録（この患者だけ）</button><button type="button" onclick="trReg('set')">セットに登録（どの患者でも）</button></div>`
+    + (trBoxIn('form').length + trBoxIn('set').length ? `<div class="tb-c">登録ずみ</div>${row('form', '基本形')}${row('set', 'セット')}` : '') + '</div>' : '');
+}
+function trReg(k) {
+  return solo(async () => {
+    const d = draft, name = $('trNm').value.trim(), list = trClean(d.treatments), w = k === 'form' ? '基本形' : 'セット';
+    if (!list.length) { toast('施術内容がまだありません'); return; }
+    if (d.treatments.some(t => trReal(t) && trAsk(t))) { toast('「場所は？」「色は？」を先に決めてください'); return; }
+    if (!name) { toast('名前を入れてください'); return; }
+    const old = trBoxIn(k).find(x => x.name === name), all = L => L.map(trText).join('\n');
+    if (old && !await ask({ title: `${w}を上書き`, pt: k === 'form' ? ptOf(d.pid) : null, rows: [['名前', name], ['今まで', all(old.treatments)], ['これから', all(list)]], yes: '上書きする' })) return;
+    if (draft !== d) return;
+    const L = clone(trBoxIn(k)), i = L.findIndex(x => x.name === name); if (i >= 0) L[i].treatments = list; else L.push({ name, treatments: list });
+    if (!trPut(k, L)) return;
+    trBoxOn = false; renderTr(); toast(`「${name}」を${w}に登録しました ✓`);
+  });
+}
+function trPut(k, L) { if (k === 'form') S.patients.find(p => p.id === draft.pid).trForms = L; else S.master.trSets = L; return save(); }
+function trUnreg(k, i) {
+  return solo(async () => {
+    const d = draft, x = trBoxIn(k)[i], w = k === 'form' ? '基本形' : 'セット'; if (!x) return;
+    if (!await ask({ title: `${w}を削除`, pt: k === 'form' ? ptOf(d.pid) : null, rows: [['名前', x.name], ['中身', x.treatments.map(trText).join('\n')], ['残るもの', '今までの記録は変わりません']], yes: '削除する' }) || draft !== d) return;
+    if (trPut(k, trBoxIn(k).filter(y => y.name !== x.name))) { renderTr(); toast(`「${x.name}」を削除しました`); }
+  });
+}
+/* 話した文 → 施術の行。文の全部が「場所・色・種類・本数・術式」とつなぎの言葉だけのときに限る。
+   ほかの話が混ざる文は null（文を消すと中身がなくなるため、触らない）。言っていない術式は書かない。長さは、言わなければ寸3 */
+const TR_TOOL = { パイオネックス: '円皮鍼', パイオ: '円皮鍼', パルス: '' };
+let trRx = null;
+function trLex() {
+  if (trRx?.m === S.master) return trRx;
+  const q = L => [...new Set(L)].filter(Boolean).sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const side = '左側|右側|左右|両側|両方|左|右|両';
+  return trRx = { m: S.master, L: [['p', `(?:(${side})の?)?(${q(trNames().map(x => x[0]))})(の緊張部|付近|近辺|周囲|周辺)?`], ['len', '1寸3分|1寸6分|寸3|寸6|1寸'], ['col', '水色|黄緑|青|黄|赤|緑|紫'], ['n', '([0-9]+)(?:本|壮|個)'], ['tool', q([...Object.keys(TR_TOOL), ...S.master.tools.map(x => x.name)])],
+    ['te', q([...trTes(), ...TR_TE, '直刺', '雀啄'])], ['side', side], ['', 'また|あと|それから|さらに|続けて|それぞれ|ずつ|にて|貼付|貼った|貼り|刺した|刺鍼|入れた|行った|実施|しました|ました|した|して|施術|鍼|[をにへはがのとでもや、・\\s]']].map(([k, x]) => [k, new RegExp(x, 'y')]) };
+}
+function trParse(text) {
+  const s = text.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[一二三四五六七八九](?=[本壮個寸])/g, c => '〇一二三四五六七八九'.indexOf(c)).replace(/寸三/g, '寸3').replace(/寸六/g, '寸6').replace(/[。、\s]+$/, '');
+  const G = []; let g = null, pre = {}, at = 0; const { L } = trLex(), sd = x => ({ 左側: '左', 左: '左', 右側: '右', 右: '右' }[x] || (x ? '両側' : ''));
+  while (at < s.length) {
+    let hit = null; for (const [k, x] of L) { x.lastIndex = at; const m = x.exec(s); if (m && m[0]) { hit = [k, m]; break; } }
+    if (!hit) return null;
+    const [k, m] = hit; at += m[0].length;
+    if (k === 'p') { if (!g || g.has) { g = { p: [], ...pre, has: false }; pre = {}; G.push(g); } g.p.push({ name: m[2] + (m[3] || ''), base: m[2], side: sd(m[1]) }); }
+    else if (k === 'side') { if (!g || pre.n || pre.col) return null; for (const p of g.p) p.side ||= sd(m[0]); }
+    else if (k) {
+      const v = k === 'n' ? m[1] : k === 'len' ? ({ '1寸3分': '寸3', '1寸6分': '寸6' }[m[0]] || m[0]) : m[0];
+      if (g && g[k] === undefined && !Object.keys(pre).length) { g[k] = v; g.has = true; } else if (pre[k] === undefined) pre[k] = v; else return null;
+    }
+  }
+  if (!G.length || Object.keys(pre).length) return null;
+  const past = f => trRecs().flatMap(v => v.treatments || []).find(f), out = []; let last = null;
+  for (const g of G) {
+    if (!g.col && !g.tool && !g.te && !g.n) return null;
+    if (!g.col && !g.tool && last?.col && !last.tool) { g.col = last.col; g.len ||= last.len; }   // 「水色4本、脊椎夾脊に1本」：後ろの1本も水色と受け取る
+    last = g;
+    const name = !g.tool ? '豪鍼' : g.tool === 'パルス' ? past(t => t.cat === '電療')?.tool || '鍼通電' : TR_TOOL[g.tool] || g.tool, x = trTool(name); if (!x) return null;
+    const len = trLens(x).length > 0, un = UNIT[x.cat];
+    if (g.n && !un || (g.te || g.len) && !len || g.col && !x.specs.some(z => trCol(z) === g.col)) return null;   // 入れる欄のない言葉がある文は、消さない
+    const spec = x.specs.find(z => trCol(z) === g.col) || (name === '円皮鍼' && past(t => t.tool === name)?.spec) || '';
+    out.push({ cat: x.cat, tool: name, spec, ...(len ? { len: g.len || (trLens(x).includes('寸3') ? '寸3' : trLens(x)[0]) } : {}), ...(g.te ? { te: g.te } : {}), n: g.n || '',
+      sites: g.p.map(p => ({ name: p.name, side: p.side || (g.n === '1' ? 'なし' : trSide(p.base)) })) });
+  }
+  return out;
+}
+const seSaid = () => seItem().u.filter(seHas).map(u => [u, trParse(seText(u))]).filter(x => x[1]);
+function seTalk() {   // 話した中の施術：まとめて1回で、施術内容へ
+  const R = seSaid(), n = R.flatMap(x => x[1]);
+  $('seTalk').innerHTML = n.length ? `<div class="se-talk"><div><b>話した中の施術</b>${n.map(t => `<div>${esc(trText(t))}${trAsk(t) ? `　<b style="color:var(--danger)">${trAsk(t)}</b>` : ''}</div>`).join('')}<small>押すと下に入り、その文は「直した文」から消えます</small></div><button class="btn btn-primary btn-sm" onclick="seTake()">施術内容に入れる</button></div>` : '';
+}
+function seTake() {
+  seFlush(); const R = seSaid(), it = seItem(), d = it.d, was = R.map(([u]) => [u, u.p, u.touch]); if (!R.length) return;
+  const list = clone(d.treatments), key = t => t.tool + '|' + t.sites.map(s => s.name).sort().join(), rows = R.flatMap(x => x[1]);
+  trBack = { msg: `${rows.length}件を入れて、文を消しました`, list, prev: !!d.trPrev, undo: () => { for (const [u, p, c] of was) { u.p = p; u.touch = c; } seDraw(); } };
+  for (const t of rows) {   // 同じ場所・同じ道具の行があれば、そこを書きかえる（二重にしない）
+    const i = d.treatments.findIndex(x => key(x) === key(t)); t.now = true;
+    if (i >= 0) d.treatments[i] = { ...t, ...(!t.te && d.treatments[i].te ? { te: d.treatments[i].te } : {}), ...(!t.n && d.treatments[i].n ? { n: d.treatments[i].n } : {}) }; else d.treatments.push(t);
+  }
+  if (d.trPrev && d.treatments.every(t => t.now)) { delete d.trPrev; trSeen = true; }
+  for (const [u] of R) { u.p = u.cut ? [{ t: '' }] : [{ o: u.raw, k: '', hand: true }]; u.touch = true; u.tips = []; }   // 左の元の文を押せば戻る
+  it.dirty = true; trOn = -1; renderTr(); seDraw();
+}
+// 前回のまま（まだ確かめていない）の記録。書き出しの前に、古い順に続けて確かめられる
+const trTodo = () => Object.values(S.visits).filter(v => isRecorded(v) && v.trPrev).sort(cmpDate);
+function trGo() { const v = trTodo()[0]; trNext = !!v; if (v) openRec(v.id); else openData(); }
 // ── バイタル：ロール入力。「決定」を押した欄だけが値を持つ（測らなかった日は空欄のまま）
 let recPrevVitals = {}, wheelKind = null;
 const BP_HI = 140, BP_LO_HI = 90;
@@ -2356,71 +2624,40 @@ function toggleBpHist() {
     .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10).reverse();
   el.innerHTML = `<div class="bp-hist">${chartLegend()}${bpChart('recBpChart', recs, { h: 150 })}<div class="hint link-hint" onclick="openPatient(draft.pid)">直近${recs.length}回。全期間と月平均は<u>患者ページ</u>で見られます ›</div></div>`;
 }
-function setTool(i, name) {
-  const tm = S.master.tools.find(x => x.name === name);
-  const t = draft.treatments[i];
-  t.tool = name; t.cat = tm ? tm.cat : ''; t.spec = ''; if (!UNIT[t.cat]) t.n = '';
-  renderTr();
+function addTr() {
+  const t = { cat: '', tool: '', spec: '', n: '', sites: [] }, x = trTool('豪鍼') || S.master.tools[0]; if (x) trKind(t, x);
+  draft.treatments = draft.treatments.filter(trReal); draft.treatments.push(t); trOn = draft.treatments.length - 1; trTab = 0; trBack = null;
+  if (draft.trPrev) trSeen = true; delete draft.trPrev;
+  renderTr(); trEl('list').lastElementChild?.scrollIntoView?.({ block: 'start' });   // 場所のボタンから始められる位置へ
 }
-function addTr() { draft.treatments.push({ cat:'', tool:'', spec:'', n:'', sites:[] }); renderTr(); }
-function delTr(i) { draft.treatments.splice(i, 1); renderTr(); }
-function cycleSide(i, j) {
-  const s = draft.treatments[i].sites[j];
-  s.side = SIDES[(SIDES.indexOf(s.side) + 1) % SIDES.length];
-  renderTr();
-}
-function delSite(i, j) { draft.treatments[i].sites.splice(j, 1); renderTr(); }
-// 場所の候補：入力しながら絞り込み（カテゴリは選ばず、横にラベル表示）
+// ほかの場所：名前でも、ひらがなのよみでも探せる（ツボ・筋肉・部位は、はじめから入っている）
 const kana = s => s.replace(/[ァ-ン]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).toLowerCase();
-const siteType = name => SITE_TYPES.find(t => (S.master.sites[t] || []).includes(name)) || '';
-function suggest(i) {
-  const box = $('sugg' + i), inp = $('siteIn' + i);
-  if (!box || !inp) return;
-  const q = inp.value.trim(), used = draft.treatments[i].sites.map(s => s.name);
-  const item = (name, attrs = '') => `<div class="sugg-item" onpointerdown="event.preventDefault()" onclick="pickSite(${i},'${esc(name).replace(/'/g, "\\'")}')" ${attrs}>`;
-  if (!q) {
-    // 未入力：この患者で前回使った場所
-    const pr = prevRecord(draft.pid, draft.date);
-    const names = [...new Set((pr?.treatments || []).flatMap(t => (t.sites || []).map(s => s.name)))].filter(n => !used.includes(n));
-    box.innerHTML = names.length
-      ? `<div class="sugg-cap">前回（${md(pr.date)}）使った場所</div><div class="sugg-chips">${names.map(n =>
-          `<span class="sugg-chip" onpointerdown="event.preventDefault()" onclick="pickSite(${i},'${esc(n).replace(/'/g, "\\'")}')">${esc(n)}</span>`).join('')}</div>`
-      : '';
-    return;
-  }
-  const kq = kana(q);
-  const all = SITE_TYPES.flatMap(t => (S.master.sites[t] || []).map(n => ({ n, t })));
-  const hits = all.filter(x => kana(x.n).includes(kq))
-    .sort((a, b) => (b.n === q) - (a.n === q) || kana(b.n).startsWith(kq) - kana(a.n).startsWith(kq) || a.n.length - b.n.length)
-    .slice(0, 8);
-  const exact = all.some(x => x.n === q);
-  const hl = n => { const k = kana(n).indexOf(kq); return k < 0 ? esc(n) : esc(n.slice(0, k)) + '<b>' + esc(n.slice(k, k + q.length)) + '</b>' + esc(n.slice(k + q.length)); };
-  box.innerHTML = hits.map(x => `${item(x.n)}
-      <span class="sugg-name">${hl(x.n)}</span><span class="sugg-type">${esc(x.t)}</span>${x.n === q ? '<span class="sugg-reg">✓登録済み</span>' : ''}
-    </div>`).join('')
-    + (exact ? '' : `<div class="sugg-item sugg-new" onpointerdown="event.preventDefault()" onclick="addSite(${i})">＋「${esc(q)}」を新しく登録…</div>`);
+const SE_BUI = '頭部:とうぶ,あたま 頸部:けいぶ,くび 項部:こうぶ,うなじ 肩:かた 肩背部:けんぱいぶ 上腕:じょうわん 肘:ひじ 前腕:ぜんわん 手関節:しゅかんせつ,てくび 手背:しゅはい 手掌:しゅしょう,てのひら 背部:はいぶ,せなか 胸部:きょうぶ,むね 腹部:ふくぶ,おなか 側腹部:そくふくぶ 腰部:ようぶ,こし 腰眼:ようがん 仙骨部:せんこつぶ 殿部:でんぶ,おしり 股関節:こかんせつ 大腿:だいたい,ふともも 膝:ひざ 下腿:かたい,すね 腓腹部:ひふくぶ,ふくらはぎ 足関節:そくかんせつ,あしくび 足背:そくはい 足底:そくてい,あしうら 耳:みみ';
+let trDic = null;
+function trNames() {   // [名前, 種類, よみ]。一覧（設定）が先、なければはじめからの言葉
+  if (!trDic) { const no = '置鍼 抜鍼 円皮鍼 豪鍼 台座灸 横刺 パイオネックス'.split(' '); trDic = new Map();
+    for (const [s, k] of [[SE_BUI, '部位'], [SE_KIN, '筋肉']]) for (const x of s.split(' ')) { const [n, y] = x.split(':'); trDic.set(n, [k, y.split(',')]); }
+    for (const [n, o] of SE_WORDS) if (o.t && !no.includes(n)) trDic.set(n, ['経穴', o.y]); }
+  const m = SITE_TYPES.flatMap(t => (S.master.sites[t] || []).map(n => [n, t, trDic.get(n)?.[1] || []])), has = new Set(m.map(x => x[0]));
+  return [...m, ...[...trDic].filter(([n]) => !has.has(n)).map(([n, [k, y]]) => [n, k, y])];
 }
-function hideSugg(i) { const b = $('sugg' + i); if (b) b.innerHTML = ''; }
-function pickSite(i, name) {
-  draft.treatments[i].sites.push({ name, side:'両側' });
-  renderTr();
-  $('siteIn' + i)?.focus();
+function suggest() {
+  const q = $('siteIn').value.trim(), kq = kana(q); if (!q) { $('sugg').innerHTML = ''; return; }
+  const sc = ([n, , y]) => n === q ? 0 : kana(n).startsWith(kq) || y.some(x => x.startsWith(kq)) ? 1 : kana(n).includes(kq) ? 2 : 9;
+  const all = trNames(), hits = all.map(x => [sc(x), x]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1][0].length - b[1][0].length).slice(0, 8);
+  $('sugg').innerHTML = hits.map(([, [n, t]]) => `<div class="sugg-item" data-a="add" data-v="${esc(n)}"><span class="sugg-name">${esc(n)}</span><span class="sugg-type">${esc(t)}</span></div>`).join('')
+    + (all.some(x => x[0] === q) ? '' : `<div class="sugg-item sugg-new" onclick="event.stopPropagation();addSite()">＋「${esc(q)}」を新しく登録…</div>`);
 }
-function addSite(i) {
-  const name = $('siteIn' + i).value.trim();
-  if (!name) return;
-  const all = Object.values(S.master.sites).flat();
+function addSite() {
+  const name = $('siteIn').value.trim(), t = draft.treatments[trOn]; if (!name || !t) return;
+  const all = trNames().map(x => x[0]);
   if (!all.includes(name)) {
     const near = all.filter(n => n.includes(name) || name.includes(n)).slice(0, 5);
-    const msg = `「${name}」は場所マスタにありません。\n新しく登録して追加しますか？`
-      + (near.length ? `\n\n似た場所：${near.join('、')}` : '')
-      + `\n\n［キャンセル］で入力に戻ります`;
-    if (!confirm(msg)) { $('siteIn' + i).focus(); return; }
-    S.master.sites['自由入力'].push(name); save(); renderSiteList(); toast(`「${name}」を場所マスタに登録しました`);
+    const msg = `「${name}」は場所の一覧にありません。\n新しく登録して追加しますか？` + (near.length ? `\n\n似た場所：${near.join('、')}` : '') + '\n\n［キャンセル］で入力に戻ります';
+    if (!confirm(msg)) { $('siteIn').focus(); return; }
+    S.master.sites['自由入力'].push(name); save(); renderSiteList(); toast(`「${name}」を場所の一覧に登録しました`);
   }
-  draft.treatments[i].sites.push({ name, side:'両側' });
-  renderTr();
-  $('siteIn' + i)?.focus();
+  if (!t.sites.some(s => s.name === name)) trAct('site', name); else { $('siteIn').value = ''; $('sugg').innerHTML = ''; }
 }
 function renderSiteList() {
   $('siteList').innerHTML = SITE_TYPES.flatMap(t => (S.master.sites[t] || []).map(n => `<option value="${esc(n)}">${t}</option>`)).join('');
@@ -2429,17 +2666,25 @@ function saveRec(status) {
   return solo(async () => {
     const d = draft, from = draftFrom;
     if (!await readyToWrite(from) || draft !== d) return;
+    const same = status === 'done' && !!d.trPrev;
     if (!isRecorded(S.visits[d.id] || {}) && hasSimilar(d.pid)) {
-      if (!await askSimilar(d.pid, d.date, d.time, 0)) return;
+      if (!await askSimilar(d.pid, d.date, d.time, 0, same && d.treatments)) return;   // 窓は1つだけ。前回のままの確かめも、この窓に入れる
       if (!await readyToWrite(from) || draft !== d) return;   // 窓が出ている間に、届いた変更がないか
+      if (same) delete d.trPrev;
     }
     d.memo = $('recMemo').value;
     d.story = $('recStory').value;
-    const v = { ...clone(d), treatments: d.treatments.filter(t => t.tool), status };
+    if (status === 'done' && d.trPrev) {   // 記録済みにするときだけ確かめる。補足待ちは、聞かずに「前回のまま」の印を残す
+      if (!await ask({ title: '施術内容は前回のままです', pt: ptOf(d.pid), rows: [['前回', d.treatments.map(trText).join('\n')], ['', '今日も同じ施術なら「今日もこれ」を押してください']], yes: '今日もこれ' }) || draft !== d) return;
+      delete d.trPrev; if (!await readyToWrite(from) || draft !== d) return;
+    }
+    const v = { ...clone(d), treatments: trClean(d.treatments), status }, go = trNext;
+    if (!v.treatments.length) delete v.trPrev;
     if (!S.visits[v.id]) v.id = newVisitId(v.pid, v.date);
     S.visits[v.id] = v;
     if (!save()) return;
     closeRec();
+    if (go) setTimeout(trGo, 0);
     toast(status === 'done' ? '記録済みで保存しました ✓' : '補足待ちで保存しました 📝');
     render();
   });
@@ -2458,7 +2703,530 @@ function clearRec() {
     closeRec(); toast(`${ptText(ptOf(v.pid))}　${md(v.date)} の記録を消しました`); render();
   });
 }
-function closeRec() { $('recOverlay').classList.remove('open'); draft = null; draftFrom = null; }
+function closeRec() { $('recOverlay').classList.remove('open'); draft = null; draftFrom = null; trNext = false; }
+
+/* ───────── 清書 ─────────
+   話したままの文から「直した案」と「施術メモ／本当の記録に分けた案」を出し、違う所だけ手で直して保存する。
+   ・AIは使わない。覚えた言葉と読みの近い字を探すだけ（読みの一覧は yomi.js。清書を開いたときだけ読む）
+   ・話したままの文は visits の raw に残る（CSVには出ない）。覚えた言葉は master の learn に入る */
+const SEI = (() => {
+  const NUM = { 0:'零', 1:'一', 2:'二', 3:'三', 4:'四', 5:'五', 6:'六', 7:'七', 8:'八', 9:'九' }, KJ = /[一-龠々]/;
+  const PR = ['じち','しち','ぢち','じし','かが','きぎ','くぐ','けげ','こご','ただ','てで','とど','はば','ひび','ふぶ','ほぼ','はぱ','ふぷ','ほぽ','すず','せぜ','さざ','そぞ'];
+  let Y = null; const memo = new Map(), FC = {};
+  const load = txt => { Y = {}; memo.clear(); for (const x of txt.split(' ')) { const c = [...x][0]; Y[c] = x.slice(c.length).split(','); } if (Y['湯']) Y['湯'] = [...new Set([...Y['湯'], 'ゆ'])]; };   // 「大腸湯」→ 大腸兪
+  const near = (a, b) => a === b ? 0 : PR.some(p => p.includes(a) && p.includes(b)) ? .5 : 1, skip = c => c === 'ん' || c === 'っ' ? .5 : 1;
+  // 読みの違いの大きさ。濁る・「ん」「っ」の有無は半分に数える
+  function dist(a, b, max = 9) {
+    if (Math.abs(a.length - b.length) > max + 1.5) return 9;
+    const d = [[0]];
+    for (let j = 1; j <= b.length; j++) d[0][j] = d[0][j-1] + skip(b[j-1]);
+    for (let i = 1; i <= a.length; i++) {
+      d[i] = [d[i-1][0] + skip(a[i-1])];
+      for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + skip(a[i-1]), d[i][j-1] + skip(b[j-1]), d[i-1][j-1] + near(a[i-1], b[j-1]));
+    }
+    return d[a.length][b.length];
+  }
+  function reads(s) {   // 漢字の並びの、ありうる読み
+    if (!Y) return [];
+    if (memo.has(s)) return memo.get(s);
+    let A = [''];
+    for (const c of s) {
+      const r = Y[NUM[c] || c]; if (!r) { A = []; break; }
+      A = A.flatMap(x => r.flatMap(y => /[つくちき]$/.test(x) && /^[かきくけこさしすせそたちつてとはひふへほ]/.test(y) ? [x + y, x.slice(0, -1) + 'っ' + y] : [x + y])).slice(0, 400);
+    }
+    A = [...new Set(A)]; memo.set(s, A); return A;
+  }
+  const lim = y => y.length >= 9 ? 3 : y.length >= 6 ? 1 : .5;
+  const fold = s => { let o = ''; for (const c of s) o += FC[c] ||= c.normalize('NFD')[0]; return o; };
+  const key = s => fold(s).replace(/ち/g, 'し').replace(/[んっ]/g, '');   // 近い読みは同じ鍵になる。引くだけなので速い
+  // 施術の話らしい文か（「直さない」を、雑談の文だけに効かせるため）
+  const clue = (s, w) => /[0-9]本|貼|剥|鍼|灸|ツボ|施術|パルス|ネッ?クス|(水色|青|黄|赤|緑|紫)[0-9]/.test(s.split(w).join('')) ? 't' : 'c';
+  // ツボを使った言い方か：後ろに「（ほかのツボ）（左右）に」＋色・本数・道具が続く
+  const SPOT = /^(?:の|、)?(?:左右|両側|両方|左側?|右側?)?(?:(?:と|や|、|・)?[一-龠々0-9ァ-ヶー]{2,6}(?:の?(?:左右|両側|左側?|右側?))?){0,4}(?:に|へ|は|、|・)?(?:それぞれ|も)?(?:水色|青|黄緑|黄|赤|緑|紫|[0-9]+[本壮]|パイオ|パルス|ハ?パ?[ァ-ヶー]*ネッ?クス|円皮|豪鍼|台座|直接灸|置|刺|貼|通電)/;   // 「鍼」「灸」だけのときは「◯◯に鍼」の形だけ（「〜の場合、鍼の時間は」を防ぐ）
+  const SPOT2 = /^(?:の|、)?(?:左右|両側|両方|左側?|右側?)?(?:(?:と|や|、|・)?[一-龠々0-9ァ-ヶー]{2,6}(?:の?(?:左右|両側|左側?|右側?))?){0,4}(?:に|へ)(?:それぞれ|も)?(?:お?灸|鍼|針|電気)(?!の?(?:時間|日|予約|予定|話))/;
+  // ふだんの言葉。読みがぴったり同じ（tomが教えた）ときのほかは、施術の言葉に直さない
+  const USUAL = new Set('最後 最初 今回 前回 次回 毎回 場合 終了 状況 状態 症状 様子 体調 効果 移動 説明 方向 玄関 寝室 台所 夫婦 上部 下部 冬場 夏場 料金 幼児 大会 試合 合計 合格 開始 時間 以後 午後 前後 食後 直後'.split(' '));
+  const ACHE = /^の?(?:付近|近辺|周囲|周辺|あたり|辺り)(?:の|が|に|は|も)?(?:強い)?(?:張り|痛|圧痛|こわばり|こり|凝|硬|しびれ|緊張|冷え|熱感)/;
+  const NEAR = /^の?(?:付近|近辺|周囲|周辺|あたり|辺り)/, PRE = /(?:水色|青|黄緑|黄|赤|緑|紫|[0-9]+本|[0-9]+分間?|にて)$/;
+  const fits = (o, text, at, w) => {
+    const b = text.slice(at + w.length);
+    if (o.h) return SPOT.test(b) || SPOT2.test(b) || NEAR.test(b) && (clue(text, w) === 't' || ACHE.test(b));
+    if (o.p) return PRE.test(text.slice(0, at)) || /^(?:は|を|で|、)?[0-9]/.test(b) || clue(text, w) === 't' && /^(?:し|中|後|は|。|、|$)/.test(b);
+    return true;
+  };
+  /* 言葉が増えても遅くならないように、読みを「引ける形」にしておく（全部とは比べない）
+     鍵の世界では、違いを0.5と数える字は同じになる。だから 5字まで＝鍵が同じ、6〜8字＝鍵の違いが1字まで、9字から＝鍵を4つに切ればどれか1つは同じ */
+  let ix = null;
+  const cuts = q => { const o = new Set([q]); for (let i = 0; i < q.length; i++) o.add(q.slice(0, i) + q.slice(i + 1)); return o; };
+  const put = (m, q, x) => { const l = m.get(q); if (l) l.push(x); else m.set(q, [x]); };
+  function index(M) {
+    if (ix && ix.M === M) return ix;
+    ix = { M, near: new Map(), one: new Map(), part: new Map(), len: new Set(), kana: [], got: new Map() };
+    for (const [k, o] of Object.entries(M.words)) {
+      if (!KJ.test(k)) { ix.kana.push(k); continue; }
+      for (const y of o.y || []) {
+        const q = key(y), x = [k, y];
+        if (y.length < 6) put(ix.near, q, x);
+        else if (y.length < 9) for (const c of cuts(q)) put(ix.one, c, x);
+        else for (let i = 0; i < 4; i++) { const c = q.slice(Math.floor(q.length * i / 4), Math.floor(q.length * (i + 1) / 4)); if (c) { put(ix.part, c, x); ix.len.add(c.length); } }
+      }
+    }
+    return ix;
+  }
+  // この字の並びと、読みの近い言葉 → [[言葉, 違い, 点]]（1度調べたら覚えておく）
+  function cand(I, w) {
+    if (I.got.has(w)) return I.got.get(w);
+    const best = new Map(), done = new Set();
+    const hit = ([k, y], r) => { const id = k + y + r; if (done.has(id)) return; done.add(id); const L = lim(y), d = dist(r, y, L); if (d > L) return; const sc = y.length - 2 * d, b = best.get(k + (d ? '' : '=')); if (!b || sc > b[2]) best.set(k + (d ? '' : '='), [k, d, sc]); };
+    for (const r of reads(w)) {
+      const q = key(r);
+      for (const x of I.near.get(q) || []) hit(x, r);
+      if (I.one.size && r.length >= 4) for (const c of cuts(q)) for (const x of I.one.get(c) || []) hit(x, r);
+      if (I.part.size && r.length >= 5) for (const n of I.len) for (let i = 0; i + n <= q.length; i++) for (const x of I.part.get(q.slice(i, i + n)) || []) if (Math.abs(x[1].length - r.length) <= 4.5) hit(x, r);
+    }
+    const out = [...best.values()]; I.got.set(w, out); return out;
+  }
+  // 1文から、直す所を探す → [{at, w:元の字, k:直した字}]
+  function find(text, M) {
+    // 施術の話でない文では、施術の言葉へは、読みがぴったり同じときだけ直す（お刺身→置鍼 を防ぐ）
+    const chat = (k, w) => M.words[k].t && clue(text, w) === 'c';
+    const C = [], I = index(M), no = (w, k) => M.ng[`${w}|${k}|t`] || M.ng[`${w}|${k}|c`] && clue(text, w) === 'c';
+    for (const m of text.matchAll(/[一-龠々0-9]*[一-龠々][一-龠々0-9]*/g)) for (let i = 0; i < m[0].length; i++) for (let n = 2; n <= 5 && i + n <= m[0].length; n++) {
+      const w = m[0].slice(i, i + n), at = m.index + i;
+      if (M.words[w]) { C.push({ w, k: w, at, sc: 99 }); continue; }   // 正しい言葉は、そのまま
+      if (/^[0-9]|[0-9]$/.test(w) || i && w.endsWith('後')) continue;   // 「受診後」の「診後」などは、言葉の切れ目が違う
+      let b = null;
+      for (const [k, d, sc] of cand(I, w)) if ((!b || sc > b.sc) && !no(w, k) && !(d && (USUAL.has(w) || chat(k, w))) && fits(M.words[k], text, at, w)) b = { w, k, at, sc };
+      if (b) C.push(b);
+    }
+    for (const m of text.matchAll(/[ァ-ヶー]{5,}/g)) for (const k of I.kana) if (m[0] !== k && !no(m[0], k) && dist(fold(m[0]), fold(k), 1) <= 1) C.push({ w: m[0], k, at: m.index, sc: 9 });
+    for (const [a, b] of Object.entries(M.pairs)) for (let i = text.indexOf(a); i >= 0; i = text.indexOf(a, i + a.length)) if (!no(a, b)) C.push({ w: a, k: b, at: i, sc: 20 + a.length });
+    const out = [];
+    for (const c of C.sort((p, q) => q.sc - p.sc || q.w.length - p.w.length)) if (!out.some(o => c.at < o.at + o.w.length && o.at < c.at + c.w.length)) out.push(c);
+    return out.filter(o => o.w !== o.k).sort((p, q) => p.at - q.at);
+  }
+  // 直した所を、どう覚えるか。漢字どうしは「正しい言葉と読み」、それ以外は、後ろの字もつけた「そのままの組」
+  function learn(M, a, b, after = '') {
+    const old = M.words[b];
+    if (/^[一-龠々][一-龠々0-9]*[一-龠々]$/.test(a) && /^[一-龠々]{2,}$/.test(b) && reads(b).length) {
+      const rb = reads(b), ra = reads(a).map(x => [x, Math.min(9, ...rb.map(y => dist(x, y)))]), mn = Math.min(...ra.map(x => x[1]));
+      return ['words', b, { ...old, y: [...new Set([...(old?.y || []), ...rb, ...ra.filter(x => x[1] === mn).map(x => x[0])])] }];
+    }
+    if (/^[ァ-ヶー]{5,}$/.test(a) && /^[ァ-ヶー]{5,}$/.test(b)) return ['words', b, old || { y: [] }];
+    if (a.length < 2 || !/^[一-龠々]+$/.test(a)) { const x = (after.match(/^[ぁ-ん]{0,3}[一-龠々]{1,2}/) || [''])[0]; a += x; b += x; }
+    if (a.length < 2) return null;   // 1字だけでは覚えない（ほかの言葉まで変わるため）
+    return ['pairs', a, b];
+  }
+  // 言葉の範囲を決める手がかり（直すのには使わない）
+  const HINT = '中府 雲門 尺沢 列欠 太淵 合谷 曲池 手三里 肩髃 迎香 足三里 上巨虚 豊隆 解谿 内庭 天枢 梁丘 犢鼻 三陰交 陰陵泉 血海 太白 公孫 神門 少海 後谿 天宗 聴宮 睛明 攢竹 天柱 風門 肺兪 心兪 膈兪 肝兪 脾兪 胃兪 腎兪 大腸兪 次髎 委中 承山 承筋 崑崙 至陰 湧泉 太谿 照海 復溜 内関 労宮 外関 支溝 翳風 風池 肩井 環跳 風市 陽陵泉 懸鍾 帯脈 太衝 行間 曲泉 期門 章門 関元 気海 中脘 膻中 天突 命門 腰陽関 大椎 風府 百会 神庭 印堂 太陽 脊椎夾脊 夾脊 脊柱起立筋 起立筋 僧帽筋 三角筋 大腿四頭筋 腓腹筋 前脛骨筋 腰方形筋 大殿筋 中殿筋 梨状筋 大胸筋 置鍼 抜鍼 横刺 直刺 斜刺 単刺 円皮鍼 豪鍼 台座灸 尖足 拘縮 整容'.split(' ');
+  // 前と後の文の違う所を、言葉のまとまりで返す
+  function diff(a, b, M) {
+    const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+    const H = [], O = []; let i = 0, j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) { i++; j++; continue; }
+      const p = i, r = j;
+      while ((i < n || j < m) && !(i < n && j < m && a[i] === b[j])) { if (j >= m || (i < n && L[i+1][j] >= L[i][j+1])) i++; else j++; }
+      H.push([p, i, r, j]);
+    }
+    const kj = c => c && KJ.test(c), kt = c => c && /[ァ-ヶー]/.test(c);
+    for (let [p, q, r, s] of H) {
+      const w = (x, y) => { const l = Math.max(0, r - x), t = Math.max(0, y - s); r -= l; p -= l; s += t; q += t; };
+      let best = null;
+      for (const k of [...HINT, ...Object.keys(M.words)]) for (let x = b.indexOf(k); x >= 0; x = b.indexOf(k, x + 1)) if (x < Math.max(s, r + 1) && r < x + k.length && (!best || k.length > best[1] - best[0])) best = [x, x + k.length];
+      if (best) w(...best);
+      else if (kt(b[r]) || kt(a[p])) { let x = r, y = s; while (kt(b[x-1])) x--; while (kt(b[y])) y++; w(x, y); }
+      else if (q > p && s > r && q - p < 2 && kj(a[p])) { if (kj(b[r-1])) w(r - 1, s); else if (kj(b[s])) w(r, s + 1); }
+      const z = O[O.length - 1];
+      if (z && p < z[1]) { z[1] = Math.max(z[1], q); z[3] = Math.max(z[3], s); } else O.push([p, q, r, s]);
+    }
+    return O.map(([p, q, r, s]) => ({ p, q, r, s, a: a.slice(p, q), b: b.slice(r, s), after: a.slice(q) }));
+  }
+  return { load, ready: () => !!Y, find, reads, dist, clue, learn, diff, KJ };
+})();
+// はじめから入れてある言葉（言葉:よみ:施術の言葉なら1。h＝ツボの言い方のとき・p＝置鍼の言い方のときだけ直す）
+const SE_WORDS = '置鍼:ちしん:p 抜鍼:ばっしん:1 円皮鍼:えんぴしん:1 豪鍼:ごうしん:1 台座灸:だいざきゅう:1 横刺:おうし:1 中府:ちゅうふ:h 足三里:あしさんり,そくさんり:1 帯脈:たいみゃく:1 委中:いちゅう:h 腎兪:じんゆ:h 肩井:けんせい:h 合谷:ごうこく:h 三陰交:さんいんこう:1 曲池:きょくち:h 太衝:たいしょう:h 百会:ひゃくえ:h 風池:ふうち:h 神庭:しんてい,じょうてい:h 脊椎夾脊:せきついきょうせき:1 パイオネックス::1 尖足:せんそく: 軽快:けいかい: 整容:せいよう: 末梢:まっしょう: 拘縮:こうしゅく:'
+  .split(' ').map(x => x.split(':')).map(([k, y, t]) => [k, { y: y ? y.split(',') : [], ...(t ? { t: true } : {}), ...(t === 'h' ? { h: true } : t === 'p' ? { p: true } : {}) }]);
+// よく使うツボ：「紹介→照海」のような直しすぎを防ぐため、後ろに色・本数・道具などが続くときだけ直す（h）。筋肉：読みの長い名前だけ
+const SE_TSUBO = '雲門:うんもん 尺沢:しゃくたく 孔最:こうさい 列欠:れっけつ 太淵:たいえん 魚際:ぎょさい 手三里:てさんり 肩髃:けんぐう 肩髎:けんりょう 臂臑:ひじゅ 迎香:げいこう 地倉:ちそう 頬車:きょうしゃ 梁門:りょうもん 天枢:てんすう 伏兎:ふくと 梁丘:りょうきゅう 犢鼻:とくび 上巨虚:じょうこきょ 下巨虚:げこきょ 条口:じょうこう 豊隆:ほうりゅう 解渓:かいけい 衝陽:しょうよう 内庭:ないてい 隠白:いんぱく 太白:たいはく 公孫:こうそん 商丘:しょうきゅう 地機:ちき 陰陵泉:いんりょうせん 血海:けっかい 神門:しんもん 後渓:こうけい 肩貞:けんてい 天宗:てんそう 聴宮:ちょうきゅう 睛明:せいめい 攅竹:さんちく 天柱:てんちゅう 大杼:だいじょ 風門:ふうもん 肺兪:はいゆ 厥陰兪:けついんゆ 心兪:しんゆ 膈兪:かくゆ 肝兪:かんゆ 胆兪:たんゆ 脾兪:ひゆ 胃兪:いゆ 三焦兪:さんしょうゆ 大腸兪:だいちょうゆ 小腸兪:しょうちょうゆ 膀胱兪:ぼうこうゆ 上髎:じょうりょう 次髎:じりょう 中髎:ちゅうりょう 下髎:げりょう 承扶:しょうふ 殷門:いんもん 委陽:いよう 膏肓:こうこう 志室:ししつ 胞肓:ほうこう 秩辺:ちっぺん 合陽:ごうよう 承筋:しょうきん 承山:しょうざん 飛揚:ひよう 崑崙:こんろん 申脈:しんみゃく 京骨:けいこつ 至陰:しいん 湧泉:ゆうせん 然谷:ねんこく 太渓:たいけい 照海:しょうかい 復溜:ふくりゅう 築賓:ちくひん 陰谷:いんこく 曲沢:きょくたく 郄門:げきもん 内関:ないかん 大陵:だいりょう 労宮:ろうきゅう 中渚:ちゅうしょ 陽池:ようち 外関:がいかん 支溝:しこう 天髎:てんりょう 翳風:えいふう 糸竹空:しちくくう 聴会:ちょうえ 陽白:ようはく 完骨:かんこつ 居髎:きょりょう 環跳:かんちょう 風市:ふうし 膝陽関:ひざようかん 陽陵泉:ようりょうせん 光明:こうめい 懸鐘:けんしょう 丘墟:きゅうきょ 足臨泣:あしりんきゅう 大敦:だいとん 行間:こうかん 中封:ちゅうほう 蠡溝:れいこう 曲泉:きょくせん 章門:しょうもん 期門:きもん 中極:ちゅうきょく 関元:かんげん 石門:せきもん 気海:きかい 神闕:しんけつ 下脘:げかん 中脘:ちゅうかん 上脘:じょうかん 膻中:だんちゅう 天突:てんとつ 廉泉:れんせん 承漿:しょうしょう 腰兪:ようゆ 腰陽関:こしようかん 命門:めいもん 筋縮:きんしゅく 至陽:しよう 身柱:しんちゅう 大椎:だいつい 風府:ふうふ 上星:じょうせい 印堂:いんどう 四神聡:ししんそう 失眠:しつみん';
+const SE_KIN = '僧帽筋:そうぼうきん 三角筋:さんかくきん 大腿四頭筋:だいたいしとうきん 腓腹筋:ひふくきん 前脛骨筋:ぜんけいこつきん 後脛骨筋:こうけいこつきん 長腓骨筋:ちょうひこつきん 短腓骨筋:たんひこつきん 腰方形筋:ようほうけいきん 大腰筋:だいようきん 腸腰筋:ちょうようきん 大殿筋:だいでんきん 中殿筋:ちゅうでんきん 小殿筋:しょうでんきん 梨状筋:りじょうきん 大腿筋膜張筋:だいたいきんまくちょうきん 大腿二頭筋:だいたいにとうきん 縫工筋:ほうこうきん 大胸筋:だいきょうきん 小胸筋:しょうきょうきん 広背筋:こうはいきん 菱形筋:りょうけいきん 肩甲挙筋:けんこうきょきん 棘上筋:きょくじょうきん 棘下筋:きょくかきん 肩甲下筋:けんこうかきん 胸鎖乳突筋:きょうさにゅうとつきん 斜角筋:しゃかくきん 頭板状筋:とうばんじょうきん 後頭下筋:こうとうかきん 上腕二頭筋:じょうわんにとうきん 上腕三頭筋:じょうわんさんとうきん 腕橈骨筋:わんとうこつきん 円回内筋:えんかいないきん 脊柱起立筋:せきちゅうきりつきん 多裂筋:たれつきん ハムストリングス:';
+for (const [s, o] of [[SE_TSUBO, { t: true, h: true }], [SE_KIN, {}]]) for (const x of s.split(' ')) { const [k, y] = x.split(':'); SE_WORDS.push([k, { y: y ? y.split(',') : [], ...o }]); }
+const SE_BASE = { words: Object.fromEntries(SE_WORDS), pairs: { '針': '鍼' }, ng: {} };
+let SD = null, seM = null, seYomi = null, seUid = 0;   // SD：開いている清書／seM：いま使う言葉（はじめの言葉＋覚えた言葉＋まだ保存していない分）
+function seLearnApply(L, ops) {   // 覚えた物に、足す・消すを当てる。はじめからある言葉を消したときは、消した印（0）を残す
+  const o = { words: { ...L?.words }, pairs: { ...L?.pairs }, ng: { ...L?.ng } };
+  for (const [kind, k, val] of ops) if (val || k in SE_BASE[kind]) o[kind][k] = val || 0; else delete o[kind][k];
+  return o;
+}
+function seRebuild() {
+  const L = seLearnApply(S.master.learn, SD ? SD.ops : []);
+  seM = {}; for (const kind of ['words', 'pairs', 'ng']) seM[kind] = Object.fromEntries(Object.entries({ ...SE_BASE[kind], ...L[kind] }).filter(([, x]) => x));
+}
+const seOp = (...op) => { SD.ops.push(op); seRebuild(); };
+const seLoad = () => seYomi ||= new Promise(res => {
+  const got = () => { SEI.load(window.YOMI); res(true); };
+  if (window.YOMI) { got(); return; }
+  const s = document.createElement('script'); s.src = 'yomi.js'; s.onload = got; s.onerror = () => { seYomi = null; res(false); };
+  document.head.appendChild(s);
+});
+const SE_ON = false;   // 清書の入り口を出すか。形が決まるまで公開しない（試し場では出る：作る.js）
+let SE_FROM = '2026-12-24';   // この日からの記録を「まだ清書していない」に数える（公開の日に合わせる）
+const seNeed = v => isRecorded(v) && !v.raw && !!(v.story || '').trim();
+const seLeft = list => list.filter(seNeed).length;
+function seTodo() {   // まだ清書していない記録（先月と今月。古い順。日や月をまたぐ）
+  const t = todayStr(), d = pd(t), p = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+  return [...monthVisits(p.getFullYear(), p.getMonth() + 1), ...monthVisits(d.getFullYear(), d.getMonth() + 1)]
+    .filter(v => S.visits[v.id] && v.date >= SE_FROM && v.date <= t && seNeed(v)).sort(cmpDate);
+}
+async function openSei(date) {
+  const vs = date ? visitsOn(date).filter(v => isRecorded(v) && S.visits[v.id]) : seTodo(); if (!vs.length) return;   // 日付なし＝まだの分を続けて
+  $('trList').innerHTML = $('trSave').innerHTML = ''; trStart();   // 同じ部品を、清書の画面で使う
+  const sd = SD = { all: !date, view: 'fix', cur: 0, items: vs.map(v => ({ id: v.id, from: clone(S.visits[v.id]) })), on: null, in: false, ime: false, stale: false, ops: [], wait: true };
+  sd.cur = Math.max(0, sd.items.findIndex(it => !it.from.raw));
+  $('seTitle').textContent = date ? `${md(date)} の清書` : 'まだ清書していない記録'; $('seiOverlay').classList.add('open'); drawSei();
+  // 前回の施術メモと比べるため、その患者の記録も読んでおく（電波がなければ、待たずに進む）
+  await Promise.all([seLoad(), Promise.race([Promise.all([...new Set(vs.map(v => v.pid))].map(p => DB.loadHistory(p))), new Promise(r => setTimeout(r, 3000))])]);
+  if (SD !== sd) return;
+  sd.wait = false; seRebuild(); drawSei();
+}
+const seText = u => u.p.map(x => x.k !== undefined ? (x.off ? x.o : x.k) : x.t).join('');
+const seIsT = s => Object.entries(seM.words).some(([k, o]) => o.t && s.includes(k)) || /パルス|側臥|仰臥|腹臥|(水色|青|黄|赤|緑|紫)[0-9]+本/.test(s);
+function seMake(raw) {   // 1文の、直す案
+  const p = []; let q = 0;
+  for (const x of SEI.find(raw, seM)) { if (x.at > q) p.push({ t: raw.slice(q, x.at) }); p.push({ o: x.w, k: x.k }); q = x.at + x.w.length; }
+  if (q < raw.length) p.push({ t: raw.slice(q) });
+  return p;
+}
+// 文に、直す案をつける。app＝アプリが出した案の場所（手で元に打ち直したことに気づくため）
+function seSet(u) { u.p = u.ok ? [{ t: u.raw }] : seMake(u.raw);   // ok＝清書ずみの文。tomが確かめたので、アプリからは直さない
+  u.app = []; let at = 0; for (const x of u.p) { if (x.k !== undefined) u.app.push({ at, o: x.o, k: x.k }); at += (x.o ?? x.t).length; } }
+// アプリの案のうち、元の言葉に戻された物
+function seBack(u) {
+  if (u.cut) return u.back || [];
+  const keep = []; let at = 0;
+  for (const x of u.p) { const n = (x.k === undefined ? x.t : x.o).length; if (x.k === undefined || x.off) keep.push([at, at + n]); at += n; }
+  return (u.app || []).filter(a => { let p = a.at; for (const [s, e] of keep) if (s <= p && p < e) p = e; return p >= a.at + a.o.length; });
+}
+const seCut = t => [...t.matchAll(/[^。\n]*。|[^。\n]+/g)].filter(m => m[0].trim()).map(m => ({ raw: m[0], nl: t[m.index + m[0].length] === '\n' }));
+function sePlan(it) {
+  const v = it.from, fresh = !v.raw || it.redo, src = it.redo ? v.raw : v, pr = prevRecord(v.pid, v.date);
+  let memo = src.memo || ''; it.old = '';
+  if (fresh) {   // 前回から写ったままの施術メモは、今日の文と分けておく
+    it.old = [pr?.memo, pr?.raw?.memo].filter(x => x && memo.startsWith(x)).sort((a, b) => b.length - a.length)[0] || '';
+    memo = memo.slice(it.old.length);
+  }
+  const mk = (t, box) => seCut(t.replace(/\u00a0/g, ' ')).map(u => { u.id = ++seUid; u.rnl = u.nl; u.src = box; u.ok = !fresh; seSet(u); u.box = box === 'memo' || (fresh && seIsT(seText(u))) ? 'memo' : 'story'; return u; });
+  const back = t => t.split('\n').flatMap(ln => {   // 清書ずみの文：頭の「・【付箋】」「★」を読み取り、文だけにする
+    const m = ln.match(/^([・★])(?:【([^】]*)】)?/), us = mk(m ? ln.slice(m[0].length) : ln, 'story');
+    us.forEach((u, i) => { if (m) { if (i) u.join = true; else u.tag = m[2] || ''; u.star = m[1] === '★'; } if (i === us.length - 1) u.nl = u.rnl = true; });
+    return us;
+  });
+  it.u = [...mk(memo, 'memo'), ...(fresh || !SE_GRP ? mk(src.story || '', 'story') : back(src.story || ''))]; it.fresh = fresh; it.hand = 0; it.dirty = !!it.redo;
+  it.keep = !it.u.some(u => u.box === 'memo');   // 今日の施術メモが見つかれば、前回の分は外しておく（ボタンで残せる）
+}
+function seAgain(it) {   // 覚えたあと、まだ触っていない文だけを直し直す
+  let n = 0;
+  for (const u of it.u || []) {
+    if (u.touch || SD.in && u.id === SD.on || u.p.some(x => x.off)) continue;   // いま打っている文も、そのまま
+    const a = seText(u); seSet(u); if (seText(u) !== a) n++;
+    if (it.fresh && !u.moved && u.src === 'story') u.box = seIsT(seText(u)) ? 'memo' : 'story';
+  }
+  return n;
+}
+function seJoin(us, box) {   // 文を、改行を保ってつなぐ。もう一方から来た文は1行にする
+  let s = '';
+  for (const u of us) {
+    const moved = u.src !== u.box;
+    if (u.box !== box) { if (u.nl && u.src === box && s && !s.endsWith('\n')) s += '\n'; continue; }
+    if (!seText(u).trim()) continue;
+    if (moved && s && !s.endsWith('\n')) s += '\n';
+    s += seText(u) + (u.nl || moved ? '\n' : '');
+  }
+  return s.trim();
+}
+const seItem = () => SD.items[SD.cur];
+function drawSei() {
+  if (!SD) return;
+  $('seTabs').innerHTML = [['fix', '清書する'], ...(SE_GRP ? [['grp', 'かたまりで整理']] : []), ['words', '覚えた言葉']].map(([k, n]) => `<button class="${SD.view === k ? 'on' : ''}" onclick="seView('${k}')">${n}</button>`).join('');
+  if (SD.wait) { $('seBody').innerHTML = '<div class="empty">読み込んでいます…</div>'; $('seFoot').innerHTML = ''; return; }
+  if (SD.view === 'words') drawSeWords(); else if (SD.view === 'grp') drawSeGrp(); else drawSeFix();
+}
+function seView(k) { seFlush(); SD.view = k; drawSei(); }
+function seGo(i) { seFlush(); trStart(); SD.cur = i; SD.on = null; drawSei(); $('seiOverlay').scrollTop = 0; }
+const seUnit = id => seItem().u.find(u => u.id === id);
+/* 左の箱＝話したまま、右の箱＝直した文の全文（そのまま打ち直せる）。中では1文ずつ見分けているが、tomには1つの文章に見える */
+const seHas = u => !!seText(u).trim();
+const seSep = (us, i, k = 'nl') => us[i + 1] && (us[i][k] || us[i + 1].src !== us[i].src) ? '\n' : '';
+function seBoxIn(it) {
+  const us = it.u.filter(seHas);
+  return us.map((u, i) => `<span class="se-u${u.box === 'memo' ? ' memo' : ''}${u.out && u.box === 'story' ? ' out' : ''}" id="seU${u.id}">${u.p.map((x, j) => x.k === undefined ? esc(x.t)
+    : x.off ? `<span class="se-off" data-j="${j}">${esc(x.o)}</span>` : x.k ? `<span class="se-hit"${x.hand ? '' : ` data-j="${j}"`}>${esc(x.k)}</span>` : '').join('')}</span>${seSep(us, i)}`).join('');
+}
+function seRawIn(it) {
+  const us = it.u.filter(u => u.raw);
+  return us.map((u, i) => `<span class="se-l" id="seL${u.id}">${u.p.map((x, j) => x.k === undefined ? esc(x.t) : x.o ? `<span class="se-o${x.off ? ' off' : ''}" onclick="seTog(${u.id},${j})">${esc(x.o)}</span>` : '').join('')}</span>${seSep(us, i, 'rnl')}`).join('');
+}
+const seTip = (id, t, i) => t.ask
+  ? `<div class="se-tipr">「${esc(t.op[0] === 'pairs' ? t.op[1] : t.a)} → ${esc(t.op[0] === 'pairs' ? t.op[2] : t.b)}」を、次からも直しますか？<button onmousedown="event.preventDefault()" onclick="seLearn(${id},${i})">覚える</button></div>`
+  : `<div class="se-tipr">「${esc(t.op[0] === 'pairs' ? t.op[2] : t.op[1])}」を覚えました${t.n ? `（ほかの${t.n}文も直しました）` : ''}<button onmousedown="event.preventDefault()" onclick="seForget(${id},${i})">取り消す</button></div>`;
+const seCount = () => seItem().u.flatMap(u => u.p).filter(x => x.k !== undefined && !x.off).length;
+/* かたまりと付箋：話した順のまま、同じ話が続く文を1つのかたまりにし、頭に付箋の言葉を付ける。文は1字も削らない（12/24 tom「内容は捨てずに」）
+   印は文に付ける：tag＝付箋の言葉（かたまりの最初の文）／join＝前の文と同じかたまり／star＝大事／out＝外す */
+let SE_GRP = false;   // かたまりと付箋は、いまは出さない（12/24 tom「使いにくい」。グループ分けの形が決まるまで）
+const SE_TP = [['排便', /排便|便が|便は|便を|下剤/], ['薬', /頓服|服薬|内服|薬/], ['訪問看護', /訪問看護|看護師/], ['リハビリ', /リハビリ|PT|OT|理学療法士/], ['受診', /受診|通院|主治医|医師|病院|整形|検査/],
+  ['ケアマネ・デイ', /ケアマネ|デイサービス|担当者会議|送迎/], ['ヘルパー', /ヘルパー|掃除|身だしなみ/], ['仕事', /面談|面接|採用|就労|書類選考|パソコン|職場/], ['睡眠', /就寝|起床|眠|寝返り|夜中/],
+  ['食事・水分', /朝食|昼食|夕食|食べ|ご飯|食欲|うどん|水分/], ['家族', /息子|娘|孫|家族|ご主人|奥さん/], ['外出', /外出|買い物|出かけ|散歩/], ['体温・血圧', /血圧(?!の薬)|体温|発熱|脈拍/], ['次回', /次回|鍼の時間/],
+  ['家の中', /手すり|段差|部屋|暖房|玄関に/], ['楽しみ', /テレビ|趣味|楽しみ|写真/], ['予定', /来月から|来週/]];
+const SE_BODY = /(?:左|右|両)?(?:下腿|ふくらはぎ|足首|足|膝|腰部?|肩|首|背中|胸部|腹部|腕|手(?!す|続|話|紙))/g;
+function seKey(s) {   // この文は何の話か。分からなければ null（前の話の続きとみる）
+  if (/痛み|張り|こわばり|しびれ|ふらつき/.test(s) && !/頓服|便/.test(s)) return '体の様子';
+  const t = SE_TP.map(([n, x]) => [s.search(x), n]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0])[0];
+  return t ? t[1] : s.match(SE_BODY) && /痛|冷え|緊張|膨張|尖足|良好|軽快|温/.test(s) ? '体の様子' : null;
+}
+function seTag(k, s) {   // 付箋の言葉：何の話か＋体の場所か名前（2つまで）
+  const no = /息子|娘|奥|本人|業者|担当|屋$|スケジュール|サービス|スムーズ|リハビリ|パイオ/;
+  const w = k === '体の様子' ? s.match(SE_BODY) || [] : [...s.matchAll(/([一-龠]{2,4})(?=PT|OT|さん|先生)|[ァ-ヶー]{6,}/g)].map(m => m[0]).filter(x => !no.test(x));
+  return [k, ...w.filter((x, i) => !w.some((y, j) => j < i && y.includes(x))).slice(0, 2)].filter(Boolean).join('・');
+}
+function seGroups(it) {
+  const G = []; let wait;   // wait：付箋の付いた文が消えた・施術メモへ移ったとき、次の文へ引きつぐ
+  for (const u of it.u) {
+    if (u.box !== 'story' || !seHas(u)) { if (u.tag !== undefined) wait = u.tag; continue; }
+    const k = seKey(seText(u)), g = G[G.length - 1], tag = u.tag !== undefined ? u.tag : u.join ? wait : undefined;
+    if (!u.join) wait = undefined;
+    if (g && tag === undefined && !!u.star === g.star && !!u.out === g.out && (u.join || !k || k === g.k)) g.us.push(u);
+    else G.push({ k, us: [u], own: tag, star: !!u.star, out: !!u.out });
+    if (tag !== undefined) wait = undefined;
+  }
+  for (const g of G) g.tag = g.own !== undefined ? g.own : seTag(g.k, g.us.map(seText).join(''));
+  return G;
+}
+const seLine = us => us.map((u, i) => { const x = seText(u).trim().replace(/^・/, ''); return x + (i < us.length - 1 && !/[。！？!?、…」）)]$/.test(x) ? '。' : ''); }).join('');
+const seStory = it => seGroups(it).filter(g => !g.out).map(g => (g.star ? '★' : '・') + (g.tag ? `【${g.tag}】` : '') + seLine(g.us)).join('\n');
+function seMark(i, k) {   // ★ 大事／外す。もう一度押すと戻る
+  const g = seGroups(seItem())[i]; if (!g) return; const on = !g[k];
+  g.us.forEach((u, j) => { u.star = u.out = false; u[k] = on; if (j) u.join = true; }); g.us[0].tag = g.tag;   // 印を付けたら、かたまりはそのまま動かさない
+  seItem().dirty = true; drawSei();
+}
+function seRetag(i, e) {   // 付箋の言葉を書きかえる
+  const g = seGroups(seItem())[i], x = seRead(e).replace(/[【】\n]/g, '').trim(); if (!g || x === g.tag) return;
+  g.us[0].tag = x; g.us.forEach((u, j) => { if (j) u.join = true; }); seItem().dirty = true;
+}
+const seTabsIn = () => `<div class="se-tabs2">${SD.items.map((x, i) => `<button class="${i === SD.cur ? 'on' : ''}" onclick="seGo(${i})">${x.from.raw ? '✓ ' : ''}${SD.all ? md(x.from.date) + ' ' : ''}${esc(x.from.time)} ${ptLabel(ptOf(x.from.pid))}</button>`).join('')}</div>`;
+const seFootIn = () => `<button class="btn btn-outline btn-block" onclick="tryClose('seiOverlay')">キャンセル</button><button class="btn btn-primary btn-block" onclick="saveSei()">${SD.items.some((x, i) => i !== SD.cur && !x.from.raw) ? '保存して次へ' : '保存する'}</button>`;
+function drawSeGrp() {
+  const it = seItem(); if (!it.u) sePlan(it);
+  const G = seGroups(it), memo = [it.keep ? it.old : '', seJoin(it.u, 'memo')].filter(Boolean).join('\n');
+  const txt = u => u.p.map(x => x.k === undefined ? esc(x.t) : x.off ? esc(x.o) : x.k ? `<span class="se-hit">${esc(x.k)}</span>` : '').join('');
+  $('seBody').innerHTML = seTabsIn() + `<p class="se-nt">何も押さなければ、全部残ります。付箋の言葉は、押すと書きかえられます。文を直すときは「全文で読む」へ。</p>`
+    + (memo ? `<div class="se-g"><div><span class="se-key memo" style="font-size:14px;font-weight:700;padding:6px 10px">施術メモ</span></div><div class="se-gx">${esc(memo)}</div><span></span></div>` : '')
+    + G.map((g, i) => `<div class="se-g${g.star ? ' star' : g.out ? ' out' : ''}"><div class="se-gt" contenteditable="plaintext-only" spellcheck="false" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();this.blur()}" onblur="seRetag(${i},this)">${esc(g.tag)}</div><div class="se-gx">${g.us.map(txt).join('')}</div>`
+      + `<div class="se-gb"><button class="${g.star ? 'on' : ''}" aria-pressed="${g.star}" onclick="seMark(${i},'star')">★ 大事</button><button aria-pressed="${g.out}" onclick="seMark(${i},'out')">${g.out ? '戻す' : '外す'}</button></div></div>`).join('')
+    + (G.length ? '' : '<div class="empty">本当の記録はありません</div>');
+  $('seFoot').innerHTML = seFootIn();
+}
+function drawSeFix() {
+  const it = seItem(), v = it.from; if (!it.u) sePlan(it);
+  if (!it.d) { it.d = { id: v.id, pid: v.pid, date: v.date, treatments: clone(v.treatments || []), ...(v.trPrev ? { trPrev: true } : {}) }; it.d0 = canon(it.d); }
+  draft = it.d;
+  const old = it.old ? `<div class="se-tip"><span>前回の施術メモ「${esc(it.old.length > 60 ? it.old.slice(0, 60) + '…' : it.old)}」は、${it.keep ? '残しています。' : '外しています。'}</span><button class="btn btn-outline btn-sm" onclick="seKeep()">${it.keep ? '外す' : '残す'}</button></div>` : '';
+  $('seBody').innerHTML = seTabsIn()
+    + (SEI.ready() ? '' : '<div class="se-tip"><span>読みの一覧を読めなかったため、直す案は一部だけです。手で直すことはできます。</span></div>')
+    + `${old}<div class="se-two"><div class="se-cl"><div class="se-cap">話したまま</div><div class="se-raw" id="seRaw"></div></div>`
+    + `<div class="se-cr"><div class="se-cap">施術内容</div><div id="seTalk"></div><div id="seTr" onclick="trTap(event)"></div>`
+    + `<div style="margin-bottom:16px"><button class="btn btn-outline btn-sm" onclick="addTr()">＋ 施術を追加</button> <button class="btn btn-outline btn-sm" onclick="trBox()">基本形・セットに登録</button><div id="seTrSave" onclick="trTap(event)"></div></div>`
+    + `<div class="se-cap">直した文（赤 <b id="seCnt"></b>か所）</div><div class="se-box" id="seBox" contenteditable="plaintext-only" spellcheck="false" onfocus="SD.in=true" onblur="seBlur()" onkeyup="seHere()" onclick="seTap(event)"></div></div>`
+    + `<div class="se-side" id="seSide"></div></div>`
+    + `<p class="se-nt" style="margin:10px 0 4px">違う所は、右の文をそのまま打ち直してください。赤い字を押すと、元の言葉に戻ります。<br><span class="se-key memo">水色</span>は施術メモに入る文です。</p>`
+    + `<button class="link-btn" onclick="seReset()">${v.raw && !it.redo ? '話したままの文から、やり直す' : '最初の案に戻す'}</button>`;
+  $('seBox').addEventListener('compositionstart', () => { if (SD) SD.ime = true; });   // 変換している間は、描き直さない
+  $('seBox').addEventListener('compositionend', seIme);
+  renderTr(); seDraw();
+  $('seFoot').innerHTML = seFootIn();
+}
+function seDraw() {   // 2つの箱と右端を描き直す。打っている位置は、文の中の何文字目かで戻す
+  if (!SD || SD.wait || SD.view !== 'fix' || !seItem().u) return;
+  const c = SD.in ? seCaret() : null;
+  $('seBox').innerHTML = seBoxIn(seItem()); $('seRaw').innerHTML = seRawIn(seItem()); SD.stale = false;
+  $('seCnt').textContent = seCount(); if (c) seCaret(c);
+  seTalk(); seSide();
+}
+function seCaret(c) {   // c なし：いまの位置を返す／あり：その位置に戻す
+  const s = window.getSelection?.(), e = $('seBox'); if (!s) return null;
+  if (!c) {
+    const n = s.focusNode; if (!s.rangeCount || !n || !e.contains(n)) return null;
+    const h = (n.nodeType === 1 ? n : n.parentElement).closest('.se-u') || e, q = document.createRange(); q.selectNodeContents(h); q.setEnd(n, s.focusOffset);
+    const len = x => x.nodeType === 3 ? x.length : x.nodeName === 'BR' ? 1 : [...x.childNodes].reduce((a, y) => a + len(y), 0);
+    return { id: h.id, at: len(q.cloneContents()) };
+  }
+  const h = $(c.id); if (!h) return null;
+  const w = document.createTreeWalker(h, 4); let n, at = c.at, z = null;
+  while ((n = w.nextNode())) { if (at <= n.length) { s.collapse(n, at); return c; } at -= n.length; z = n; }
+  if (z) s.collapse(z, z.length);
+  return c;
+}
+// 右端：いま押している文と、迷った文・覚えた知らせのある文の横に、その文への操作を出す
+function seSide() {
+  const it = seItem(), us = it.u.filter(u => seHas(u) && (u.id === SD.on || u.tips?.length)), box = $('seSide');
+  box.innerHTML = us.map(u => `<div class="se-n" id="seS${u.id}"><button class="se-tag" onmousedown="event.preventDefault()" onclick="seMove(${u.id})">${u.box === 'memo' ? '施術メモから外す' : '施術メモに入れる'}</button>${(u.tips || []).map((t, i) => seTip(u.id, t, i)).join('')}</div>`).join('');
+  const top = box.getBoundingClientRect().top; let y = 0;
+  for (const u of us) {   // 文の高さにそろえる。重なるときは、下へずらす
+    const e = $('seS' + u.id), b = $('seU' + u.id); if (!e || !b) continue;
+    y = Math.max(y, ((b.getClientRects?.()[0] || b.getBoundingClientRect()).top - top)); e.style.top = Math.round(y) + 'px'; y += (e.offsetHeight || 32) + 6;
+  }
+  box.style.minHeight = Math.round(y) + 'px';
+  for (const u of it.u) $('seL' + u.id)?.classList[u.id === SD.on ? 'add' : 'remove']('on');   // 左の箱の、同じ文にも印
+}
+const seRead = e => e.innerText.replace(/\u00a0/g, ' ').replace(/\s+$/, '');
+const seSim = (a, b) => { let p = Array(b.length + 1).fill(0); for (const x of a) { const q = [0]; for (let j = 0; j < b.length; j++) q.push(x === b[j] ? p[j] + 1 : Math.max(p[j + 1], q[j])); p = q; } return 2 * p[b.length] / (a.length + b.length || 1); };
+function sePair(A, B) {   // 直したあとの文 B が、前のどの文 A だったか（似ている順に、並びを保って）
+  if (A.length === 1 && B.length === 1) return [0];
+  const D = Array.from({ length: A.length + 1 }, () => Array(B.length + 1).fill(0)), Z = A.map(a => B.map(b => seSim(a, b)));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) D[i][j] = Math.max(D[i + 1][j], D[i][j + 1], Z[i][j] >= .3 ? Z[i][j] + D[i + 1][j + 1] : 0);
+  const o = Array(B.length).fill(-1); let i = 0, j = 0;
+  while (i < A.length && j < B.length) if (Z[i][j] >= .3 && D[i][j] === Z[i][j] + D[i + 1][j + 1]) o[j++] = i++; else if (D[i][j] === D[i + 1][j]) i++; else j++;
+  return o;
+}
+// 右の箱の全文を読み、変わった文だけを受け取る。変わったら true
+function seSync() {
+  const e = $('seBox'), it = seItem(); if (SD.stale || typeof e.innerText !== 'string') return false;
+  const U = it.u.filter(seHas), P = seCut(seRead(e)), same = (u, p) => seText(u).trim() === p.raw.trim();
+  let i = 0, m = U.length, n = P.length, ch = false;
+  const line = (u, p) => { if (p === P[P.length - 1]) return; const k = U.indexOf(u); if (!!(U[k + 1] ? seSep(U, k) : u.nl) !== p.nl) { u.nl = p.nl; it.dirty = ch = true; } };
+  while (i < m && i < n && same(U[i], P[i])) { line(U[i], P[i]); i++; }
+  while (m > i && n > i && same(U[m - 1], P[n - 1])) { m--; n--; line(U[m], P[n]); }
+  if (i < m || i < n) {
+    const a = U.slice(i, m), b = P.slice(i, n), to = sePair(a.map(seText), b.map(x => x.raw)); let last = U[i - 1] || null, x = 0;
+    const gone = k => { while (x < k) { last = a[x++]; seDone(last, ''); } };
+    b.forEach((p, j) => {
+      if (to[j] >= 0) { gone(to[j]); last = a[x++]; seDone(last, p.raw); if (p !== P[P.length - 1]) last.nl = p.nl; return; }
+      const u = { id: ++seUid, raw: '', cut: true, nl: p.nl, src: last ? last.src : 'story', box: seIsT(p.raw) ? 'memo' : 'story', p: [{ t: p.raw }], touch: true };
+      const nx = last && it.u[it.u.indexOf(last) + 1];
+      if (last && last.box === 'story' && u.box === 'story' && (nx?.join || !seKey(p.raw))) { u.join = true; u.star = last.star; }
+      it.u.splice(last ? it.u.indexOf(last) + 1 : 0, 0, u); last = u;
+    });
+    gone(a.length); it.u = it.u.filter(u => u.raw || seHas(u)); it.dirty = ch = true;
+  }
+  if (ch) SD.stale = true;   // 描き直すまでは、箱の中身のほうが古い
+  return ch;
+}
+const seFlush = () => { if (SD && !SD.wait && SD.view === 'fix' && seItem().u) seSync(); };   // ボタンを押したとき：打ちかけの文を、先に受け取る
+const seLater = () => setTimeout(() => { if (SD && SD.stale && !SD.ime) seDraw(); }, 150);     // 押したボタンが動かないように、少し待って描き直す
+function seBlur() { if (!SD) return; SD.in = SD.ime = false; seFlush(); seLater(); }
+function seIme() { if (!SD) return; SD.ime = false; seLater(); }
+function seHere() {   // 別の文へ移ったら、前の文を決める（決定のボタンは要らない）
+  if (!SD || SD.ime || !SD.in) return;
+  const c = seCaret(), id = c && /^seU/.test(c.id) ? +c.id.slice(3) : null; if (!id || id === SD.on) return;
+  SD.on = id; if (seSync()) seDraw(); else seSide();
+}
+function seTap(ev) {   // 赤い字を押すと、元の言葉に戻る（なぞって選んでいるときは、戻さない）
+  const x = ev.target.closest('[data-j]'), s = window.getSelection?.();
+  if (x && (!s || s.isCollapsed)) { SD.on = +x.closest('.se-u').id.slice(3); seTog(SD.on, +x.dataset.j); } else seHere();
+}
+function seKeep() { seFlush(); const it = seItem(); it.keep = !it.keep; it.dirty = true; drawSei(); }
+function seTog(id, j) {
+  const o = seUnit(id)?.p[j]; seFlush(); const u = seUnit(id), x = o && u && (u.p.includes(o) ? o : u.p.find(y => y.o === o.o && y.k === o.k));
+  if (x && x.k !== undefined) { if (x.o === u.raw && !x.k) { seSet(u); u.touch = false; } else x.off = !x.off; seItem().dirty = true; }   // 空にした文は、最初の案に戻る
+  seDraw();
+}
+function seMove(id) { seFlush(); const u = seUnit(id); if (u) { u.box = u.box === 'memo' ? 'story' : 'memo'; u.moved = true; seItem().dirty = true; } seDraw(); }
+function seReset() { seFlush(); const it = seItem(); if (it.from.raw && !it.redo) it.redo = true; it.u = it.d = null; drawSei(); toast('最初の案に戻しました'); }
+function seDone(u, b) {   // 1文の直しを受け取り、覚える
+  const it = seItem(), a = seText(u); if (a.trim() === b.trim()) return;
+  const H = SEI.diff(u.raw, b, seM), was = seBack(u), back = u.cut ? was : (u.app || []).filter(x => !H.some(h => h.p < x.at + x.o.length && x.at < h.q)), now = back.filter(x => !was.includes(x));
+  // 赤い字を手で元の言葉に打ち直した所は「戻した」。新しい言葉としては覚えない
+  const hs = SEI.diff(a, b, seM).filter(h => !now.some(x => x.o.includes(h.b) && h.b || h.b.includes(x.o)));
+  it.hand += hs.length; it.dirty = true; u.touch = true; u.tips = [];
+  if (u.cut) u.p = [{ t: b }];                                                    // 自分で書き加えた文
+  else if (!b.trim()) { u.p = [{ o: u.raw, k: '', hand: true }]; return; }        // 空にした：左の元の文を押せば戻る
+  else {   // 話したままの文と比べて、直した所を赤くする
+    const p = []; let q = 0;
+    for (const h of H) { if (h.p > q) p.push({ t: u.raw.slice(q, h.p) }); p.push({ o: h.a, k: h.b, hand: !(u.app || []).some(x => x.at === h.p && x.o === h.a && x.k === h.b) }); q = h.q; }
+    if (q < u.raw.length) p.push({ t: u.raw.slice(q) });
+    u.p = p;
+  }
+  for (const h of hs) if (h.a && h.b && h.a.length <= 8 && h.b.length <= 8) {
+    const kt = /^[ァ-ヶー]+$/, t = { ...h, box: u.box };
+    t.ask = !(kt.test(h.a) && kt.test(h.b) || SEI.reads(h.a).some(x => SEI.reads(h.b).some(y => SEI.dist(x, y) <= Math.max(x.length, y.length) / 3)));   // 読みが遠い直しは、聞いてから覚える
+    t.op = SEI.learn(seM, t.a, t.b, t.after); if (!t.op) continue;
+    if (!t.ask) seStudy(t);
+    u.tips.push(t);
+  }
+}
+function seStudy(t) {
+  const op = SEI.learn(seM, t.a, t.b, t.after); if (!op) return;
+  const [kind, k, val] = op;
+  if (kind === 'words' && val.t === undefined && t.box === 'memo') val.t = true;   // 施術メモの言葉は、文を分ける手がかりにもなる
+  t.ask = false; t.op = op; t.old = seM[kind][k]; seOp(...op); t.n = seAgain(seItem());
+}
+function seLearn(id, i) { seFlush(); const t = seUnit(id)?.tips?.[i]; if (t) seStudy(t); seDraw(); }
+function seForget(id, i) { seFlush(); const u = seUnit(id), t = u?.tips?.[i]; if (t) { seOp(t.op[0], t.op[1], t.old); u.tips.splice(i, 1); seAgain(seItem()); } seDraw(); }
+function saveSei() {
+  return solo(async () => {
+    seFlush();
+    const sd = SD, it = seItem();
+    if (!await readyToWrite(it.from) || SD !== sd) return;
+    const v = clone(it.from), ops = [...sd.ops], n = [0, it.hand, 0];
+    for (const u of it.u) {
+      n[0] += u.p.filter(x => x.k !== undefined && !x.off && !x.hand).length;
+      for (const x of seBack(u)) {   // 元に戻した言葉は、次から直さない
+        const c = SEI.clue(u.raw, x.o); n[2]++;
+        ops.push(['ng', `${x.o}|${x.k}|${c}`, 1]); if (c === 't') ops.push(['pairs', x.o, 0]);
+      }
+    }
+    if (!v.raw) v.raw = { memo: v.memo || '', story: v.story || '' };   // 話したままの文は、最初の1回だけ写して、ずっと残す
+    v.raw.n = !it.from.raw || it.redo ? n : (v.raw.n || [0, 0, 0]).map((x, i) => x + n[i]);
+    v.memo = [it.keep ? it.old : '', seJoin(it.u, 'memo')].filter(Boolean).join('\n');
+    v.story = SE_GRP ? seStory(it) : seJoin(it.u, 'story');
+    if (canon(it.d) !== it.d0) { v.treatments = trClean(it.d.treatments); if (it.d.trPrev && v.treatments.length) v.trPrev = true; else delete v.trPrev; }
+    S.visits[v.id] = v;
+    if (ops.length) S.master = { ...S.master, learn: seLearnApply(S.master.learn, ops) };
+    if (!save()) return;
+    sd.ops = []; it.from = clone(v); it.u = it.d = null; it.redo = false; seRebuild();
+    for (const x of sd.items) if (x.u) { if (x.dirty) seAgain(x); else x.u = null; }
+    const next = sd.items.findIndex(x => !x.from.raw);
+    if (next < 0 && sd.all) { closeSei(); render(); openData(); toast('清書が終わりました ✓'); return; }   // そのまま、記録CSVを書き出せるように
+    toast('清書を保存しました ✓'); SD.stale = true; SD.view = 'fix'; seGo(next >= 0 ? next : sd.cur); render();
+  });
+}
+const seDirty = () => !!SD && (SD.ops.length > 0 || SD.items.some(it => it.u && it.dirty || it.d && canon(it.d) !== it.d0));
+function closeSei() { $('seiOverlay').classList.remove('open'); $('seBody').innerHTML = ''; SD = draft = null; }
+let seList = [];   // 覚えた言葉の画面に並べた物（ボタンは番号で指す）
+function drawSeWords() {
+  const L = seLearnApply(S.master.learn, SD.ops), on = kind => Object.entries(L[kind]).filter(([, x]) => x);
+  seList = [];
+  const row = (kind, k, name, note) => `<div class="se-w"><b>${esc(name)}</b><small>${esc(note)}</small><button class="btn btn-outline btn-sm" onclick="seDel(${seList.push([kind, k]) - 1})">削除</button></div>`;
+  const wd = ([k, o]) => row('words', k, k, [(o.y || []).slice(0, 3).join('・'), o.t ? '施術の言葉' : ''].filter(Boolean).join('　'));
+  const mine = on('words').reverse().map(wd).join('') + on('pairs').reverse().map(([a, b]) => row('pairs', a, b, `「${a}」と出たら直す`)).join('');
+  const ng = on('ng').reverse().map(([x]) => { const [w, k, c] = x.split('|'); return row('ng', x, w, `${c === 'c' ? '施術の話でない文では、' : ''}「${k}」に直さない`); }).join('');
+  const base = SE_WORDS.filter(([k]) => !(k in L.words)).map(wd).join('');
+  const done = Object.values(S.visits).filter(v => v.raw?.n).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 10);
+  $('seBody').innerHTML = `<div class="se-sec"><h3>手直しの回数（新しい順に10件）</h3>${done.length ? `<table class="se-sc"><tr><th>記録</th><th>アプリが直した</th><th>手で直した</th><th>元に戻した</th></tr>${done.map(v => `<tr><td>${md(v.date)} ${ptLabel(ptOf(v.pid))}</td>${v.raw.n.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="se-nt">清書を保存すると、ここに出ます。</p>'}</div>
+    <div class="se-sec"><h3>言葉を先に入れておく</h3><div class="modal-actions" style="margin-top:0"><input class="fc" id="seWk" placeholder="言葉（例：天柱）"><input class="fc" id="seWy" placeholder="よみ（てんちゅう）"></div><button class="btn btn-primary btn-block" style="margin-top:8px;width:100%" onclick="seAddWord()">追加</button></div>
+    <div class="se-sec"><h3>手直しから覚えた言葉</h3>${mine || '<p class="se-nt">まだありません。</p>'}</div>
+    <div class="se-sec"><h3>直さない言葉</h3>${ng || '<p class="se-nt">まだありません。赤い字を元に戻して保存すると、ここに入ります。</p>'}</div>
+    <details class="prev-story"><summary>はじめから入れてある言葉</summary>${base}</details>
+    <p class="se-nt" style="margin-top:14px">漢字の読み：<a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a>（EDRDG、<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>）</p>`;
+  $('seFoot').innerHTML = '';
+}
+// 覚えた言葉の画面での追加・削除は、その場で保存する
+function seSaveWords(ops, msg) {
+  return solo(async () => {
+    if (!DB.baseReady('master')) { toast('まだ読み込み中です。少し待ってからやり直してください'); return; }
+    S.master = { ...S.master, learn: seLearnApply(S.master.learn, ops) };
+    if (!save()) return;
+    SD.ops = SD.ops.filter(o => !ops.some(p => p[0] === o[0] && p[1] === o[1]));
+    seRebuild(); SD.items.forEach(it => { if (it.u) seAgain(it); }); drawSei(); toast(msg);
+  });
+}
+const seDel = i => { const [kind, k] = seList[i]; return seSaveWords([[kind, k, 0]], '削除しました'); };
+function seAddWord() {
+  const k = $('seWk').value.trim(), y = $('seWy').value.trim();
+  if (!k || /[|\s]/.test(k) || (SEI.KJ.test(k) && !/^[ぁ-んー]+$/.test(y))) { toast('言葉と、ひらがなのよみを入れてください'); return; }
+  const o = seM.words[k];
+  return seSaveWords([['words', k, { ...o, y: [...new Set([...(o?.y || []), ...(y ? [y] : [])])], t: true }]], `「${k}」を追加しました`);
+}
 
 /* ───────── 予定追加（臨時） ───────── */
 function timeOptions() {
@@ -2543,9 +3311,10 @@ function askKey(e) {
 // 訪問1件の確認：題・患者・日付と時刻・ボタン2つだけ（12/17 施術PA）。戻すと予定ごと消えるときだけ、注意を1行
 const askVisit = (title, v, yes, note = '') => ask({ title, pt: ptOf(v.pid), yes, rows: [['', `${md(v.date)} ${v.time}`], ['注意', note]] });
 // 似た患者の確認の窓（設計書6.2。文はTom決定 12/17）。判定は isSimilar の1か所。時間が重なるときだけ1行
+const TR_SAME = b => `施術内容は前回のままです。今日も同じ施術なら「${b}」を押してください`;
 const SIM_TITLE = '入力されている患者に間違いはありませんか？', OVL_LINE = '時間が重なる予約があります';
 const hasSimilar = pid => { const p = ptOf(pid); return !!p && S.patients.some(o => isSimilar(p, o)); };
-const askSimilar = (pid, date, time, ov) => ask({ title: SIM_TITLE, pt: ptOf(pid), yes: '保存する', rows: [['', `${md(date)} ${time}`], ['注意', ov ? OVL_LINE : '']] });
+const askSimilar = (pid, date, time, ov, tr) => ask({ title: SIM_TITLE, pt: ptOf(pid), yes: '保存する', rows: [['', `${md(date)} ${time}`], ['注意', ov ? OVL_LINE : ''], ['前回', tr ? tr.map(trText).join('\n') : ''], ['', tr ? TR_SAME('保存する') : '']] });
 const lostNote = v => !v.fixed && !v.origDate ? '毎週の予定ではないため、「予約に戻す」を押すと、予定ごと消えます' : '';
 
 /* ───────── 振替・予約取消 ───────── */
@@ -3040,7 +3809,7 @@ function applyPtImport() {
 /* ───────── 設定（マスタ） ───────── */
 let setDraft = null;
 function setRest(dow, on) { const a = new Set(setDraft.restDays || [0, 6]); on ? a.add(dow) : a.delete(dow); setDraft.restDays = [...a].sort(); }
-function openData() { if (!bkBusy) $('bkMsg').textContent = ''; if (!csvBusy) $('csvMsg').textContent = ''; $('dataYm').textContent = `${curY}年${curM}月`; $('dataOverlay').classList.add('open'); }
+function openData() { if (!bkBusy) $('bkMsg').textContent = ''; if (!csvBusy) $('csvMsg').textContent = ''; $('dataYm').textContent = `${curY}年${curM}月`; { const n = SE_ON ? seTodo().length : 0; $('seAll').innerHTML = n ? `<button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="closeOv('dataOverlay');openSei()">✏️ まだ清書していない記録 ${n}件</button>` : ''; const m = trTodo().length; if (m) $('seAll').innerHTML += `<button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="closeOv('dataOverlay');trGo()">施術が前回のままの記録 ${m}件</button>`; } $('dataOverlay').classList.add('open'); }
 function openSettings() {
   $('cntBody').innerHTML = '';   // 前に数えた件数を残さない
   setDraft = clone(S.master);
@@ -3069,6 +3838,15 @@ function renderSettings() {
       <button class="act-btn" onclick="setDraft.tools.splice(${i},1);renderSettings()">🗑️</button>
     </div>`).join('')}
     <button class="btn btn-outline btn-sm" onclick="setDraft.tools.push({cat:'鍼',name:'',specs:[]});renderSettings()">＋ 道具を追加</button>
+    <p class="hint" style="margin:8px 0">規格の色は「赤（1番）」のように、番手も書けます。</p>
+    ${m.tools.map((t, i) => trLens(t).length ? `<label class="flbl" style="margin-top:10px">${esc(t.name)}の長さ（「、」区切り）</label><input class="fc" value="${esc(trLens(t).join('、'))}" onchange="setDraft.tools[${i}].lens=splitList(this.value)">` : '').join('')}
+    <label class="flbl" style="margin-top:14px">術式（「、」区切り。先頭が、はじめから選ばれる）</label>
+    <input class="fc" value="${esc((m.tes || TR_TE).join('、'))}" onchange="setDraft.tes=splitList(this.value)">
+  </div>
+  <div class="set-sec">
+    <label class="flbl">場所のタブ（場所は「、」区切り。先頭の「いつもの」は自動）</label>
+    ${(m.tabs || TR_TABS).map((t, i) => `<div class="set-tab"><input class="fc" value="${esc(t.n)}" placeholder="タブの名前" onchange="setTab(${i},'n',this.value.trim())"><button class="act-btn" title="1つ上へ" ${i ? '' : 'disabled'} onclick="setTab(${i},'up')">↑</button><button class="act-btn" title="このタブを削除" onclick="setTab(${i},'del')">🗑️</button><textarea class="fc" rows="2" onchange="setTab(${i},'s',splitList(this.value))">${esc(t.s.join('、'))}</textarea></div>`).join('')}
+    <button class="btn btn-outline btn-sm" onclick="setTab(-1,'add')">＋ タブを追加</button>
   </div>
   <div class="set-sec">
     <label class="flbl">場所（「、」区切り）</label>
@@ -3112,7 +3890,13 @@ function renderSettings() {
   </div>`;
 }
 const splitList = s => s.split(/[、,\n]/).map(x => x.trim()).filter(Boolean);
+function setTab(i, k, v) {
+  const T = setDraft.tabs ||= clone(TR_TABS);
+  if (k === 'add') T.push({ n: '', s: [] }); else if (k === 'del') T.splice(i, 1); else if (k === 'up') T.splice(i - 1, 0, ...T.splice(i, 1)); else { T[i][k] = v; return; }
+  renderSettings();
+}
 function saveSettings() {
+  if (setDraft.tabs) setDraft.tabs = setDraft.tabs.filter(t => t.n);
   setDraft.courses = $('setCourses').value.split('\n').map(x => x.trim()).filter(Boolean);
   setDraft.tools = setDraft.tools.filter(t => t.name);
   // 常設の欄に移したものは「自由入力」から外す
@@ -3192,6 +3976,7 @@ function download(name, text, type) {
   a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
 }
 // 記録CSV（連携仕様書 5章）。列名・順番は固定。変更は仕様書の版を上げてから
+const CSV_LEN = false;   // 長さと術式を「規格」の欄に書くか。施術録PAの返事が来るまでは、今までと同じ書き方（記録には残る）
 const REC_COLS = ['訪問ID','日付','患者ID','ネーム','経過','血圧上','血圧下','脈拍','体温','明細No','分類','道具','規格','数量','場所','施術メモ','本当の記録','療区分','電療加算'];
 const csvCell = x => { const t = String(x ?? ''); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 function recordCsvText(list, { patients, master }) {
@@ -3202,7 +3987,7 @@ function recordCsvText(list, { patients, master }) {
     const tail = [v.memo, v.story, ryo, den];
     const trs = v.treatments || [];
     if (!trs.length) rows.push([...base, '', '', '', '', '', '', ...tail]);
-    trs.forEach((t, i) => rows.push([...base, i + 1, t.cat, t.tool, t.spec, t.n,
+    trs.forEach((t, i) => rows.push([...base, i + 1, t.cat, t.tool, CSV_LEN ? [trSpec(t), t.te].filter(Boolean).join('・') : t.spec, t.n,
       (t.sites || []).map(x => x.name + sideShort(x.side)).join('・'), ...tail]));
   }
   return '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
@@ -3276,12 +4061,13 @@ function closeOv(id) { $(id).classList.remove('open'); }
 // 入力中かどうか：開いた時の状態と比べる
 const ovSnap = {};
 function snapOf(id) {
-  const vals = [...$(id).querySelectorAll('input,select,textarea')].map(e => e.type === 'radio' || e.type === 'checkbox' ? e.checked : e.value);
+  const vals = [...$(id).querySelectorAll('input,select,textarea')].filter(e => e.id !== 'siteIn' && e.id !== 'trNm').map(e => e.type === 'radio' || e.type === 'checkbox' ? e.checked : e.value);
   const extra = { recOverlay: draft, planEdOverlay: peSlots, setOverlay: setDraft }[id];
   return JSON.stringify([vals, extra ?? null]);
 }
 function markClean(id) { ovSnap[id] = snapOf(id); }
 function tryClose(id) {
+  if (id === 'seiOverlay') { seFlush(); if (!seDirty() || confirm('入力中の内容があります。\n保存せずに閉じますか？')) closeSei(); return; }
   if (ovSnap[id] !== undefined && snapOf(id) !== ovSnap[id]
       && !confirm('入力中の内容があります。\n保存せずに閉じますか？')) return;
   if (id === 'recOverlay') closeRec(); else closeOv(id);
@@ -3302,7 +4088,7 @@ document.body.addEventListener('touchend', e => {
   if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
 }, { passive:true });
 
-['dataOverlay','loOverlay','planOverlay','moveOverlay','ptOverlay','setOverlay','todoOverlay','ppOverlay','impOverlay'].forEach(id =>
+['dataOverlay','loOverlay','planOverlay','moveOverlay','ptOverlay','setOverlay','todoOverlay','ppOverlay','impOverlay','seiOverlay'].forEach(id =>
   $(id).addEventListener('click', e => { if (e.target === $(id)) tryClose(id); }));
 $('askOverlay').addEventListener('click', e => { if (e.target === $('askOverlay')) askDone(false); });
 document.addEventListener('keydown', askKey, true);
