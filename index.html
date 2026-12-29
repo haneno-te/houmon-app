@@ -1019,7 +1019,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <div id="cntBody" role="status"></div>
     </div>
     <div class="set-account">
-      <b>この画面の版：v20</b>（2026-12-29）<br>
+      <b>この画面の版：v20</b>（2026-12-30）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -3042,6 +3042,13 @@ async function openSei(date) {
 }
 const seText = u => u.p.map(x => x.k !== undefined ? (x.off ? x.o : x.k) : x.t).join('');
 const seIsT = s => Object.entries(seM.words).some(([k, o]) => o.t && s.includes(k)) || /パルス|側臥|仰臥|腹臥|(水色|青|黄|赤|緑|紫)[0-9]+本/.test(s);
+/* 体調の文を、言葉だけで大まかに見分ける【tom 12/30】。AIは使わない（0円・どこにも送らない）。まちがいは、文を押して移せる。迷う文は備考に残す
+   ・家族・人・物の話（「娘さんが疲れている」「テレビの調子」）と、予定・質問への返事は、体調にしない */
+const SE_C1 = /就寝|起床|睡眠|眠れ|眠り|眠気|寝つき|寝不足|目が覚め|目覚め|昼寝|寝返り|トイレに起き|トイレが近|痛み(?!止め)|痛い|痛く|痛む|頭痛|腰痛|張り(?!切)|張って|こわばり|硬さ|固さ|緊張は|筋緊張|尖足|痙|しびれ|冷え|むくみ|浮腫|だるい|だるさ|倦怠|疲労|疲れ|めまい|ふらつ|発熱|微熱|熱は|熱が|体温|血圧|脈拍|咳|痰|鼻水|鼻づまり|くしゃみ|風邪|かすれ|むせ|息切れ|息苦し|動悸|食欲|食事量|食事は|食べられ|水分|排便|便秘|下痢|便[はがも]|排尿|頓服|服薬|服用|膨張感|膨満|吐き気|かゆみ|腫れ|湿疹|あざ|乾燥|顔色|震え|ふるえ|まひ|麻痺|耳鳴り|聞こえにく|見えにく|立ち上がり|歩行|歩く(?!会)|歩ける|階段|違和感|感覚が(?:鈍|弱|な)|感覚は|じんじん|ぴりぴり|寒気|口の中|かすむ|表情|転倒|転び|転ん|体調|体重|調子(?:が|は)|気分(?:が|は)|かかと|体が|体は|関節の動き|可動域|痛み止めを(飲|服)/,
+  SE_C2 = /(左|右|両)(手|足|腕|肩|膝|肘|目|耳|脚|指|腿|脇|半身)|頭(が|は|の|痛|部|皮)|首(?!相|都|位)|肩(?!を落|書|代わ)|背中|腰(?!を据|を上げ)|膝|肘|股関節|下肢の|太もも|ふくらはぎ|足(の|首|先|裏|が|は|を|に)(?!遠|運)|脚|手(の|先|首|が|は)(?!空|離せ|届|内)|指先|指(が|は|の)|胃|お腹|おなか|腹部|胸(?!を張)|喉|のど|目(が|の)(?!離|前|届)|歯(?!医者|科)|尿|汗|肌|皮膚|寝付|薬(を飲|の飲|が効|が変|は効)|元気(が|な|は|に|だ|そう)/,
+  SE_CN = /首を長く|胸を張|予定|連絡|問いかけ|との質問|回答し|言葉あり|(娘|息子|孫|妻|夫|奥さま|奥さん|主人|母|父|兄|姉|弟|妹|家族|友人|友達|友だち|知人|隣|ヘルパー|看護師|担当|PT|OT|先生|犬|猫|部屋|外|天気|テレビ|パソコン|車)(さん|様|ちゃん|くん)?(たち)?[がはもの]/;
+const seIsC = s => (SE_C1.test(s) || SE_C2.test(s)) && !SE_CN.test(s);
+const seSort = s => seIsT(s) ? 'memo' : T3_ON && seIsC(s) ? 'cond' : 'story';   // 最初の振り分け（施術の言葉が先）
 function seMake(raw) {   // 1文の、直す案。名前は〔名前〕に（ほかの直しより先）
   const p = [], hit = (x, y) => x.at < y.at + y.w.length && y.at < x.at + x.w.length; let q = 0;
   const N = nmFind(raw, seM.ng).map(h => ({ at: h.at, w: h.w, k: NM })), done = [...raw.matchAll(new RegExp(YE_LAB, 'g'))].map(m => ({ at: m.index, w: m[0] }));
@@ -3069,7 +3076,7 @@ function sePlan(it) {
     it.old = [pr?.memo, pr?.raw?.memo].filter(x => x && memo.startsWith(x)).sort((a, b) => b.length - a.length)[0] || '';
     memo = memo.slice(it.old.length);
   }
-  const mk = (t, box) => seCut(t.replace(/\u00a0/g, ' ')).map(u => { u.id = ++seUid; u.src = box; u.ok = !fresh; seSet(u); u.box = box === 'story' && fresh && seIsT(seText(u)) ? 'memo' : box; return u; });
+  const mk = (t, box) => seCut(t.replace(/\u00a0/g, ' ')).map(u => { u.id = ++seUid; u.src = box; u.ok = !fresh; seSet(u); u.box = box === 'story' && fresh ? seSort(seText(u)) : box; return u; });
   it.u = [...mk(memo, 'memo'), ...mk(src.cond || '', 'cond'), ...mk(src.story || '', 'story')]; it.fresh = fresh; it.hand = 0; it.names = new Set(); it.hide = new Map(); it.okd = new Set(); it.ai = null; it.at = -1; it.dirty = !!it.redo;
   // br：その箱の中で、次の文との間に改行があるか。もう一方の箱へ分けた文は1行にし、抜けた所の改行は残す
   const last = {}; for (const u of it.u) { const moved = u.src !== u.box; if (moved && last[u.box]) last[u.box].br = true; if (moved && u.nl && last[u.src]) last[u.src].br = true; u.br = u.nl || moved; last[u.box] = u; }
@@ -3085,7 +3092,7 @@ function seAgain(it) {   // 覚えたあと、まだ触っていない文だけ�
   for (const u of it.u || []) {
     if (u.touch || SD.in && u.id === SD.on || u.p.some(x => x.off)) continue;   // いま打っている文も、そのまま
     const a = seText(u); seSet(u); if (seText(u) !== a) n++;
-    if (it.fresh && !u.moved && u.src === 'story') { const b = seIsT(seText(u)) ? 'memo' : 'story'; if (b !== u.box) seTo(it, u, b); }
+    if (it.fresh && !u.moved && u.src === 'story') { const b = seSort(seText(u)); if (b !== u.box) seTo(it, u, b); }
   }
   return n;
 }
