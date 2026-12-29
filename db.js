@@ -179,7 +179,7 @@ W.DB = {
   write(ops) {
     for (let i = 0; i < ops.length; i += 450) {
       const chunk = ops.slice(i, i + 450), b = writeBatch(db);
-      for (const o of chunk) { const r = doc(db, o.col, o.id); if (o.del) b.delete(r); else b.set(r, o.data); }
+      for (const o of chunk) { const r = doc(db, o.col, o.id); if (o.del) b.delete(r); else if (o.only) b.set(r, o.data, { mergeFields: o.only }); else b.set(r, o.data); }   // only：この項目だけを書き、ほかの項目には触れない（設定）
       const keys = chunk.map(o => `${o.col}/${o.id}`);
       W.markInflight(keys, 1);
       b.commit().catch(e => {

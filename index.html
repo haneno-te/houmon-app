@@ -1029,7 +1029,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <div id="cntBody" role="status"></div>
     </div>
     <div class="set-account">
-      <b>この画面の版：v17</b>（2026-12-26）<br>
+      <b>この画面の版：v18</b>（2026-12-29）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -1235,7 +1235,11 @@ function save({ known = false } = {}) {
   }
   for (const id of Object.keys(SYNCED.v)) if (!(id in S.visits)) ops.push({ col: 'visits', id, del: true, prev: SYNCED.v[id] });
   const m = cleanObj(S.master), mk = canon(m);
-  if (SYNCED.m !== mk) ops.push({ col: 'master', id: 'main', data: m, k: mk, prev: SYNCED.m });
+  if (SYNCED.m !== mk) {   // 設定は、変わった項目だけを送る（もう1台で登録した、ほかの項目を消さない）。項目がなくなったとき（バックアップから戻す）は全部を送る
+    const was = SYNCED.m && SYNCED.m !== '-' ? JSON.parse(SYNCED.m) : null;
+    const only = was && Object.keys(was).every(k => k in m) ? Object.keys(m).filter(k => !(k in was) || canon(was[k]) !== canon(m[k])) : null;
+    ops.push({ col: 'master', id: 'main', data: m, k: mk, prev: SYNCED.m, only });
+  }
   if (!known && !ops.every(canSend)) {
     ops.forEach(undoOp);
     alert('まだ全部を読み込めていないため、保存しませんでした。\n電波のある所で、もう一度やり直してください。');
@@ -1246,7 +1250,7 @@ function save({ known = false } = {}) {
     if (o.col === 'master') SYNCED.m = o.k;
     else { const box = o.col === 'patients' ? SYNCED.p : SYNCED.v; if (o.del) delete box[o.id]; else box[o.id] = o.k; }
   }
-  if (ops.length) DB.write(ops.map(({ col, id, data, del }) => del ? { col, id, del } : { col, id, data }));
+  if (ops.length) DB.write(ops.map(({ col, id, data, del, only }) => del ? { col, id, del } : only ? { col, id, data, only } : { col, id, data }));
   return true;
 }
 /* ───────── 予定・記録を書く前の確かめ（書き込む入り口は、すべてここを通る） ───────── */
@@ -3807,12 +3811,14 @@ function applyPtImport() {
 }
 
 /* ───────── 設定（マスタ） ───────── */
-let setDraft = null;
+let setDraft = null, setBase = null;   // setBase：設定を開いたときの形（もう1台の変更と見分けるため）
 function setRest(dow, on) { const a = new Set(setDraft.restDays || [0, 6]); on ? a.add(dow) : a.delete(dow); setDraft.restDays = [...a].sort(); }
 function openData() { if (!bkBusy) $('bkMsg').textContent = ''; if (!csvBusy) $('csvMsg').textContent = ''; $('dataYm').textContent = `${curY}年${curM}月`; { const n = SE_ON ? seTodo().length : 0; $('seAll').innerHTML = n ? `<button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="closeOv('dataOverlay');openSei()">✏️ まだ清書していない記録 ${n}件</button>` : ''; const m = trTodo().length; if (m) $('seAll').innerHTML += `<button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="closeOv('dataOverlay');trGo()">施術が前回のままの記録 ${m}件</button>`; } $('dataOverlay').classList.add('open'); }
 function openSettings() {
   $('cntBody').innerHTML = '';   // 前に数えた件数を残さない
-  setDraft = clone(S.master);
+  setBase = clone(S.master);
+  for (const t of setBase.tools) if (!t.lens && trLens(t).length) t.lens = [...trLens(t)];   // 長さを道具そのものに持たせる（名前を変えても消えない）
+  setDraft = clone(setBase);
   renderSettings();
   const c = planCheck();
   $('setPlanCheck').style.display = c ? '' : 'none';
@@ -3839,7 +3845,7 @@ function renderSettings() {
     </div>`).join('')}
     <button class="btn btn-outline btn-sm" onclick="setDraft.tools.push({cat:'鍼',name:'',specs:[]});renderSettings()">＋ 道具を追加</button>
     <p class="hint" style="margin:8px 0">規格の色は「赤（1番）」のように、番手も書けます。</p>
-    ${m.tools.map((t, i) => trLens(t).length ? `<label class="flbl" style="margin-top:10px">${esc(t.name)}の長さ（「、」区切り）</label><input class="fc" value="${esc(trLens(t).join('、'))}" onchange="setDraft.tools[${i}].lens=splitList(this.value)">` : '').join('')}
+    ${m.tools.map((t, i) => t.lens ? `<label class="flbl" style="margin-top:10px">${esc(t.name)}の長さ（「、」区切り）</label><input class="fc" value="${esc(trLens(t).join('、'))}" onchange="setDraft.tools[${i}].lens=splitList(this.value)">` : '').join('')}
     <label class="flbl" style="margin-top:14px">術式（「、」区切り。先頭が、はじめから選ばれる）</label>
     <input class="fc" value="${esc((m.tes || TR_TE).join('、'))}" onchange="setDraft.tes=splitList(this.value)">
   </div>
@@ -3895,14 +3901,29 @@ function setTab(i, k, v) {
   if (k === 'add') T.push({ n: '', s: [] }); else if (k === 'del') T.splice(i, 1); else if (k === 'up') T.splice(i - 1, 0, ...T.splice(i, 1)); else { T[i][k] = v; return; }
   renderSettings();
 }
+/* 設定を合わせる：a＝開いたときの形、b＝自分が直した形、c＝今の形（もう1台の変更が届いている）
+   自分が直していない所は c、直した所は b。一覧は1つずつ見て、もう1台で増えた物を後ろに足し、もう1台で消した物は外す */
+function mergeSet(a, b, c) {
+  const same = (x, y) => canon(x ?? null) === canon(y ?? null), id = x => x && typeof x === 'object' ? x.name ?? x.n : x, find = (L, x) => L.find(y => id(y) === id(x));
+  if (same(a, b)) return c;
+  if (same(a, c)) return b;
+  if (Array.isArray(b) && Array.isArray(c)) {
+    const A = a || [];
+    return [...b.filter(x => find(c, x) !== undefined || !same(find(A, x), x)).map(x => { const o = find(A, x), n = find(c, x); return o !== undefined && n !== undefined ? mergeSet(o, x, n) : x; }),
+      ...c.filter(x => find(A, x) === undefined && find(b, x) === undefined)];
+  }
+  if (b && c && typeof b === 'object' && typeof c === 'object' && !Array.isArray(b) && !Array.isArray(c))
+    return Object.fromEntries([...new Set([...Object.keys(b), ...Object.keys(c)])].map(k => [k, mergeSet(a?.[k], b[k], c[k])]).filter(([, v]) => v !== undefined));
+  return b;
+}
 function saveSettings() {
   if (setDraft.tabs) setDraft.tabs = setDraft.tabs.filter(t => t.n);
   setDraft.courses = $('setCourses').value.split('\n').map(x => x.trim()).filter(Boolean);
   setDraft.tools = setDraft.tools.filter(t => t.name);
   // 常設の欄に移したものは「自由入力」から外す
-  const fixedSites = SITE_TYPES.filter(t => t !== '自由入力').flatMap(t => setDraft.sites[t] || []);
-  setDraft.sites['自由入力'] = [...new Set((setDraft.sites['自由入力'] || []).filter(n => !fixedSites.includes(n)))];
-  S.master = setDraft;
+  const m = clone(mergeSet(setBase, setDraft, S.master)), fixedSites = SITE_TYPES.filter(t => t !== '自由入力').flatMap(t => m.sites[t] || []);
+  m.sites['自由入力'] = [...new Set((m.sites['自由入力'] || []).filter(n => !fixedSites.includes(n)))];
+  S.master = m;
   if (!save()) return;
   closeOv('setOverlay'); toast('設定を保存しました ✓'); render();
 }
