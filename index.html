@@ -690,6 +690,9 @@ svg .ax { font-size: 9px; fill: #64748b; }
 .se-sc { width: 100%; border-collapse: collapse; font-size: 14px; }
 .se-sc th, .se-sc td { padding: 7px 5px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
 .se-sc th { font-size: 12px; color: var(--muted); } .se-sc th:first-child, .se-sc td:first-child { text-align: left; }
+.nm-live { margin-top: 8px; border: 1px solid #94a3b8; border-radius: 10px; padding: 8px 12px 10px; font-size: 14px; } .nm-live:empty { display: none; } .nm-live small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.nm-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; border-top: 1px solid var(--border); margin-top: 6px; padding: 8px 0 4px; } .nm-o { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 16px; } .nm-o span { color: var(--muted); font-size: 14px; } .nm-o span b { color: var(--text); font-size: 16px; }
+.nm-s { flex: 1 1 230px; display: flex; gap: 6px; } .nm-s button { flex: 1; min-height: 44px; border: 1.5px solid var(--border); border-radius: 8px; background: #fff; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; } .nm-s button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
 </style>
 </head>
 <body data-auth="wait">
@@ -841,13 +844,14 @@ svg .ax { font-size: 9px; fill: #64748b; }
 
     <div class="fg">
       <label class="flbl"><span>施術メモ</span><span class="prev" id="recMemoNote"></span></label>
-      <textarea class="fc" id="recMemo" rows="3" placeholder="術式・留意事項・本人の反応"></textarea>
+      <textarea class="fc" id="recMemo" oninput="nmLive()" rows="3" placeholder="術式・留意事項・本人の反応"></textarea>
     </div>
 
     <div class="fg">
       <label class="flbl"><span>本当の記録</span><span style="font-weight:600;letter-spacing:0">🎤 音声入力OK・CSVに出ます</span></label>
       <details class="prev-story" id="recPrevStory"><summary id="recPrevStorySum"></summary><div id="recPrevStoryText"></div></details>
-      <textarea class="fc" id="recStory" rows="4" placeholder="会話・様子・生活の対応メモ（帰宅後の補足でもOK）。患者はイニシャルで、家族・業者の実名は書かない"></textarea>
+      <textarea class="fc" id="recStory" oninput="nmLive()" rows="4" placeholder="会話・様子・生活の対応メモ（帰宅後の補足でもOK）。患者はイニシャルで、家族・業者の実名は書かない"></textarea>
+      <div class="nm-live" id="recNm" aria-live="polite"></div>
     </div>
 
     <div class="modal-actions">
@@ -1029,7 +1033,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <div id="cntBody" role="status"></div>
     </div>
     <div class="set-account">
-      <b>この画面の版：v18</b>（2026-12-29）<br>
+      <b>この画面の版：v19</b>（2026-12-29）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -2256,7 +2260,7 @@ function openRec(id) {
   draft.vitals = { ...(draft.vitals || {}) };
   renderVitals();
   $('recMemo').value = draft.memo || '';
-  $('recStory').value = draft.story || '';
+  $('recStory').value = draft.story || ''; nmLive(true);
   // 前回の本当の記録：入力欄には写さず、読むだけの箱で（ふだんはたたむ）
   const ps = $('recPrevStory');
   ps.open = false; ps.style.display = pr && pr.story ? '' : 'none';
@@ -2682,10 +2686,11 @@ function saveRec(status) {
       if (!await ask({ title: '施術内容は前回のままです', pt: ptOf(d.pid), rows: [['前回', d.treatments.map(trText).join('\n')], ['', '今日も同じ施術なら「今日もこれ」を押してください']], yes: '今日もこれ' }) || draft !== d) return;
       delete d.trPrev; if (!await readyToWrite(from) || draft !== d) return;
     }
-    const v = { ...clone(d), treatments: trClean(d.treatments), status }, go = trNext;
+    const src = { ...clone(d), treatments: trClean(d.treatments), status }, go = trNext, learn = nmLearn(src), [v] = nmRec(src, learn?.ng);   // ここから先は、名前を伏せた文だけを使う
     if (!v.treatments.length) delete v.trPrev;
     if (!S.visits[v.id]) v.id = newVisitId(v.pid, v.date);
     S.visits[v.id] = v;
+    if (learn !== S.master.learn) S.master = { ...S.master, learn };
     if (!save()) return;
     closeRec();
     if (go) setTimeout(trGo, 0);
@@ -2708,6 +2713,77 @@ function clearRec() {
   });
 }
 function closeRec() { $('recOverlay').classList.remove('open'); draft = null; draftFrom = null; trNext = false; }
+
+/* ───────── 名前を伏せる ─────────
+   「田中さん」「佐藤先生」「二階堂PT」→「〔名前〕さん」「〔名前〕先生」「〔名前〕PT」
+   ・保存の直前に、この端末の中だけで置きかえる。元の言葉は保存先に送らない。何を伏せるかは、保存の前に記録の画面に出す（nmLive）
+   ・これは補助。「さん」などの付かない名前・ひらがなの名前・店や施設の名前は、見つけられない
+   ・名前の一覧は持たない。覚えるのは「名前ではない」と教わった言葉だけ（master の learn.ng） */
+const TX_KEYS = ['memo', 'story'];
+const NM = '〔名前〕';
+const NM_ROLE = '先生|医師|看護師|理学療法士|作業療法士|言語聴覚士|療法士|師長|院長|所長|主任|相談員|ドクター|ナース|ケアマネ|ヘルパー|[PＰOＯSＳ][TＴ](?![A-Za-z])|Dr';
+const NM_RX = new RegExp(`([一-龠々〆ヶノ]+|[ァ-ヴー]{2,})(?=(さん(?!ざん)|さま|様(?![々子式相])|ちゃん|君|くん(?![でだじね])|氏(?!名)|${NM_ROLE}))`, 'g');
+// ふだんの言葉：頭に付いていれば外して、残りを名前とみなす。全部がふだんの言葉なら、名前ではない
+const NM_USUAL = ('一昨日 明後日 今日 明日 本日 昨日 昨晩 昨夜 今朝 今晩 今夜 毎日 毎朝 毎晩 毎夕 毎週 毎月 毎回 今週 来週 先週 今月 来月 先月 今年 来年 去年 今回 次回 前回 午前 午後 夕方 夜間 当日 翌日 最近 以前 現在 日曜 月曜 火曜 水曜 木曜 金曜 土曜 曜日 '
+  + '息子 孫娘 旦那 主人 両親 母親 父親 兄弟 姉妹 長男 次男 三男 長女 次女 三女 叔父 叔母 伯父 伯母 祖父 祖母 義母 義父 義兄 義姉 義弟 義妹 親戚 家族 子供 従兄弟 従姉妹 '
+  + '本人 患者 利用者 看護師 准看護師 療法士 理学療法士 作業療法士 言語聴覚士 神様 業者 担当者 担当 大家 店員 隣人 近所 友人 知人 友達 仲間 来客 医者 主治医 主治 介護士 福祉士 薬剤師 栄養士 衛生士 弁護士 税理士 通訳士 通訳 手話 運転手 助手 配達 受付 事務 警備 管理人 先輩 後輩 同僚 上司 弟子 常連 住職 社長 店長 部長 課長 係長 会長 施設長 理事長 校長 教頭 大工 職人 郵便 宅配 新聞 学生 実習生 研修生 生徒 学校 担任 女性 男性 新人 新任 若手 高齢者 '
+  + '訪問 通所 在宅 居宅 病棟 外来 介護 看護 訪看 准看護 認定 専門 常勤 非常勤 派遣 代行 代理 代診 同行 同席 地域 包括 支援 生活 福祉 就労 身体 移動 外出 掃除 入浴 調理 家事 介助 援助 重度 障害 児童 営業 事業 保健 研究 病院 医院 医大 大学 事業所 施設 薬局 会社 整形 内科 外科 歯科 眼科 鍼灸 整体 女医 苦労 馳走 世話 愁傷 生憎 '
+  + '蕎麦屋 保険屋 床屋 八百屋 魚屋 肉屋 花屋 本屋 古本屋 電気屋 電器屋 薬屋 酒屋 米屋 豆腐屋 菓子屋 和菓子屋 団子屋 寿司屋 居酒屋 弁当屋 靴屋 服屋 呉服屋 布団屋 家具屋 時計屋 眼鏡屋 自転車屋 車屋 不動産屋 便利屋 水道屋 灯油屋 畳屋 工事屋 惣菜屋 定食屋 洋食屋 焼肉屋 牛乳屋 新聞屋 写真屋 '
+  + 'ヘルパー ケアマネ ケアマネージャー ケアマネジャー マネージャー スタッフ ドライバー デイ デイサービス ショート ショートステイ リハビリ リハ マッサージ ナース ドクター タクシー ボランティア サービス センター ワーカー ソーシャルワーカー オペレーター オーナー マスター ママ パパ パート アルバイト クリーニング コンビニ スーパー ガス ワン ニャン').split(' ').sort((a, b) => b.length - a.length);
+const NM_ONE = '奥娘嫁孫母父兄姉弟妹婿姪甥親妻夫子客皆隣彼赤婆爺坊嬢猫犬屋者', NM_ONE_ROLE = '副准正元前現新旧同両各別他全某大老若朝昼夜病医主', NM_ONE_SAMA = '神王仏殿模仕同多異一有外今各両陰蔭', NM_ONE_SHI = '摂華同両某源平';
+function nmFind(text, ng = {}) {   // → [{at, w:名前とみなした字, tail:後ろの「さん」など}]
+  const out = [];
+  for (const m of text.matchAll(NM_RX)) {
+    let w = m[1], at = m.index; const tail = m[2], cut = n => { w = w.slice(n); at += n; };
+    if (/[0-9０-９]/.test(text[at - 1] || '')) cut((w.match(/^(?:時半?|分間?|週間?|号室?|[日月年回人名階錠本歳才番個度])/) || [''])[0].length);   // 「10時佐藤さん」
+    const org = w.match(/^.*(?:[一-龠]科|病院|医院|医大|大学|事業所|施設|薬局|会社)(?![長員])/); if (org) cut(org[0].length);   // 「医大整形外科佐藤先生」
+    for (let k; w && (k = NM_USUAL.find(x => w.startsWith(x)));) cut(k.length);
+    w = w.replace(new RegExp(`(?:${NM_ROLE}|社長|店長|部長|課長|係長|会長|校長|施設長|職員)$`), '');   // 「山田院長先生」
+    if (!w || ng[`${w}|${NM}|c`] || ng[`${w}|${NM}|t`]) continue;
+    if (/[員者]$|.[師課署局店]$/.test(w) || NM_ONE.includes(w)) continue;
+    if (/^(?:様|さま)$/.test(tail) ? NM_ONE_SAMA.includes(w) || /[模仕同異多]$/.test(w) : tail === '氏' ? NM_ONE_SHI.includes(w) : new RegExp(`^(?:${NM_ROLE})$`).test(tail) && NM_ONE_ROLE.includes(w)) continue;
+    if (tail === 'くん' && w.length < 2) continue;   // 「行くんが」など
+    out.push({ at, w, tail });
+  }
+  return out;
+}
+function nmMask(text, ng) {
+  const L = nmFind(text || '', ng); let t = text || '';
+  for (const h of [...L].reverse()) t = t.slice(0, h.at) + NM + t.slice(h.at + h.w.length);
+  return { t, L };
+}
+const nmNg = () => S.master?.learn?.ng || {};
+function nmRec(v, ng = nmNg()) {   // 1件の記録の文（話したままの文も）を伏せる → [記録, 伏せた言葉]
+  const seen = new Map(), f = x => { const r = nmMask(x, ng); for (const h of r.L) if (!seen.has(h.w)) seen.set(h.w, h.tail); return r.t; };
+  const o = { ...v }; for (const k of TX_KEYS) if (o[k]) o[k] = f(o[k]);
+  if (v.raw) { o.raw = { ...v.raw, memo: f(v.raw.memo), story: f(v.raw.story) }; if (v.raw.cond) o.raw.cond = f(v.raw.cond); }
+  return [o, [...seen].map(([w, tail]) => ({ w, tail }))];
+}
+/* 記録の画面：名前らしい言葉を、保存の前に見せる【訪問PAの条件・12/29】。見つけた時だけ出る。何も押さずに保存すれば「非表示」になる（現場の手順を増やさない）
+   ・「非表示」と「そのまま残す」の2つを並べ、選んでいる方を濃い青にし、保存するとどうなるかも言葉で出す【tom 12/29：色が変わるだけでは、今どっちか分からない】
+   ・「そのまま残す」は保存した時に覚え、次からも残す。覚えた言葉も行に出し続け、いつでも「非表示」に戻せる */
+const nmPick = new Map(); let nmRows = [], nmHtml = '', nmAt = 0;   // nmPick：この画面で選んだ物（言葉 → 残すなら true）
+const nmKeys = x => ['c', 't'].map(z => `${x}|${NM}|${z}`), nmKnown = x => nmKeys(x).some(k => nmNg()[k]), nmStay = x => nmPick.has(x) ? nmPick.get(x) : nmKnown(x);
+function nmLive(first) {
+  if (!draft) return;
+  if (first) nmPick.clear();
+  const L = new Map();
+  for (const id of ['recMemo', 'recCond', 'recStory']) for (const h of nmFind($(id)?.value || '')) if (!L.has(h.w)) L.set(h.w, h.tail);
+  if ([...L.keys()].some(x => !nmRows.includes(x))) nmAt = Date.now();
+  nmRows = [...L.keys()];
+  const h = !L.size ? '' : '<b>名前らしい言葉</b>' + [...L].map(([x, tail], i) => { const on = nmStay(x), b = (v, s) => `<button type="button" aria-pressed="${on === v}" onclick="nmSet(${i}, ${v})">${s}</button>`;
+    return `<div class="nm-r"><div class="nm-o"><b>${esc(x + tail)}</b><span>保存後：<b>${esc((on ? x : NM) + tail)}</b></span></div><div class="nm-s">${b(false, '非表示')}${b(true, 'そのまま残す')}</div></div>`; }).join('')
+    + '<small>「そのまま残す」は、次からも残ります。<br>「さん」などの付かない名前・ひらがなの名前・店や施設の名前は、ここに出ません。そのまま保存されます</small>';
+  if (h !== nmHtml) $('recNm').innerHTML = nmHtml = h;
+}
+function nmSet(i, stay) {
+  const x = nmRows[i]; if (!x || Date.now() - nmAt < 500) return;   // 行が出た瞬間は受けない（「補足待ち」を押そうとした指が、ずれて当たるのを防ぐ）
+  nmPick.set(x, stay); nmLive();
+}
+function nmLearn(v) {   // 選び直した言葉を覚えた形（残す＝足す・非表示＝消す）。記録と一緒に、1回で送る
+  const L = new Set(TX_KEYS.flatMap(k => nmFind(v[k] || '').map(h => h.w))), W = [...nmPick].filter(([x, on]) => L.has(x) && on !== nmKnown(x));
+  return W.length ? seLearnApply(S.master.learn, W.flatMap(([x, on]) => on ? [['ng', nmKeys(x)[0], 1]] : nmKeys(x).map(k => ['ng', k, 0]))) : S.master.learn;
+}
 
 /* ───────── 清書 ─────────
    話したままの文から「直した案」と「施術メモ／本当の記録に分けた案」を出し、違う所だけ手で直して保存する。
