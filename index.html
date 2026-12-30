@@ -136,6 +136,8 @@ body[data-auth="in"] #loginScreen { display: none; }
 .b-move   { background: #e0f2fe; color: #075985; }
 .b-off    { background: #e2e8f0; color: #475569; }
 .b-pending{ background: #fef3c7; color: #92400e; }
+
+.b-sei    { background: #e0f2fe; color: #075985; }
 .b-extra  { background: #f1f5f9; color: #475569; }
 .b-manual { background: #fef3c7; color: #92400e; }
 .fc:disabled { background: #f1f5f9; color: var(--muted); opacity: 1; -webkit-text-fill-color: var(--muted); }
@@ -656,10 +658,6 @@ svg .ax { font-size: 9px; fill: #64748b; }
 .se-u.on { background: #e2e8f0; border-radius: 4px; }   /* いま押している文 */
 .se-hit { color: var(--danger); font-weight: 700; }
 .se-hit[data-j], .se-off[data-j] { cursor: pointer; }
-.se-ye { background: #fef9c3; border-radius: 3px; padding: 2px 3px; cursor: pointer; scroll-margin: 90px 0 220px; }   /* うすい黄色：会社・施設・地名・知らないカタカナ */
-.se-ye.n { background: #fde047; }   /* こい黄色：名前・電話・住所。毎回確かめる */
-.se-ye.on { outline: 2px solid var(--primary); outline-offset: 1px; }
-.ai-box { cursor: default; }
 .ai-pick { flex: 0 0 100%; font-size: 14px; font-weight: 700; }
 .se-strip { flex: 0 0 100%; display: flex; gap: 8px; }
 .se-strip button { flex: 1; min-height: 42px; border: 1.5px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; font-size: 14px; font-weight: 700; padding: 4px 6px; cursor: pointer; }
@@ -715,7 +713,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
 
 <div class="summary" id="monthSummary">
   <div class="stat"><div class="stat-lbl">施術回数</div><div class="stat-val" id="sDone">0</div><div class="stat-sub" id="sPlan" style="color:#94a3b8"></div></div>
-  <div class="stat"><div class="stat-lbl">補足待ち</div><div class="stat-val" id="sPending" style="color:var(--warn)">0</div></div>
+  <div class="stat"><div class="stat-lbl">補足待ち</div><div class="stat-val" id="sPending" style="color:var(--warn)">0</div><div class="stat-sub" id="sSei"></div></div>
   <div class="stat"><div class="stat-lbl">16回目以降</div><div class="stat-val" id="sHalf" style="color:var(--danger)">0</div><div class="stat-sub" id="sHalfSub">療養費 半額</div></div>
   <div class="stat"><div class="stat-lbl">患者</div><div class="stat-val" id="sPatients">0</div><div class="stat-sub" id="sPatientsSub">—</div></div>
   <div class="toolbar" id="toolbar">
@@ -1019,7 +1017,7 @@ svg .ax { font-size: 9px; fill: #64748b; }
       <div id="cntBody" role="status"></div>
     </div>
     <div class="set-account">
-      <b>この画面の版：v20</b>（2026-12-30）<br>
+      <b>この画面の版：v21</b>（2026-12-30）<br>
       ログイン中：<span id="setEmail"></span>
       <div class="row"><button class="btn btn-outline btn-sm" onclick="DB.logout()">ログアウト</button></div>
     </div>
@@ -1791,9 +1789,9 @@ function openTodo() {
   html += sec('🟠 要対応（同意書・報告書）', cItems('high'));
   html += sec('🟡 早めに（同意書・報告書）', cItems('mid'));
   html += sec('🟠 要注意（患者の区）', T.noArea.map(p => item('mid', `closeOv('todoOverlay');openPatient('${p.id}')`, ptLabel(p), `${esc(p.id)}：区が空欄です。施術録で入力してください`)).join(''));
-  html += sec('📝 やり残し（先月と今月）', T.lo.map(v => item('mid', `openLeftover('${v.id}')`, who(v.pid), `${md(v.date)} ${v.time}　${v.status === 'pending' ? '補足待ち' : '未記録'}`)).join(''));
+  html += sec('📝 やり残し（先月と今月）', T.lo.map(v => item('mid', `openLeftover('${v.id}')`, who(v.pid), `${md(v.date)} ${v.time}　${v.status === 'pending' ? '補足待ち' : '未記録'}${seSt(v) ? `　${seSt(v).i} ${seSt(v).w}` : ''}`)).join(''));
   html += sec('🖋️ 今月の押印日（各患者の最終訪問）', stampList().map(v => item('stamp', `closeOv('todoOverlay');setView('day','${v.date}')`, who(v.pid),
-    `${md(v.date)} ${v.time}${v.date < t ? (isRecorded(v) ? '　✅ 済' : '　⚠️ 未記録') : v.date === t ? '　今日' : `　あと${daysBetween(t, v.date)}日`}`)).join(''));
+    `${md(v.date)} ${v.time}${v.date < t ? (isRecorded(v) ? `　✅ 済${seSt(v) ? `　${seSt(v).i} ${seSt(v).w}` : ''}` : '　⚠️ 未記録') : v.date === t ? '　今日' : `　あと${daysBetween(t, v.date)}日`}`)).join(''));
   html += sec('🔵 お知らせ', cItems('low'));
   $('todoBody').innerHTML = html || '<div class="empty">要対応はありません</div>';
   $('todoOverlay').classList.add('open');
@@ -1806,6 +1804,7 @@ function renderSummary(list) {
   $('sDone').textContent = rec.length + '回';
   $('sPlan').textContent = plan ? `予定 +${plan}回` : '';
   $('sPending').textContent = list.filter(v => v.status === 'pending').length + '件';
+  $('sSei').textContent = SE_ON && seUnN(act) ? `未チェック ${seUnN(act)}件` : '';
   const half = act.filter(v => v.nth >= HALF_FROM);
   $('sHalf').textContent = half.length + '回';
   const names = [...new Set(half.map(v => ptOf(v.pid).name))];
@@ -1846,6 +1845,7 @@ function buildCardHTML(v, showDate, big) {
   if (!v.fixed && !v.origDate && v.status === 'planned') badges.push('<span class="badge b-extra">臨時</span>');
   if (v.status === 'off') badges.push('<span class="badge b-off">予約取消</span>');
   if (v.status === 'pending') badges.push('<span class="badge b-pending">補足待ち</span>');
+  if (seSt(v)) badges.push(seBadge(v));
   if (isUnsent(v)) badges.push('<span class="badge b-unsent">⏳ 未送信</span>');
   badges.push(...visitConsentBadges(v));
 
@@ -1945,6 +1945,7 @@ function dayCardHTML(v, stamps) {
   if (!off && v.isLast) b.push('<span class="badge b-stamp">🖋️ 押印</span>');
   if (v.origDate) b.push(`<span class="badge b-move">振替（元 ${md(v.origDate)}）</span>`);
   if (!v.fixed && !v.origDate && v.status === 'planned') b.push('<span class="badge b-extra">臨時</span>');
+  if (seSt(v)) b.push(seBadge(v));
   if (isUnsent(v)) b.push('<span class="badge b-unsent">⏳ 未送信</span>');
   b.push(...visitConsentBadges(v));
   const now = isRecorded(v) ? [v.course ? `経過 ${v.course}` : '', vitalsText(v.vitals)].filter(Boolean).join('　') : '';
@@ -1969,8 +1970,8 @@ function renderDay() {
   const rec = act.filter(isRecorded).length, pend = act.filter(v => v.status === 'pending').length;
   const stamps = stampMap(curDate.slice(0, 7));
   let html = weekStrip(curDate) + examTag(curDate);
-  html += `<div class="day-sum"><span>訪問 <b>${act.length}</b>件</span><span>記録済み <b>${rec}</b>/${act.length}</span><span>補足待ち <b>${pend}</b></span></div>`;
-  if (rec && SE_ON) { const n = seLeft(act); html += `<button class="btn btn-outline btn-sm" style="margin:0 2px 10px;font-size:14px" onclick="openSei(curDate)">✏️ 清書する${n ? `（まだ ${n}件）` : ''}</button>`; }
+  html += `<div class="day-sum"><span>訪問 <b>${act.length}</b>件</span><span>記録済み <b>${rec}</b>/${act.length}</span><span>補足待ち <b>${pend}</b></span>${SE_ON && seUnN(act) ? `<span>未チェック <b>${seUnN(act)}</b></span>` : ''}</div>`;
+  if (rec && SE_ON) { const n = seLeft(act), m = seUnN(act), c = [n ? `未清書 ${n}件` : '', m ? `未チェック ${m}件` : ''].filter(Boolean).join('・'); html += `<button class="btn btn-outline btn-sm" style="margin:0 2px 10px;font-size:14px" onclick="openSei(curDate)">✏️ 清書する${c ? `（${c}）` : ''}</button>`; }
   html += list.length ? `<div class="pcards">${list.map(v => dayCardHTML(v, stamps)).join('')}</div>`
     : '<div class="empty">この日の予定はありません。予定を追加するときは、画面の左上の「＋」を押してください。</div>';
   html += '<div class="tl-hint">カードを押す＝記録の入力　／　予定を追加＝画面の左上の「＋」</div>';
@@ -2045,7 +2046,7 @@ function renderWeek() {
       const v = it.v, p = ptOf(v.pid), c = ptColor(v.pid);
       const half = v.status !== 'off' && v.nth >= HALF_FROM;
       const mk1 = (v.status !== 'off' && v.isLast ? '🖋️' : '') + (isHandoff(v) ? '✉️' : '');
-      const mk2 = (v.status === 'done' ? ' ✅' : v.status === 'pending' ? ' 📝' : '') + (isUnsent(v) ? ' ⏳' : '');
+      const mk2 = (v.status === 'done' ? ' ✅' : v.status === 'pending' ? ' 📝' : '') + (seSt(v) ? ' ' + seSt(v).i : '') + (isUnsent(v) ? ' ⏳' : '');
       return `<div class="tl-blk wk${it.n > 1 ? ' nar' : ''}${v.status === 'planned' && v.date < today ? ' miss' : ''} st-${v.status}${half ? ' half' : ''}${v.status !== 'off' && v.isLast ? ' stamp' : ''}" style="${blkPos(it, s, H)};--c:${c.c};--bg:${c.bg}" onclick="${openAct(v)}">
         <div class="nm">${it.n > 1 ? '' : mk1}<span class="wide">${esc(p.id)} </span>${esc(p.name)}</div><div class="tm">${esc(v.time)}${it.n > 1 ? '' : mk2}</div>${it.n > 1 && (mk1 || mk2) ? `<div class="mk">${mk1}${mk2}</div>` : ''}
       </div>`;
@@ -2243,7 +2244,10 @@ function openRec(id) {
   $('bpHist').innerHTML = '';
   $('recTrNote').textContent = isNew && pr ? `前回 ${md(pr.date)} から読込済` : '';
   $('recMemoNote').textContent = isNew && pr && pr.memo ? '前回から読込済' : '';
-  $('recPrev').innerHTML = '';
+  {   // 清書の状態と、その1件の清書へ行くボタン
+    const x = seSt(v), un = x && seUn(v), ms = un ? seMissText(seMiss(v)) : '';
+    $('recPrev').innerHTML = !x ? '' : `<div class="se-tip"><span>${seBadge(v)}${un ? '　読んで「✅ 記録済み」を押すと、チェック済みになります。' : ''}${ms ? `<br>${ms}` : ''}</span><button class="btn btn-outline btn-sm" onclick="recSei()">✏️ 清書の画面を開く</button></div>`;
+  }
   draft.vitals = { ...(draft.vitals || {}) };
   renderVitals();
   $('recMemo').value = draft.memo || '';
@@ -2260,6 +2264,10 @@ function openRec(id) {
   closeDayPopup();
   $('recOverlay').classList.add('open');
   markClean('recOverlay');
+}
+function recSei() {   // 記録の画面から、その1件の清書へ
+  const v = draft; if (!v) return; const { id, date } = v; tryClose('recOverlay');
+  if (!$('recOverlay').classList.contains('open')) openSei(date, false, id);
 }
 function renderCourse(prevCourse) {
   $('recCourse').innerHTML = S.master.courses.map((c, i) =>
@@ -2620,6 +2628,7 @@ function saveRec(status) {
       delete d.trPrev; if (!await readyToWrite(from) || draft !== d) return;
     }
     const src = { ...clone(d), treatments: trClean(d.treatments), status }, go = trNext;
+    if (status === 'done' && src.raw) delete src.raw.un;   // 読んで「記録済み」にした＝チェック済み（清書の画面で保存した時と同じ）
     const hw = []; if (src.raw) { const ws = [...nmHand(from.memo || '', d.memo), ...nmHand(from.cond || '', d.cond || ''), ...nmHand(from.story || '', d.story)]; for (const k of TX_KEYS) if (src.raw[k] !== undefined) src.raw[k] = nmDrop(src.raw[k], ws); hw.push(...ws); }   // 手で伏せた言葉は、話したままの文からも消す
     let learn = nmLearn(src); const [v, hid] = nmRec(src, learn?.ng);   // ここから先は、名前を伏せた文だけを使う
     { const f = nmForget(learn, [...hw, ...hid.map(x => x.w)]); if (f.length) learn = seLearnApply(learn, f); }
@@ -2788,13 +2797,11 @@ function nmBack(i) {   // 名前ではなかった：元の言葉に戻し、次
   });
 }
 
-/* ───────── AIに渡す前の確かめ（黄色） ─────────
-   名前や会社名らしい言葉に黄色を付け、tomが「伏せる」か「大丈夫」を選ぶ
-   ・n（こい黄色）：人の名前・電話・住所・生年月日らしき物。毎回確かめる【tom決定 12/29】
-   ・それ以外（うすい黄色）：会社・施設・地名・知らないカタカナ。「大丈夫」を押した言葉は、次から付けない（master の learn.ok）
-   ・見落としはある。だから、黄色がなくても「安全」とは書かない
+/* ───────── AIに渡す前に伏せる言葉を見つける ─────────
+   ・n：人の名前・電話・住所・生年月日らしき物。それ以外：会社・施設・地名・知らないカタカナ。使うのは aiFind
+   ・見落としはある。だから「安全」とは書かない
    ・YE_SEI は、日本でよくある名字の一覧。患者の名前の一覧ではない */
-let AI_ON = false;   // AIに渡す形を出すか。試し場だけ（作る.js）。送り先は、まだどこにもない
+let AI_ON = true;   // AIで清書するボタンを出すか（v21から。Macだけ。aiMac を見る）
 const YE_LAB = /〔[^〔〕\n]{1,6}〕/, YE_K = /[一-龠々ヶ]/;
 const YE_SEI = new Set(('佐藤 鈴木 高橋 髙橋 田中 伊藤 伊東 渡辺 渡邊 渡邉 渡部 山本 中村 小林 加藤 吉田 山田 佐々木 山口 松本 井上 木村 斎藤 斉藤 齋藤 齊藤 清水 山崎 山﨑 池田 橋本 阿部 安部 安倍 石川 山下 中島 中嶋 石井 小川 前田 岡田 長谷川 藤田 後藤 近藤 村上 遠藤 青木 坂本 福田 太田 西村 藤井 金子 岡本 藤原 中野 三浦 原田 中川 松田 竹内 小野 田村 中山 和田 石田 森田 上田 柴田 酒井 工藤 横山 宮崎 宮本 内田 高木 安藤 谷口 大野 丸山 今井 高田 藤本 武田 村田 上野 杉山 増田 平野 大塚 千葉 久保 松井 小島 岩崎 桜井 野口 松尾 野村 木下 菊地 菊池 佐野 大西 杉本 新井 荒井 浜田 濱田 菅原 市川 水野 小松 島田 古川 小山 高野 西田 山内 西川 五十嵐 北村 安田 中田 川口 平田 川崎 飯田 吉川 本田 本多 久保田 沢田 澤田 服部 二階堂 '
   + '岩田 土屋 福島 秋山 辻本 川上 永井 田口 樋口 松岡 山中 森本 矢野 広瀬 廣瀬 松下 石原 馬場 大橋 吉岡 小池 浅野 荒木 大久保 野田 熊谷 川村 田辺 田邊 大島 本間 星野 岡崎 栗原 早川 黒田 松村 吉村 中西 東海林 望月 永田 大谷 内藤 片山 横田 西山 菅野 堀内 堀田 堀川 堀江 尾崎 八木 吉野 小沢 小澤 福井 関口 関根 岩本 平井 大石 小泉 児玉 富田 成田 須藤 須田 川島 河野 河合 河村 片岡 奥田 奥村 平山 白石 内山 小原 大森 三宅 桑原 松永 天野 榎本 北川 村山 村井 村松 足立 上原 田島 田代 田原 田上 下田 岡部 岡村 飯塚 石塚 石黒 石橋 石山 大山 大川 大沢 大澤 大竹 大木 大友 大城 比嘉 金城 宮城 島袋 桜田 櫻井 神田 神谷 神山 相馬 葛西 対馬 三上 三木 三好 三田 鎌田 今野 紺野 及川 千田 佐川 佐伯 佐久間 米田 米山 若林 若松 細川 細田 真鍋 守屋 柏木 梅田 梅原 植田 植木 植村 上村 下村 西尾 西野 西岡 西本 西原 沼田 長尾 長田 長野 永野 長沼 中谷 中沢 中澤 中尾 中井 中本 中原 中里 中塚 畠山 畑中 日野 平岡 平川 平松 深沢 福本 福岡 藤川 藤岡 藤沢 藤澤 藤野 藤村 古田 古賀 堀口 前川 前原 牧野 町田 松浦 松原 松山 松崎 松沢 丸田 三井 溝口 三原 宮下 宮川 宮田 宮沢 宮澤 武藤 村瀬 村岡 森下 森川 森山 森岡 森谷 安井 安達 柳沢 柳田 山岸 山根 山上 山元 山岡 山川 山村 山形 湯浅 横井 吉井 吉沢 吉澤 吉原 吉本 米沢 若山 和泉 渡会 青山 青柳 赤松 秋元 秋田 浅井 浅田 有田 有馬 粟野 飯島 飯野 池上 池内 石崎 石本 泉谷 井口 井出 稲垣 稲葉 稲田 井手 井原 今村 入江 岩井 岩下 岩城 岩瀬 岩渕 臼井 内海 梅津 江口 江藤 遠山 大内 大下 大田 大平 大村 岡野 岡山 小笠原 小倉 小田 小野寺 小畑 折田 角田 笠原 梶原 柏原 春日 勝又 金井 金沢 金田 金山 兼子 上山 亀井 亀田 川合 川井 川田 川原 川端 川本 河原 神崎 神原 岸本 岸田 木内 木原 北野 北原 吉良 楠本 窪田 久野 黒木 黒川 黒沢 桑田 小出 小木 小坂 小杉 小谷 小西 小宮 小森 小柳 小山内 近江 坂井 坂口 坂田 榊原 笹川 笹原 佐竹 佐原 塩田 塩谷 志村 篠原 篠崎 島崎 島村 清野 下山 庄司 白井 白川 新谷 神保 杉田 杉浦 杉村 杉原 鈴村 瀬戸 芹沢 曽根 園田 大門 高井 高島 高嶋 高瀬 高山 高畑 高松 高見 滝沢 滝口 竹田 竹中 竹本 武井 武内 立花 田畑 谷川 谷本 玉井 田丸 塚本 塚田 津田 土田 土井 筒井 堤下 寺田 寺島 寺本 徳田 徳永 戸田 冨田 鳥居 内野 仲村 名取 奈良 成瀬 西口 西沢 西澤 仁科 野崎 野中 野々村 萩原 橋口 橋爪 蓮見 長谷部 浜口 浜崎 早坂 原口 日比野 平賀 平沢 平林 福永 福原 福山 船木 古屋 北条 星川 細井 本郷 本庄 前野 真野 三沢 水谷 水口 皆川 宮内 宮原 宮脇 向井 村木 村本 室井 毛利 本橋 森崎 森永 門脇 矢島 矢部 柳原 柳瀬 山縣 山際 山口 山城 山野 横尾 横川 吉永 吉松 脇田 渡瀬').split(' '));
@@ -3023,23 +3030,30 @@ const seLoad = () => seYomi ||= new Promise(res => {
 });
 const SE_ON = true;   // 清書の入り口を出すか（v20から出す）。読みの一覧 yomi.js を、sw.js の FILES に入れておく
 let SE_FROM = '2026-12-24';   // この日からの記録を「まだ清書していない」に数える（公開の日に合わせる）
-const seNeed = v => isRecorded(v) && !v.raw && !!(v.story || '').trim();
+const seNeed = v => isRecorded(v) && !v.raw && !!(v.story || '').trim() && v.date >= SE_FROM;
 const seLeft = list => list.filter(seNeed).length;
-function seTodo() {   // まだ清書していない記録（先月と今月。古い順。日や月をまたぐ）
+/* 未チェック【tom 12/30】：AIの清書が返ったら、読む前でも自動で保存し、raw.un = 1 を付ける（途中で閉じても消えない・同じ記録を送り直さない）
+   ・清書の画面で読んで保存すると、印が消える。印が付いたままでも、CSVには普通に出る。CSVの列は変えない */
+/* 清書の状態は、記録1件に1つ【tom 12/30】。記録が出る画面（日・週・月・一覧・患者ページ・記録の画面・要対応）は、必ずここから出す。画面ごとに書かない */
+const seSt = v => !SE_ON || !isRecorded(v) ? null : seUn(v) ? { i: '👀', w: '未チェック' } : seNeed(v) ? { i: '✏️', w: '未清書' } : null;
+const seBadge = v => { const x = seSt(v); return x ? `<span class="badge b-sei">${x.i} ${x.w}</span>` : ''; };
+const seUn = v => !!v.raw?.un, seUnN = list => list.filter(seUn).length;
+function seTodo(f = seNeed) {   // まだ清書していない記録（f に seUn を渡すと、未チェックの記録）（先月と今月。古い順。日や月をまたぐ）
   const t = todayStr(), d = pd(t), p = new Date(d.getFullYear(), d.getMonth() - 1, 1);
   return [...monthVisits(p.getFullYear(), p.getMonth() + 1), ...monthVisits(d.getFullYear(), d.getMonth() + 1)]
-    .filter(v => S.visits[v.id] && v.date >= SE_FROM && v.date <= t && seNeed(v)).sort(cmpDate);
+    .filter(v => S.visits[v.id] && v.date <= t && f(v)).sort(cmpDate);
 }
-async function openSei(date) {
-  const vs = date ? visitsOn(date).filter(v => isRecorded(v) && S.visits[v.id]) : seTodo(); if (!vs.length) return;   // 日付なし＝まだの分を続けて
+async function openSei(date, un, id) {   // id：はじめに出す1件
+  const vs = date ? visitsOn(date).filter(v => isRecorded(v) && S.visits[v.id]) : seTodo(un ? seUn : seNeed); if (!vs.length) return;   // 日付なし＝まだの分を続けて
   const sd = SD = { all: !date, view: 'fix', cur: 0, items: vs.map(v => ({ id: v.id, from: clone(S.visits[v.id]) })), on: null, in: false, box: 'story', ime: false, stale: false, ops: [], past: [], saved: [], wait: true };
-  sd.cur = Math.max(0, sd.items.findIndex(it => !it.from.raw));
-  $('seTitle').textContent = date ? `${md(date)} の清書` : 'まだ清書していない記録'; $('seiOverlay').classList.add('open'); drawSei();
+  sd.cur = Math.max(0, id ? sd.items.findIndex(it => it.id === id) : sd.items.findIndex(seOpen));
+  $('seTitle').textContent = date ? `${md(date)} の清書` : un ? '未チェックの記録' : '未清書の記録'; $('seiOverlay').classList.add('open'); drawSei();
   // 前回の施術メモと比べるため、その患者の記録も読んでおく（電波がなければ、待たずに進む）
   await Promise.all([seLoad(), Promise.race([Promise.all([...new Set(vs.map(v => v.pid))].map(p => DB.loadHistory(p))), new Promise(r => setTimeout(r, 3000))])]);
   if (SD !== sd) return;
   sd.wait = false; seTeach(); seRebuild(); drawSei();
 }
+const seOrg = it => it.base || it.from, seOpen = it => !it.from.raw || seUn(it.from);   // seOrg：自動で保存する前の記録（開いている間だけ持つ）。seOpen：まだ読んで保存していない
 const seText = u => u.p.map(x => x.k !== undefined ? (x.off ? x.o : x.k) : x.t).join('');
 // 施術の言葉（手技・姿勢・刺激の量など）【12/30に増やした】。家族の話は入れない
 const SE_M = /散鍼|単刺|置鍼|抜鍼|雀啄|旋撚|皮内鍼|円皮鍼|接触鍼|鍼通電|温灸|棒灸|台座灸|灸[0-9０-９一二三四五六七八九十]*壮|お灸を(?!据え)|軽擦|揉捏|圧迫法|指圧|(?:マッサージ|ストレッチ|曲げ伸ばし)を(?:行|実施|加|手伝)|モビライゼーション|他動運動|(?:座位|端座位|背臥位|伏臥位|側臥位|仰向け|うつ伏せ|横向き|車椅子)(?:で|にて)(?:実施|施術|行)|伏臥位が|刺激(?:量|は|を)|響き(?:が|は|を)|刺入|手技|施術時間|(?:前回|先週|いつも)と(?:同じ|同様の?)(?:内容|施術|配穴|メニュー|所)|配穴|選穴|軽めに/, SE_MN = /娘|息子|孫|妻|夫|家族|テレビ/;
@@ -3069,7 +3083,7 @@ function seGram(s) {
 const seWt = g => Math.log((seP.box.length + 1) / ((seP.by.get(g)?.length || 0) + .5));
 function seTeach() {
   const at = v => SD ? SD.saved.indexOf(v.id) : -1, M = new Map(); seP = { by: new Map(), box: [], w: [] }; if (!T3_ON) return;
-  for (const v of Object.values(S.visits).filter(v => v.raw).sort((a, b) => at(a) - at(b) || cmpDate(a, b)))
+  for (const v of Object.values(S.visits).filter(v => v.raw && !v.raw.un).sort((a, b) => at(a) - at(b) || cmpDate(a, b)))
     for (const k of TX_KEYS) for (const c of seCut(v[k] || '')) { const t = c.raw.trim(); M.delete(t); M.set(t, k); }   // 同じ文は、新しい方だけ
   const L = [...M].slice(-4000).map(([t, k]) => [seGram(t), k]);
   L.forEach(([g, k], i) => { seP.box.push(k); for (const x of g) seP.by.has(x) ? seP.by.get(x).push(i) : seP.by.set(x, [i]); });
@@ -3104,14 +3118,14 @@ function seBack(u) {
 const seDrop = (text, it) => [...[...it.names].map(w => [w, NM]), ...(it.hide || [])].sort((a, b) => b[0].length - a[0].length).reduce((t, [w, n]) => nmDrop(t, [w], n), text || '');
 const seCut = t => [...t.matchAll(/[^。\n]*。|[^。\n]+/g)].filter(m => m[0].trim()).map(m => ({ raw: m[0], nl: t[m.index + m[0].length] === '\n' }));
 function sePlan(it) {
-  const v = it.from, fresh = !v.raw || it.redo, src = it.redo ? v.raw : v, pr = prevRecord(v.pid, v.date);
+  const v = seOrg(it), fresh = !v.raw || it.redo, src = it.redo ? v.raw : v, pr = prevRecord(v.pid, v.date);
   let memo = src.memo || ''; it.old = '';
   if (fresh) {   // 前回から写ったままの施術メモは、今日の文と分けておく
     it.old = [pr?.memo, pr?.raw?.memo].filter(x => x && memo.startsWith(x)).sort((a, b) => b.length - a.length)[0] || '';
     memo = memo.slice(it.old.length);
   }
   const mk = (t, box) => seCut(t.replace(/\u00a0/g, ' ')).map(u => { u.id = ++seUid; u.src = box; u.ok = !fresh; seSet(u); u.box = box === 'story' && fresh ? seSort(seText(u)) : box; return u; });
-  it.u = [...mk(memo, 'memo'), ...mk(src.cond || '', 'cond'), ...mk(src.story || '', 'story')]; it.fresh = fresh; it.hand = 0; it.names = new Set(); it.hide = new Map(); it.okd = new Set(); it.ai = null; it.at = -1; it.dirty = !!it.redo;
+  it.u = [...mk(memo, 'memo'), ...mk(src.cond || '', 'cond'), ...mk(src.story || '', 'story')]; it.fresh = fresh; it.hand = 0; it.names = new Set(); it.hide = new Map(); it.ai = it.u0 = it.auto = it.miss = null; it.dirty = !!it.redo;
   // br：その箱の中で、次の文との間に改行があるか。もう一方の箱へ分けた文は1行にし、抜けた所の改行は残す
   const last = {}; for (const u of it.u) { const moved = u.src !== u.box; if (moved && last[u.box]) last[u.box].br = true; if (moved && u.nl && last[u.src]) last[u.src].br = true; u.br = u.nl || moved; last[u.box] = u; }
   it.keep = !it.u.some(u => u.box === 'memo');   // 今日の施術メモが見つかれば、前回の分は外しておく（ボタンで残せる）
@@ -3140,27 +3154,27 @@ function drawSei() {
   if (SD.view === 'words') drawSeWords(); else drawSeFix();
 }
 function seView(k) { seFlush(); SD.view = k; drawSei(); }
-function seGo(i) { seFlush(); SD.cur = i; SD.on = SD.ln = null; drawSei(); $('seiOverlay').scrollTop = 0; }
+function seGo(i) { seFlush(); SD.cur = i; SD.on = null; drawSei(); $('seiOverlay').scrollTop = 0; }
 const seUnit = id => seItem().u.find(u => u.id === id);
 /* ひとつ戻す【tom 12/30】。手直し（打ち直し・枠の移動・〔名前〕・赤い字・最初の案に戻す）の直前の形を取っておき、1つずつ前に戻す。保存したら、取っておいた分は消す
    ・command+Z も同じ動き。何もしないと、Safariの「閉じたタブを開き直す」が動いてしまう */
-const SE_ST = ['old', 'keep', 'hand', 'dirty', 'redo', 'fresh', 'plain', 'ai', 'at'];
+const SE_ST = ['old', 'keep', 'hand', 'dirty', 'redo', 'fresh', 'ai', 'u0', 'auto', 'miss'];
 function sePast() {
   const it = seItem(), u = it.u.map(x => ({ ...x, p: x.p.map(y => ({ ...y })), app: x.app && x.app.map(y => ({ ...y })), tips: x.tips && [...x.tips] }));
-  SD.past.push({ i: SD.cur, on: SD.on, ops: [...SD.ops], u, names: new Set(it.names), hide: new Map(it.hide), okd: new Set(it.okd), st: SE_ST.map(k => it[k]) });
+  SD.past.push({ i: SD.cur, on: SD.on, ops: [...SD.ops], u, names: new Set(it.names), hide: new Map(it.hide), st: SE_ST.map(k => it[k]) });
   if (SD.past.length > 100) SD.past.shift();
 }
 function seUndo() {
   seFlush(); const z = SD.past.pop(); if (!z) { SD.stale = true; seDraw(); toast('これより前には戻れません'); return; }
   const it = SD.items[z.i]; SD.cur = z.i; SD.on = z.on; SD.ops = z.ops; SD.in = false; SD.stale = true;
-  it.u = z.u; it.names = z.names; it.hide = z.hide; it.okd = z.okd; SE_ST.forEach((k, j) => { it[k] = z.st[j]; });
+  it.u = z.u; it.names = z.names; it.hide = z.hide; SE_ST.forEach((k, j) => { it[k] = z.st[j]; });
   seRebuild(); drawSei(); toast('ひとつ戻しました');
 }
 const seTyped = () => { const e = $(SE_BOX[SD.box]); return !SD.stale && typeof e.innerText === 'string' && seRead(e) !== seIn(seItem(), SD.box).map((u, i, a) => seText(u) + (u.br && i < a.length - 1 ? '\n' : '')).join('').replace(/\u00a0/g, ' ').replace(/\s+$/, ''); };
 function seKeyZ(e) {
   if (!SD || $('askOverlay').classList.contains('open') || String(e.key).toLowerCase() !== 'z' || !(e.metaKey || e.ctrlKey) || /^(INPUT|TEXTAREA)$/.test(e.target?.tagName || '')) return;
   if (SD.ime || e.isComposing) return;
-  const on = !SD.wait && SD.view === 'fix' && !!seItem().u && !seAi(seItem());
+  const on = !SD.wait && SD.view === 'fix' && !!seItem().u && !seItem().busy;
   if (on && SD.in && seTyped()) return;   // 打ちかけの字は、ふつうの「戻す」にまかせる
   e.preventDefault(); if (on && !e.shiftKey) seUndo();
 }
@@ -3170,43 +3184,43 @@ function seKeyZ(e) {
 const SE_BOX = { memo: 'seMemo', cond: 'seCond', story: 'seStory' };
 const seBoxIn = (it, box) => seIn(it, box).map((u, i, a) => `<span class="se-u${u.id === SD.on ? ' on' : ''}" id="seU${u.id}">${u.p.map((x, j) => x.k === undefined ? esc(x.t)
   : x.off ? `<span class="se-off" data-j="${j}">${esc(x.o)}</span>` : x.k ? `<span class="se-hit"${x.hand && !seLab(x) ? '' : ` data-j="${j}"`}>${esc(x.k)}</span>` : '').join('')}</span>${u.br && i < a.length - 1 ? '\n' : ''}`).join('');
+const seNoName = it => [...it.auto || []].filter(w => !it.names.has(w));   // AIに渡す時に伏せたが、tomが「名前ではない」と戻した言葉
+const seOut = it => { const b = seNoName(it); return (it.u0 || it.u).map(u => u.p.map(x => x.k === undefined ? x.t : x.off || x.k === NM && b.includes(x.o) ? x.o : x.k).join('')); };   // 話したままの文と比べる文（AIの文は言い回しが違うので、渡す前の文）
 function seRawText(it) {   // 話したままの文。名前は、ここでも伏せて見せる（保存される形と同じ）
-  const r = it.from.raw || it.from, ng = { ...seM.ng }; for (const u of it.u) for (const x of seBack(u)) ng[`${x.o}|${x.k}|c`] = 1;
+  const r = seOrg(it).raw || seOrg(it), ng = { ...seM.ng }; for (const u of it.u) for (const x of seBack(u)) ng[`${x.o}|${x.k}|c`] = 1; for (const w of seNoName(it)) ng[`${w}|${NM}|c`] = 1;
   const o = {}; TX_KEYS.forEach(k => { const t = k === 'memo' ? (r.memo || '').slice(it.fresh ? it.old.length : 0) : r[k]; if (t) o[k] = nmMask(seDrop(t, it), ng).t.trim(); });
-  nmRaw(o, it.u.map(u => nmMask(seText(u), ng).t)); return TX_KEYS.map(k => o[k]).filter(Boolean).join('\n');
+  nmRaw(o, seOut(it).map(x => nmMask(x, ng).t)); return TX_KEYS.map(k => o[k]).filter(Boolean).join('\n');
 }
 const seTapBtn = f => `<button onmousedown="event.preventDefault()" onclick="${f}">`;
 const seTip = (id, t, i) => `<div class="se-tipr">${t.gone ? `「${esc(t.gone.length > 14 ? t.gone.slice(0, 14) + '…' : t.gone)}」を消しました${seTapBtn(`seUngone(${id})`)}元に戻す</button>`
   : t.ask ? `「${esc(t.op[0] === 'pairs' ? t.op[1] : t.a)} → ${esc(t.op[0] === 'pairs' ? t.op[2] : t.b)}」${seTapBtn(`seLearn(${id},${i})`)}次からも直す</button>`
   : `「${esc(t.op[0] === 'pairs' ? t.op[2] : t.op[1])}」を覚えました${t.n ? `（ほかの${t.n}文も直しました）` : ''}${seTapBtn(`seForget(${id},${i})`)}取り消す</button>`}</div>`;
 const seCount = () => seItem().u.flatMap(u => u.p).filter(x => x.k !== undefined && !x.off).length;
-const seTabsIn = () => `<div class="se-tabs2">${SD.items.map((x, i) => `<button class="${i === SD.cur ? 'on' : ''}" onclick="seGo(${i})">${x.from.raw ? '✓ ' : ''}${SD.all ? md(x.from.date) + ' ' : ''}${esc(x.from.time)} ${ptLabel(ptOf(x.from.pid))}</button>`).join('')}</div>`;
+const seTabsIn = () => `<div class="se-tabs2">${SD.items.map((x, i) => `<button class="${i === SD.cur ? 'on' : ''}" onclick="seGo(${i})">${seUn(x.from) ? '未チェック ' : x.from.raw ? '✓ ' : ''}${SD.all ? md(x.from.date) + ' ' : ''}${esc(x.from.time)} ${ptLabel(ptOf(x.from.pid))}</button>`).join('')}</div>`;
 function seOldTip(it) {   // 前回から写ったままの施術メモの知らせ
   const o = nmMask(it.old, seM.ng).t; return it.old ? `<div class="se-tip"><span>前回の施術メモ「${esc(o.length > 60 ? o.slice(0, 60) + '…' : o)}」は、${it.keep ? '残しています。' : '外しています。'}</span><button class="btn btn-outline btn-sm" onclick="seKeep()">${it.keep ? '外す' : '残す'}</button></div>` : '';
 }
 function drawSeFix() {
-  const it = seItem(), v = it.from; if (!it.u) sePlan(it);
-  if (seAi(it)) { drawAi(it); return; }
+  const it = seItem(), v = seOrg(it); if (!it.u) sePlan(it);
+  if (it.busy) { $('seBody').innerHTML = seTabsIn() + '<div class="empty">AIが清書しています…</div>'; $('seFoot').innerHTML = `<button class="btn btn-outline btn-block" onclick="tryClose('seiOverlay')">キャンセル</button>`; return; }
   const old = seOldTip(it);
   const box = k => `<div class="se-sec"><h3>${txName(k)}</h3><div class="se-box" id="${SE_BOX[k]}" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="${txName(k)}" onfocus="SD.in=SD.box='${k}'" onblur="seBlur()" onkeyup="seHere()" onclick="seTap(event)"></div></div>`;
-  $('seBody').innerHTML = seTabsIn()
+  $('seBody').innerHTML = seTabsIn() + aiBar(it)
     + (SEI.ready() ? '' : '<div class="se-tip"><span>読みの一覧を読めなかったため、直す案は一部だけです。手で直すことはできます。</span></div>')
     + `<p class="se-nt"><span class="se-hit">赤い字</span>は直した所（<b id="seCnt"></b>か所）。押すと元の言葉に戻ります。違う所は、そのまま打ち直してください。</p>`
     + old + txKeys().map(box).join('') + '<div id="seTips"></div>'
     + '<details class="prev-story"><summary>話したままの文を見る</summary><div id="seRaw"></div></details>'
-    + `<button class="link-btn" onclick="seReset()">${v.raw && !it.redo ? '話したままの文から、やり直す' : '最初の案に戻す'}</button>`
-    + (AI_ON && it.fresh ? '　<button class="link-btn" onclick="aiPlain(false)">AIに渡す形に戻る</button>' : '');
+    + `<button class="link-btn" onclick="seReset()">${v.raw && !it.redo ? '話したままの文から、やり直す' : it.ai ? 'AIを使わない最初の案に戻す' : '最初の案に戻す'}</button>`;
   for (const id of txKeys().map(k => SE_BOX[k])) {
     $(id).addEventListener('compositionstart', () => { if (SD) SD.ime = true; });   // 変換している間は、描き直さない
     $(id).addEventListener('compositionend', seIme);
   }
-  $('seFoot').innerHTML = (T3_ON ? '<div class="ai-pick" id="mvLbl"></div>' + mvBtns('seMove') + '<div class="se-strip">' : '<div class="se-strip"><button id="seMv" onmousedown="event.preventDefault()" onclick="seMove()"></button>') + '<button id="seBk" onmousedown="event.preventDefault()" onclick="seUndo()">ひとつ戻す</button><button onmousedown="event.preventDefault()" onclick="seName()">選んだ字を〔名前〕に</button></div>'
-    + `<button class="btn btn-outline btn-block" onclick="tryClose('seiOverlay')">キャンセル</button><button class="btn btn-primary btn-block" onclick="saveSei()">${SD.items.some((x, i) => i !== SD.cur && !x.from.raw) ? '保存して次へ' : '保存する'}</button>`;
+  $('seFoot').innerHTML = (T3_ON ? '<div class="ai-pick" id="mvLbl"></div>' + mvBtns('seMove') + '<div class="se-strip">' : '<div class="se-strip"><button id="seMv" onmousedown="event.preventDefault()" onclick="seMove()"></button>') + '<button id="seUp" onmousedown="event.preventDefault()" onclick="seShift(-1)">↑ 上へ</button><button id="seDn" onmousedown="event.preventDefault()" onclick="seShift(1)">↓ 下へ</button></div><div class="se-strip"><button id="seBk" onmousedown="event.preventDefault()" onclick="seUndo()">ひとつ戻す</button><button onmousedown="event.preventDefault()" onclick="seName()">選んだ字を〔名前〕に</button></div>'
+    + `<button class="btn btn-outline btn-block" onclick="tryClose('seiOverlay')">キャンセル</button><button class="btn btn-primary btn-block" onclick="saveSei()">${SD.items.some((x, i) => i !== SD.cur && seOpen(x)) ? '保存して次へ' : '保存する'}</button>`;
   seDraw();
 }
 function seDraw() {   // 2つの箱を描き直す。打っている位置は、文の中の何文字目かで戻す
-  if (!SD || SD.wait || SD.view !== 'fix' || !seItem().u) return;
-  if (seAi(seItem())) { drawSeFix(); return; }
+  if (!SD || SD.wait || SD.view !== 'fix' || !seItem().u || seItem().busy) return;
   const c = SD.in ? seCaret() : null, it = seItem();
   for (const k of txKeys()) $(SE_BOX[k]).innerHTML = seBoxIn(it, k);
   $('seRaw').textContent = seRawText(it); SD.stale = false; $('seCnt').textContent = seCount(); if (c) seCaret(c);
@@ -3235,10 +3249,11 @@ function mvShow(k, t) {
 }
 function seStrip() {   // 下の決まった場所のボタン：いま押している文を、もう一方の箱へ
   $('seBk').disabled = !SD.past.length;
-  const it = seItem(), u = it.u.find(x => x.id === SD.on && seHas(x)), b = $('seMv');
-  if (T3_ON) mvShow(u?.box, u && seText(u));
+  const it = seItem(), u = it.u.find(x => x.id === SD.on && seHas(x)), b = $('seMv'), g = seLine(it, u), G = u ? seGroups(it, u.box) : [];
+  $('seUp').disabled = !u || G[0].includes(u); $('seDn').disabled = !u || G[G.length - 1].includes(u);
+  if (T3_ON) mvShow(u?.box, g.map(seText).join(''));
   else { b.disabled = !u; b.textContent = !u ? '文を押すと、移せます' : u.box === 'memo' ? '↓ この文を本当の記録へ' : '↑ この文を施術メモへ'; }
-  for (const x of it.u) $('seU' + x.id)?.classList[u && x.id === SD.on ? 'add' : 'remove']('on');
+  for (const x of it.u) $('seU' + x.id)?.classList[g.includes(x) ? 'add' : 'remove']('on');
 }
 const seRead = e => e.innerText.replace(/\u00a0/g, ' ').replace(/\s+$/, '');
 const seSim = (a, b) => { let p = Array(b.length + 1).fill(0); for (const x of a) { const q = [0]; for (let j = 0; j < b.length; j++) q.push(x === b[j] ? p[j] + 1 : Math.max(p[j + 1], q[j])); p = q; } return 2 * p[b.length] / (a.length + b.length || 1); };
@@ -3278,10 +3293,10 @@ function seHide(it) {   // 〔名前〕にすると決めた言葉を、この�
 }
 function seName() {   // 選んだ字を〔名前〕に。この記録の中の同じ言葉を全部。話したままの文からも消える
   const s = window.getSelection?.(), w = String(s || '').trim(), n = s?.anchorNode, it = seItem();
-  if (!w || w.length > 12 || /[。、\n〔〕]/.test(w) || !(n && $('seBody').contains(n))) { toast('名前の字を選んでから、押してください'); return; }
+  if (!w || w.length > 20 || /[。、\n〔〕]/.test(w) || !(n && $('seBody').contains(n))) { toast('名前の字を選んでから、押してください'); return; }
   seFlush(); sePast(); it.names.add(w); it.dirty = true; seHide(it); seDraw(); toast('〔名前〕にしました。話したままの文からも消えます');
 }
-const seFlush = () => { if (SD && !SD.wait && SD.view === 'fix' && seItem().u) seAi(seItem()) ? aiRead() : seSync(); };   // ボタンを押したとき：打ちかけの文を、先に受け取る
+const seFlush = () => { if (SD && !SD.wait && SD.view === 'fix' && seItem().u && !seItem().busy) seSync(); };   // ボタンを押したとき：打ちかけの文を、先に受け取る
 const seLater = () => setTimeout(() => { if (SD && SD.stale && !SD.ime) seDraw(); }, 150);     // 押したボタンが動かないように、少し待って描き直す
 function seBlur() { if (!SD) return; SD.in = SD.ime = false; seFlush(); seLater(); }
 function seIme() { if (!SD) return; SD.ime = false; seLater(); }
@@ -3302,14 +3317,32 @@ function seTog(id, j) {
   seDraw();
 }
 // 手で〔名前〕にした字を押した：この記録の中の同じ言葉を、全部元に戻す。伏せる言葉からも外す（話したままの文にも残る）
-const seLab = x => !!x.o && (x.k || '').includes(NM);
+const seLab = x => !!x.o && YE_LAB.test(x.k || '');
 function seShow(it, x) {
-  const ws = [...it.names].filter(w => x.o.includes(w)); ws.forEach(w => it.names.delete(w)); it.dirty = true;
+  const ws = [...it.names, ...it.hide.keys()].filter(w => x.o.includes(w)); ws.forEach(w => { it.names.delete(w); it.hide.delete(w); }); it.dirty = true;
   for (const u of it.u) u.p = u.p.map(y => y === x || y.hand && seLab(y) && ws.some(w => y.o.includes(w)) ? { t: y.o } : y);
 }
-function seMove(to) { seFlush(); const u = seUnit(SD.on); if (u && u.box !== to) { sePast(); seTo(seItem(), u, to || (u.box === 'memo' ? 'story' : 'memo')); u.moved = true; seItem().dirty = true; } seDraw(); }
+function seGroups(it, box) {   // 箱の中の並び。「・」で始まる行は1行をひとかたまり、ほかは1文ずつ
+  const G = []; let g = null;
+  for (const u of seIn(it, box)) { if (g) g.push(u); else { G.push([u]); if (/^\s*・/.test(seText(u))) g = G[G.length - 1]; } if (u.br) g = null; }
+  return G;
+}
+const seLine = (it, u) => !u ? [] : seGroups(it, u.box).find(g => g.includes(u)) || [u];
+function seMove(to) {
+  seFlush(); const it = seItem(), u = seUnit(SD.on);
+  if (u && u.box !== to) { sePast(); const g = seLine(it, u), z = to || (u.box === 'memo' ? 'story' : 'memo'), ends = [u.box, z].flatMap(k => seGroups(it, k).map(y => y[y.length - 1])); for (const x of g) { seTo(it, x, z); x.moved = true; } g.forEach((x, i) => { x.br = i === g.length - 1; });
+    if (it.ai) { for (const k of ends) k.br = true; it.u = [...it.u.filter(x => !g.includes(x)), ...g]; }   // AIの文は、移した先のいちばん下へ（話した順番がないため）
+    it.dirty = true; }
+  seDraw();
+}
+function seShift(d) {   // いま押している行（文）を、箱の中で上へ・下へ【tom 12/30：順番の入れ替えは自分でする】
+  seFlush(); const it = seItem(), u = seUnit(SD.on); if (!u) return;
+  const G = seGroups(it, u.box), i = G.findIndex(g => g.includes(u)), j = i + d; if (i < 0 || j < 0 || j >= G.length) { seDraw(); return; }
+  sePast(); const br = G.map(g => !!g[g.length - 1].br), old = G.flat(), at = old.map(x => it.u.indexOf(x)); [G[i], G[j]] = [G[j], G[i]];
+  G.forEach((g, k) => { g[g.length - 1].br = br[k]; }); G.flat().forEach((x, k) => { it.u[at[k]] = x; }); it.dirty = true; seDraw();
+}
 function seUngone(id) { seFlush(); const u = seUnit(id); if (u && !seHas(u)) { sePast(); seSet(u); u.touch = false; u.tips = []; } seDraw(); }
-function seReset() { seFlush(); sePast(); const it = seItem(); if (it.from.raw && !it.redo) it.redo = true; it.u = null; drawSei(); toast('最初の案に戻しました'); }
+function seReset() { seFlush(); sePast(); const it = seItem(); if (seOrg(it).raw && !it.redo) it.redo = true; it.u = null; drawSei(); toast('最初の案に戻しました'); }
 function seDone(u, b) {   // 1文の直しを受け取り、覚える
   const it = seItem(), a = seText(u); if (a.trim() === b.trim()) return;
   const H = SEI.diff(u.raw, b, seM), was = seBack(u), back = u.cut ? was : (u.app || []).filter(x => !H.some(h => h.p < x.at + x.o.length && x.at < h.q)), now = back.filter(x => !was.includes(x));
@@ -3342,123 +3375,191 @@ function seStudy(t) {
 }
 function seLearn(id, i) { seFlush(); const t = seUnit(id)?.tips?.[i]; if (t) { sePast(); seStudy(t); } seDraw(); }
 function seForget(id, i) { seFlush(); const u = seUnit(id), t = u?.tips?.[i]; if (t) { sePast(); seOp(t.op[0], t.op[1], t.old); u.tips.splice(i, 1); seAgain(seItem()); } seDraw(); }
+function seBuild(it, ops, un) {   // 保存する形を作る（書き込まない）。un：読む前の自動の保存。ops：覚える言葉（ここに足す）
+  const org = seOrg(it), src = clone(it.from), n = [0, it.hand, 0];
+  if (it.base) for (const k of [...TX_KEYS, 'raw']) if (org[k] === undefined) delete src[k]; else src[k] = clone(org[k]);
+  for (const u of it.u0 ? [...it.u0, ...it.u] : it.u) {
+    n[0] += u.p.filter(x => x.k !== undefined && x.k !== NM && !x.off && !x.hand).length;
+    for (const x of seBack(u)) {   // 元に戻した言葉は、次から直さない（名前ではない言葉も、ここで覚える）
+      const c = SEI.clue(u.raw, x.o); n[2]++;
+      ops.push(['ng', `${x.o}|${x.k}|${c}`, 1]); if (c === 't') ops.push(['pairs', x.o, 0]);
+    }
+  }
+  if (!src.raw) src.raw = { memo: src.memo || '', ...(src.cond ? { cond: src.cond } : {}), story: src.story || '' };   // 話したままの文は、最初の1回だけ写して、ずっと残す（名前だけは消す）
+  for (const k of TX_KEYS) if (src.raw[k] !== undefined) src.raw[k] = seDrop(src.raw[k], it);
+  src.raw.n = !org.raw || it.redo ? n : (src.raw.n || [0, 0, 0]).map((x, i) => x + n[i]);
+  if (un) src.raw.un = 1; else delete src.raw.un;
+  src.memo = seDrop([it.keep ? it.old : '', seJoin(it, 'memo')].filter(Boolean).join('\n'), it);
+  if (T3_ON) txPut(src, 'cond', seDrop(seJoin(it, 'cond'), it));
+  src.story = seDrop(seJoin(it, 'story'), it);
+  for (const w of seNoName(it)) ops.push(['ng', `${w}|${NM}|c`, 1]);   // 赤い〔名前〕を押して戻した言葉は、名前ではないと覚える
+  let learn = ops.length ? seLearnApply(S.master.learn, ops) : S.master.learn;
+  const ng = learn?.ng || {}, typed = nmFind(`${src.memo}\n${src.cond || ''}\n${src.story}`, ng), [v, hid] = nmRec(src, ng);
+  { const f = nmForget(learn, [...it.names, ...it.hide.keys(), ...hid.map(x => x.w)]); if (f.length) { ops.push(...f); learn = seLearnApply(learn, f); } }
+  nmRaw(v.raw, seOut(it).map(x => nmMask(x, ng).t));   // AIの文は言い回しが違うので、渡す前の文と比べる
+  return { src, v, hid, typed, learn };
+}
 function saveSei() {
   return solo(async () => {
     seFlush();
-    const sd = SD, it = seItem(); if (seAi(it) && !it.ai) return;   // AIに渡す前の文は、まだ保存しない
+    const sd = SD, it = seItem(); if (it.busy) return;   // AIの返事を待つ間は、保存しない
     if (!await readyToWrite(it.from) || SD !== sd) return;
-    const src = clone(it.from), ops = [...sd.ops], n = [0, it.hand, 0], ai = seAi(it) ? it.ai : null;
-    for (const u of it.u) {
-      n[0] += u.p.filter(x => x.k !== undefined && x.k !== NM && !x.off && !x.hand).length;
-      for (const x of seBack(u)) {   // 元に戻した言葉は、次から直さない（名前ではない言葉も、ここで覚える）
-        const c = SEI.clue(u.raw, x.o); n[2]++;
-        ops.push(['ng', `${x.o}|${x.k}|${c}`, 1]); if (c === 't') ops.push(['pairs', x.o, 0]);
-      }
-    }
-    if (!src.raw) src.raw = { memo: src.memo || '', ...(src.cond ? { cond: src.cond } : {}), story: src.story || '' };   // 話したままの文は、最初の1回だけ写して、ずっと残す（名前だけは消す）
-    for (const k of TX_KEYS) if (src.raw[k] !== undefined) src.raw[k] = seDrop(src.raw[k], it);
-    src.raw.n = !it.from.raw || it.redo ? n : (src.raw.n || [0, 0, 0]).map((x, i) => x + n[i]);
-    src.memo = seDrop([it.keep ? it.old : '', ai ? ai.memo : seJoin(it, 'memo')].filter(Boolean).join('\n'), it);
-    if (T3_ON) txPut(src, 'cond', seDrop(ai ? ai.cond : seJoin(it, 'cond'), it));
-    src.story = seDrop(ai ? ai.story : seJoin(it, 'story'), it);
-    let learn = ops.length ? seLearnApply(S.master.learn, ops) : S.master.learn, ng = learn?.ng || {}, typed = nmFind(`${src.memo}\n${src.cond || ''}\n${src.story}`, ng), [v, hid] = nmRec(src, ng);
-    { const f = nmForget(learn, [...it.names, ...it.hide.keys(), ...hid.map(x => x.w)]); if (f.length) { ops.push(...f); learn = seLearnApply(learn, f); } }
-    nmRaw(v.raw, it.u.map(u => nmMask(seText(u), ng).t));
+    const ops = [...sd.ops], { src, v, hid, typed, learn } = seBuild(it, ops);
     S.visits[v.id] = v;
     if (ops.length) S.master = { ...S.master, learn };
     if (!save()) return;
     nmNote(src, v, hid.filter(x => typed.some(h => h.w === x.w)));   // 赤い字で見えていた分は、知らせない
-    sd.ops = []; sd.past = []; sd.saved = [...sd.saved.filter(x => x !== v.id), v.id]; seTeach(); it.from = clone(v); it.u = null; it.ai = null; it.redo = it.plain = false; seRebuild();
-    for (const x of sd.items) if (x.u) { if (x.dirty) seAgain(x); else x.u = null; }
-    const next = sd.items.findIndex(x => !x.from.raw);
+    aiNote(it);
+    sd.ops = []; sd.past = []; sd.saved = [...sd.saved.filter(x => x !== v.id), v.id]; seTeach(); it.from = clone(v); it.u = null; it.ai = it.base = null; it.redo = false; seRebuild();
+    for (const x of sd.items) if (x.u) { if (x.dirty || x.busy || x.ai) seAgain(x); else x.u = null; }
+    const next = sd.items.findIndex(seOpen);
     if (next < 0 && sd.all) { closeSei(); render(); openData(); toast('清書が終わりました ✓'); return; }   // そのまま、記録CSVを書き出せるように
     toast('清書を保存しました ✓'); SD.stale = true; SD.view = 'fix'; seGo(next >= 0 ? next : sd.cur); render();
   });
 }
-/* ───────── AIに渡す形の清書（試し場だけ：AI_ON） ─────────
-   開く → 送る文の黄色を確かめる → 「AIに渡す」 → 返った文を1回読んで直す → 保存（保存の道は、今までの saveSei の1本）
-   ・渡すのは aiReq の2つだけ（今日話した文・tomの言葉）。患者ID・ネーム・日付・バイタル・前回の施術メモは入れない
-   ・送り先は、まだない。試し場では、作り置きの返事（fake-db.js の FAKE_AI）が返る
-   ・伏せた言葉は、記録・話したままの文の両方から消える（保存のとき） */
-const seAi = it => AI_ON && !!it.u && it.fresh && !it.plain;
-const aiText = it => it.u.filter(seHas).map(u => seText(u) + (u.nl ? '\n' : '')).join('').trim();
-const aiRed = it => {   // アプリが直した言葉の場所（aiText の中の何文字目か）。押すと元の言葉に戻る
-  let s = ''; const o = [];
-  for (const u of it.u.filter(seHas)) { u.p.forEach((x, j) => { const w = x.k === undefined ? x.t : x.off ? x.o : x.k; if (x.k !== undefined && w && !YE_LAB.test(w)) o.push({ at: s.length, w, id: u.id, j, off: x.off, hand: x.hand }); s += w; }); if (u.nl) s += '\n'; }
-  const n = s.length - s.trimStart().length; return o.map(x => ({ ...x, at: x.at - n }));
-};
-const aiLeft = it => yeFind(aiText(it), seM).filter(x => !(x.n && it.okd.has(x.w)));   // まだ確かめていない黄色
-const aiReq = it => ({ text: aiText(it), words: Object.keys(seM.words).filter(w => !yeFind(w, seM).length) });
-const aiAsk = q => window.FAKE_AI ? window.FAKE_AI(q) : Promise.reject(new Error('送り先は、まだない'));
-const aiRaw = it => `<details class="prev-story"><summary>話したままの文を見る</summary><div id="seRaw">${esc(seRawText(it))}</div></details>`;
-const aiSaveName = () => SD.items.some((x, i) => i !== SD.cur && !x.from.raw) ? '保存して次へ' : '保存する';
-const aiFoot = (a, b) => `<button class="btn btn-outline btn-block" onclick="tryClose('seiOverlay')">キャンセル</button><button class="btn btn-primary btn-block" id="aiGoBtn" onclick="${a}">${b}</button>`;
-function drawAi(it) {
-  if (it.ai) return drawAiBack(it);
-  $('seBody').innerHTML = seTabsIn() + `<div class="se-sec"><h3>AIに渡す文の確かめ</h3><p class="se-nt" id="aiRd"></p><p class="se-nt" id="aiSt"></p><div class="se-box ai-box" id="aiBox"></div></div>` + aiRaw(it)
-    + '<button class="link-btn" onclick="aiPlain(true)">AIを使わずに清書する</button>';
-  drawAiBox(it);
+/* ───────── AIで清書する（AI_ON） ─────────
+   青いボタン＝いま開いている1件だけ。白いボタン＝残りもまとめて【tom 12/30】。1件ずつ順に、Macの中の道具（清書の道具/道具.js）へ渡す → 返った文を、同じ3つの箱に入れる → すぐ「未チェック」で自動保存 → 読んで直して保存すると、チェック済み（保存する形は seBuild の1つ）
+   ・渡すのは aiReq の2つだけ（伏せた本文・用語）。患者ID・ネーム・日付・時刻・バイタル・前回の施術メモは入れない
+   ・聞かずに伏せる【tom 12/30】。名前・電話・住所・生年月日・メールは、伏せたまま残す（赤い字を押せば戻せる）。会社・施設・地名・知らないカタカナは、番号の印にして渡し、返ったら元の言葉に戻す
+   ・「さん」などの付かない初めての名前は、見落とすことがある。だから「安全」とは書かない
+   ・道具につながらない・枠切れの時は、AIを使わない形のまま続けられる
+   ・Safariは、ページからMacの中へじかに送るのを止める。小さな窓を開いて受け渡す（12/30に確かめた） */
+const AI_TOOL = 'http://127.0.0.1:47831', AI_KEEP = new Set(['名前', '電話', '住所', '生年月日', 'メール']);
+const aiL = { w: null, ready: false, wait: null, q: new Map(), n: 0 }, aiNew = { add: new Set(), del: new Set() };   // aiNew：手で〔名前〕にした言葉・名前ではなかった言葉。Macの道具だけに渡す（保存先には送らない）
+addEventListener('message', e => {
+  if (e.origin !== AI_TOOL || !aiL.w || e.source !== aiL.w || !e.data) return;
+  if (e.data.ready) { aiL.ready = true; aiL.wait?.(true); } else if (aiL.q.has(e.data.id)) { aiL.q.get(e.data.id)(e.data.r || { err: 'other' }); }
+});
+function aiOpen() {   // ボタンを押したその場で呼ぶ（あとからでは、窓を開けない）
+  if (window.FAKE_AI) return Promise.resolve(true);
+  if (aiL.w && !aiL.w.closed && aiL.ready) return Promise.resolve(true);
+  aiL.ready = false; aiL.w = window.open(AI_TOOL + '/', 'houmon_seisho', 'width=380,height=170'); if (!aiL.w) return Promise.resolve(false);
+  return new Promise(res => { const k = setTimeout(() => res(false), 7000); aiL.wait = v => { clearTimeout(k); res(v); }; });
 }
-function drawAiBox(it) {
-  const t = aiText(it), L = aiLeft(it), on = L.find(x => x.at === it.at), R = aiRed(it), Q = [...L.map(x => ({ ...x, y: 1 })), ...[...t.matchAll(new RegExp(YE_LAB, 'g'))].map(m => ({ at: m.index, w: m[0] }))];
-  const P = [...Q, ...R.filter(x => !Q.some(y => x.at < y.at + y.w.length && y.at < x.at + x.w.length))].sort((a, b) => a.at - b.at), rn = R.filter(x => !x.off).length;   // 黄色と重なる所は、黄色を出す
-  let o = '', q = 0;
-  for (const x of P) { o += esc(t.slice(q, x.at)) + (x.y ? `<span class="se-ye${x.n ? ' n' : ''}${x === P.find(y => on && y.at === on.at) ? ' on' : ''}" role="button" tabindex="0" onclick="aiPick(${x.at})">${esc(x.w)}</span>` : `<span class="${x.off ? 'se-off' : 'se-hit'}"${x.id && !x.hand ? ` data-j="${x.j}" onclick="aiTog(${x.id},${x.j})"` : ''}>${esc(x.w)}</span>`); q = x.at + x.w.length; }
-  $('aiBox').innerHTML = o + esc(t.slice(q));
-  $('aiRd').innerHTML = rn ? `<span class="se-hit">赤い字</span>は直した所（<b>${rn}</b>か所）。押すと元の言葉に戻ります。` : '';
-  $('aiSt').textContent = it.busy ? 'AIの返事を待っています…' : L.length ? `黄色があと${L.length}個` : '黄色は残っていません。見落としがないか、文も見てください';
-  const nm = `<button ${it.busy ? 'disabled' : ''} onmousedown="event.preventDefault()" onclick="seName()">選んだ字を〔名前〕に</button>`;   // 下の行の数はいつも同じ（ボタンの場所が動かない）
-  $('seFoot').innerHTML = `<div class="ai-pick">${it.busy ? 'お待ちください' : on ? `「${esc(on.w)}」（${on.k}かも）` : L.length ? '黄色の言葉を押してください' : '黄色はありません'}</div><div class="se-strip">${on && !it.busy ? `<button onclick="aiSet(1)">〔${on.k}〕に伏せる</button><button onclick="aiSet(0)">${on.n ? '今回は大丈夫' : '大丈夫（次から付けない）'}</button>` : nm}</div>`
-    + aiFoot('aiGo()', 'AIに渡す');
-  $('aiGoBtn').disabled = !!it.busy;
+function aiSend(m) {
+  if (window.FAKE_AI) return Promise.resolve(window.FAKE_AI(m)).catch(() => ({ err: 'other' }));
+  if (!aiL.w || aiL.w.closed) return Promise.resolve({ err: 'gone' });
+  return new Promise(res => {
+    const id = ++aiL.n, end = r => { clearTimeout(k); clearInterval(z); aiL.q.delete(id); res(r); }, k = setTimeout(() => end({ err: 'slow' }), 140000), z = setInterval(() => { if (!aiL.w || aiL.w.closed) end({ err: 'gone' }); }, 1000);
+    aiL.q.set(id, end); aiL.w.postMessage({ id, m }, AI_TOOL);
+  });
 }
-function aiTog(id, j) { const it = seItem(); if (it.busy) return; it.at = -1; seTog(id, j); }   // 〔名前〕などは、ここでは戻せない（押しまちがいで、伏せた名前を渡さないため）
-function aiPick(at) { const it = seItem(); if (it.busy) return; it.at = at; drawAiBox(it); $('aiBox').querySelector('.on')?.scrollIntoView({ block: 'nearest' }); }
-function aiSet(hide) {   // いま押している黄色を、伏せる／大丈夫にする。そのまま次の黄色へ進む
-  const it = seItem(), x = aiLeft(it).find(y => y.at === it.at); if (!x || it.busy) return;
-  it.dirty = true;
-  if (!hide) { if (x.n) it.okd.add(x.w); else seOp('ok', x.w, 1); }
-  else { if (x.k === '名前') it.names.add(x.w); else it.hide.set(x.w, `〔${x.k}〕`); seHide(it); }
-  const L = aiLeft(it), nx = L.find(y => y.at >= x.at) || L[0];
-  if (nx) aiPick(nx.at); else { it.at = -1; drawAiBox(it); }
+function aiShut() { try { aiL.w?.close(); } catch (_) {} aiL.w = null; aiL.ready = false; }
+// 伏せる所：yeFind・nmFind に、施設の名前などの見つけ方を足したもの → [{at, w, k}]
+const AI_NOT = /^(?:これ|それ|あれ|どれ|だれ|こと|もの|ひと|ところ|きょう|きのう|あした|いつも|あとで|ほかの?|べつの?|その|この|あの|また|それから|みんな|みな|おたく|おく|まで|から|すぐ|もう|ずっと|たまに|ときどき|おなじ|ちかく|となり|むかし|さっき|いま|あと|たぶん|なに|でも|やはり|やっぱり|いろいろ|まだ|はじめて|ひさしぶり|とても|かなり|すこし|ちょっと)/;
+const AI_TAIL = /^.?[はがをにでともの]$|(?:には|では|とは|から|まで|より|にも|でも|とも|ので|のに|けど|って)$/;   // 名前ではなく、つなぎの言葉で終わる物
+function aiFind(t, not = new Set()) {   // not：この記録で、名前ではないと戻した言葉
+  const C = [], put = (at, w, k) => { if (w) C.push({ at, w, k }); }, known = w => not.has(w) || nmKeys(w).some(k => seM.ng[k]);
+  for (const x of yeFind(t, seM)) if (!(x.k === '名前' && known(x.w))) put(x.at, x.w, x.n ? x.k : x.k === '名前' ? '語' : x.k);
+  for (const x of nmFind(t, seM.ng)) if (!known(x.w)) put(x.at, x.w, '名前');
+  for (const m of t.matchAll(/[A-Za-z0-9._%+-]+[@＠][A-Za-z0-9.-]+/g)) put(m.index, m[0], 'メール');
+  for (const m of t.matchAll(/[0-9０-９]{2,5}[-－ー−‐– 　の(（][0-9０-９]{1,4}[-－ー−‐– 　の)）][0-9０-９]{3,4}/g)) put(m.index, m[0], '電話');
+  for (const m of t.matchAll(/(^|[^ぁ-ん])([ぁ-ん]{2,6}?)(?=様|先生|氏(?!名)|くん|君)/gm)) if (!AI_NOT.test(m[2]) && !AI_TAIL.test(m[2]) && !known(m[2])) put(m.index + m[1].length, m[2], '名前');
+  for (const m of t.matchAll(/(^|[^一-龠々])([一-龠々])(?=様|先生|氏(?!名)|くん|君|ちゃん)/gm)) if (!/[皆王神殿客奥若大女男母父兄姉弟妹嫁婿孫娘赤坊子彼貴何同新旧前元主各両諸]/.test(m[2]) && !known(m[2])) put(m.index + m[1].length, m[2], '名前');
+  for (const m of t.matchAll(/[A-Za-zＡ-Ｚａ-ｚ]{2,}(?=さん|様|先生|氏|くん|君|ちゃん)/g)) if (!/^(?:PT|OT|ST|Dr|ＰＴ|ＯＴ|ＳＴ)$/i.test(m[0])) put(m.index, m[0], '名前');
+  const org = '(?:病院|医院|クリニック|診療所|薬局|整骨院|整形外科|内科|歯科|眼科|デイサービス|デイケア|デイ|ホーム|事業所|作業所|センター|ステーション|会社|施設|ハウス|の里|の家|の郷|苑|園|荘)';
+  for (const m of t.matchAll(new RegExp(`(^|[^ぁ-ん])([ぁ-ん]{2,8})(${org}+)`, 'gm'))) if (!AI_NOT.test(m[2]) && !AI_TAIL.test(m[2]) && !/[てた]$/.test(m[2])) put(m.index + m[1].length, m[2] + m[3], '施設');
+  for (const m of t.matchAll(/[一-龠々ァ-ヴーA-Za-z]{2,10}(?:事業所|作業所|デイ|ハウス|苑|の里|の家|の郷)/g)) if (!/^(?:訪問|介護|看護|福祉|就労|支援|居宅|地域|自宅|実家|息子|娘|友人|本人|隣|近所|ビニール|モデル|親戚|妹|弟|兄|姉|孫|両親|知人|ショート|サービス)+(?:事業所|作業所|デイ|ハウス|の家|の里)$/.test(m[0])) put(m.index, m[0], '施設');
+  for (const m of t.matchAll(/(?:ホーム|ステーション|センター|事業所|作業所|薬局|クリニック|病院|医院|施設|ハウス|デイサービス|デイケア|ケアプラン)([ぁ-んァ-ヴー]{2,8}?|[一-龠々])(?=に|の|が|は|を|へ|で|と|も|か|さ|、|。|\n|$)/g)) if (!/^[のにはがをでとへやか]|^も(?!み)|^(?:さん|する|した|して|まで|より|など|だっ|だと|です|って|ごと|いき|いっ|いく|行|来|内|外|側|前|後|長|職|食|名|代|等|用)/.test(m[1]) && !AI_NOT.test(m[1])) put(m.index, m[0], '施設');
+  for (const m of t.matchAll(/[一-龠々ァ-ヴーA-Za-z]{2,8}(?:製作所|製造所|産業|興業|運輸|運送|不動産|電機|印刷|水産|食品|農園|牧場|商会|組合|協会|学園|学院|旅館|温泉|保育所)/g)) put(m.index, m[0], '会社');
+  for (const m of t.matchAll(/デイ(?!サービス|ケア)[ぁ-んァ-ヴー一-龠]{2,8}?(?=に|の|が|は|を|へ|で|と|も|、|。|\n|$)/g)) put(m.index, m[0], '施設');
+  const lab = [...t.matchAll(/〔[^〔〕\n]{1,8}〕/g)].map(m => ({ at: m.index, w: m[0] })), hit = (x, y) => x.at < y.at + y.w.length && y.at < x.at + x.w.length, out = [];
+  for (const c of C.sort((p, q) => AI_KEEP.has(q.k) - AI_KEEP.has(p.k) || q.w.length - p.w.length)) {
+    if (lab.some(y => hit(c, y))) continue;
+    const o = out.filter(y => hit(c, y)); if (!o.length) { out.push(c); continue; }
+    if (AI_KEEP.has(c.k) || o.some(y => AI_KEEP.has(y.k))) continue;
+    const at = Math.min(c.at, ...o.map(y => y.at)), end = Math.max(...[c, ...o].map(y => y.at + y.w.length));   // 施設の名前などが重なったら、広いほうまで伏せる
+    for (const y of o) out.splice(out.indexOf(y), 1); out.push({ at, w: t.slice(at, end), k: '施設' });
+  }
+  return out.sort((p, q) => p.at - q.at);
 }
-async function aiGo() {
-  const sd = SD, it = seItem(), L = aiLeft(it); if (it.busy) return;
-  if (L.length) { aiPick(L[0].at); toast(`先に、黄色のあと${L.length}個を確かめてください`); return; }
-  it.busy = it.dirty = true; drawAiBox(it); let r = null;   // dirty：待つ間に別の記録を保存しても、この記録を作り直さない
-  try { r = await aiAsk(aiReq(it)); } catch (e) { console.warn('ai', e); }
-  it.busy = false; if (SD !== sd) return;
-  if (r && (r.memo || r.cond || r.story)) { it.ai = { memo: r.memo || '', cond: T3_ON && r.cond || '', story: [!T3_ON && r.cond, r.story].filter(Boolean).join('\n'), note: r.note || '' }; SD.ln = null; it.keep = !it.ai.memo; it.dirty = true; }
-  else toast('返事がありませんでした。もう一度押すか、AIを使わずに清書してください');
-  if (SD.view === 'fix' && seItem() === it) { drawSei(); $('seiOverlay').scrollTop = 0; }
+function aiMake(it) {   // 渡す文と、番号の印の控え（控えは渡さない）
+  const map = new Map(), by = new Map(), tag = (w, k) => { const z = k + '|' + w; if (!by.has(z)) { const s = `〔${k}${by.size + 1}〕`; by.set(z, s); map.set(s, { w, k }); } return by.get(z); };
+  let t = it.u.filter(seHas).map(u => u.p.map(x => x.k === undefined ? x.t : x.off ? x.o : x.k === NM && x.o ? tag(x.o, '名前') : x.k).join('') + (u.nl ? '\n' : '')).join('').trim();
+  const W = [...map.values()].filter(x => x.k === '名前').map(x => x.w).concat([...it.names]).filter(w => w.length > 1).sort((a, b) => b.length - a.length);   // 1か所で名前と分かった言葉は、「さん」のない所も伏せる
+  const out = s => s.split(/(〔[^〔〕\n]{1,8}〕)/);
+  const all = () => { for (const w of W) t = out(t).map((x, i) => i % 2 ? x : x.split(w).join(tag(w, '名前'))).join(''); };
+  all(); const F = aiFind(t, new Set(it.u.flatMap(u => seBack(u).map(x => x.o)))); for (const x of [...F].reverse()) t = t.slice(0, x.at) + tag(x.w, x.k) + t.slice(x.at + x.w.length);
+  W.splice(0, W.length, ...F.filter(x => x.k === '名前' && x.w.length > 1).map(x => x.w)); all();
+  return { t, map };
 }
-const AI_BOX = { memo: 'aiMemo', cond: 'aiCond', story: 'aiStory' };
-function drawAiBack(it) {
-  $('seBody').innerHTML = seTabsIn() + `<p class="se-nt"><b>AIから返った文</b>です。1回読んで、違う所はそのまま打ち直して保存してください。${it.ai.note ? `<br>${esc(it.ai.note)}` : ''}</p>` + seOldTip(it)
-    + txKeys().map(k => `<div class="se-sec"><h3>${txName(k)}</h3><div class="se-box" id="${AI_BOX[k]}" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="${txName(k)}" onblur="aiRead()" onkeyup="aiHere('${k}')" onclick="aiHere('${k}')">${esc(it.ai[k])}</div></div>`).join('')
-    + aiRaw(it) + '<button class="link-btn" onclick="aiUndo()">AIに渡す前に戻る</button>';
-  $('seFoot').innerHTML = (T3_ON ? '<div class="ai-pick" id="mvLbl"></div>' + mvBtns('aiMove') : '') + aiFoot('saveSei()', aiSaveName());
-  if (T3_ON) mvShow(SD.ln?.k, SD.ln?.t);
+const aiReq = t => ({ text: t, words: Object.keys(seM.words).filter(w => w.length <= 40 && !yeFind(w, seM).length) });
+const aiCan = it => (!seOrg(it).raw || it.redo) && !it.ai && !it.busy, aiRest = () => SD.items.filter(x => x !== seItem() && aiCan(x) && !x.from.raw && !!(x.from.story || '').trim());
+const aiMac = () => !!window.FAKE_AI || /Mac/.test(navigator.platform || '') && !navigator.maxTouchPoints;   // 道具はMacの中にある。iPhoneでは、ボタンを出さない
+const AI_ERR = { login: 'Claudeのログインが切れています', limit: 'Claudeの枠を使い切っています', slow: '返事に時間がかかりすぎました', nocli: 'MacにClaude Codeが見つかりません', save: '返った清書を、自動で保存できませんでした', list: 'Macの「伏せる言葉」の一覧を読めません' };
+async function aiStart(all) {   // all：残りもまとめて
+  if (!SD || SD.wait || SD.run) return;
+  seFlush(); const sd = SD, link = aiOpen(), L = [seItem(), ...(all ? aiRest() : [])].filter(aiCan); sd.err = '';
+  for (const it of L) if (!it.u) sePlan(it);
+  const J = L.filter(it => it.u.some(seHas)); if (!J.length) return;
+  sd.run = true; J.forEach(it => { it.busy = true; }); sd.past = sd.past.filter(z => !J.includes(sd.items[z.i])); SD.in = false; SD.on = null; drawSei();
+  let err = await link ? '' : 'gone';
+  if (!err && SD === sd) await aiTell();
+  for (const it of J) {
+    if (err || SD !== sd) { it.busy = false; continue; }   // 画面を閉じたら、次の記録は送らない
+    const q = aiMake(it), r = await aiSend(aiReq(q.t));
+    if (r && !r.err && (r.memo || r.cond || r.story)) { aiPut(sd, it, r, q); if (!await aiKeep(it)) err = 'save'; }   // 閉じたあとに返った1件も、むだにせず保存する
+    else { err = r?.err || 'other'; if (err === 'slow' || err === 'other') { sd.err = err; err = ''; } }   // その1件だけの不調なら、次の記録へ進む
+    it.busy = false;
+    if (!err && SD === sd && sd.view === 'fix' && it === seItem()) drawSei();
+  }
+  if (err) sd.err = err;
+  sd.run = false; if (!SD) aiShut();
+  if (SD === sd && sd.view === 'fix' && !SD.in) { seFlush(); drawSei(); }   // 別の記録を打っている間は、描き直さない
 }
-function aiHere(k) {   // 返った文で、いま押している行
-  if (!T3_ON) return; const c = seCaret(), t = seRead($(AI_BOX[k])); if (!c) return;
-  const i = t.slice(0, c.at).split('\n').length - 1, x = t.split('\n')[i] || ''; SD.ln = x.trim() ? { k, i, t: x } : null; mvShow(SD.ln?.k, SD.ln?.t);
+async function aiKeep(it) {   // 返った清書を、「未チェック」で自動保存する。できなければ画面に残すだけ（読んで保存できる）
+  while (busy) await new Promise(r => setTimeout(r, 50));
+  busy = true;
+  try {
+    if (!DB.ready() || !await DB.readMonths([...new Set(visitMonths(it.from).filter(Boolean).map(d => d.slice(0, 7)))])) return false;
+    const cur = S.visits[it.from.id]; if (!cur || canon(cleanObj(cur)) !== canon(cleanObj(it.from))) return false;   // 待つ間に、ほかの所で変わっていたら書かない
+    const { v } = seBuild(it, [], true); S.visits[v.id] = v; if (!save()) return false;
+    it.base = seOrg(it); it.from = clone(v); it.dirty = false; aiNote(it);
+    const x = SD?.items.find(y => y !== it && y.from.id === v.id); if (x && !x.dirty) { x.from = clone(v); x.u = null; if (x === seItem()) drawSei(); }   // 閉じて、すぐ開き直していた時
+    render(); return true;
+  } catch (e) { console.error(e); return false; } finally { busy = false; }
 }
-function aiMove(to) {   // その行を、ほかの枠のいちばん下へ。押したままなので、続けて押せば戻せる
-  aiRead(); const it = seItem(), n = SD.ln; if (!n || n.k === to || !it.ai) return;
-  const L = it.ai[n.k].split('\n'), i = L[n.i]?.trim() === n.t.trim() ? n.i : L.findIndex(x => x.trim() === n.t.trim()); if (i < 0) { SD.ln = null; mvShow(); return; }
-  const [x] = L.splice(i, 1), T = it.ai[to].split('\n').filter(y => y.trim()); T.push(x.trim());
-  it.ai[n.k] = L.join('\n'); it.ai[to] = T.join('\n'); it.dirty = true; SD.ln = { k: to, i: T.length - 1, t: x.trim() }; drawAiBack(it);
+function aiPut(sd, it, r, q) {   // 返った文を、同じ3つの箱へ。印は元の言葉に戻す（名前などは伏せたまま）
+  for (const [w, s] of r.hid || []) q.map.set(s, { w, k: '名前' });
+  const all = [r.memo, r.cond, r.story].join('\n'), parts = s => s.split(/(〔[^〔〕\n]{1,8}〕)/).filter(Boolean).map(x => { const m = q.map.get(x); return !m ? { t: x } : AI_KEEP.has(m.k) ? { o: m.w, k: `〔${m.k}〕`, hand: true } : { t: m.w }; });
+  const mk = (s, box) => seCut((s || '').replace(/\u00a0/g, ' ').trim()).map(c => ({ id: ++seUid, raw: '', cut: true, br: c.nl, src: box, box, moved: true, touch: true, p: parts(c.raw) }));
+  it.u0 = it.u; it.auto = new Set(); it.u = [...mk(r.memo, 'memo'), ...mk(T3_ON ? r.cond : '', 'cond'), ...mk(T3_ON ? r.story : [r.cond, r.story].filter(Boolean).join('\n'), 'story')];
+  for (const { w, k } of q.map.values()) if (k === '名前') { if (!it.names.has(w)) it.auto.add(w); it.names.add(w); } else if (AI_KEEP.has(k)) it.hide.set(w, `〔${k}〕`);
+  const A = seNums(q.t), B = seNums(all);   // 数字と言葉の、抜け・増えだけは、アプリが見る
+  it.miss = { out: [...A].filter(n => !B.has(n)).concat([...q.map].filter(([s, m]) => (q.t.includes(s) || m.k === '名前' && +s.replace(/\D/g, '') > 100) && !all.includes(s)).map(([, m]) => AI_KEEP.has(m.k) ? `〔${m.k}〕` : m.w)), add: [...B].filter(n => !A.has(n)) };
+  it.keep = !it.u.some(u => u.box === 'memo'); it.ai = it.dirty = true;
+  const i = sd.items.indexOf(it); sd.past = sd.past.filter(z => z.i !== i); if (SD === sd && it === seItem()) { SD.on = null; SD.in = false; SD.stale = true; }
 }
-function aiRead() {   // 返った文の打ち直しを受け取る
-  const it = SD && !SD.wait && SD.view === 'fix' && seItem(); if (!it || !seAi(it) || !it.ai) return;
-  for (const k of txKeys()) { const e = $(AI_BOX[k]); if (typeof e?.innerText !== 'string') continue; const t = seRead(e).trim(); if (t !== it.ai[k].trim()) { it.ai[k] = t; it.dirty = true; } }
+// 手で〔名前〕にした言葉と、名前ではなかった言葉を、Macの道具に覚えさせる。つながっていなければ、次につながった時に渡す
+function aiNote(it) {
+  if (!AI_ON) return; const au = it.auto || new Set();
+  for (const w of it.names) if (!au.has(w) && w.length <= 20) { aiNew.add.add(w); aiNew.del.delete(w); }
+  for (const w of au) if (!it.names.has(w) && w.length <= 20) { aiNew.del.add(w); aiNew.add.delete(w); }
+  if (aiL.w && aiL.ready || window.FAKE_AI) aiTell();
 }
-function aiUndo() { const it = seItem(); it.ai = null; it.at = -1; drawSei(); }
-function aiPlain(on) { const it = seItem(); if (it.busy) return; seFlush(); it.plain = on; it.ai = null; it.at = -1; drawSei(); $('seiOverlay').scrollTop = 0; }
+async function aiTell() {
+  const add = [...aiNew.add].slice(0, 200), del = [...aiNew.del].slice(0, 200); if (!add.length && !del.length) return;
+  const r = await aiSend({ add, del }); if (r && !r.err) { add.forEach(w => aiNew.add.delete(w)); del.forEach(w => aiNew.del.delete(w)); }
+}
+const seNums = s => new Set(s.replace(/〔[^〔〕\n]*〕/g, '').normalize('NFKC').match(/\d+(?:\.\d+)?/g) || []);
+function seMiss(v) {   // 未チェックの記録を、あとから開いた時：話したままの文と、数字だけを比べ直す
+  const pr = prevRecord(v.pid, v.date), old = [pr?.memo, pr?.raw?.memo].filter(x => x && (v.raw.memo || '').startsWith(x)).sort((a, b) => b.length - a.length)[0] || '';
+  const cut = m => old && (m || '').startsWith(old) ? m.slice(old.length) : m || '', A = seNums([cut(v.raw.memo), v.raw.cond, v.raw.story].join('\n')), B = seNums([cut(v.memo), v.cond, v.story].join('\n'));
+  return { out: [...A].filter(n => !B.has(n)), add: [...B].filter(n => !A.has(n)) };
+}
+const seMissText = m => !m ? '' : [m.out.length ? `話した文にあって、清書にないもの：${esc(m.out.join('、'))}` : '', m.add.length ? `話した文にない数字：${esc(m.add.join('、'))}` : ''].filter(Boolean).join('<br>');
+function aiBar(it) {   // 清書の画面のいちばん上
+  const un = seUn(it.from) ? '<div class="se-tip"><span>「未チェック」で保存してあります。読んで保存すると、チェック済みになります。</span></div>' : '';
+  const ms = m => { const t = seMissText(m); return t ? `<div class="se-tip"><span>${t}</span></div>` : ''; }, miss = ms(it.ai ? it.miss : !it.redo && seUn(it.from) && !it.base ? seMiss(it.from) : null);
+  if (!AI_ON || !aiMac()) return un + miss; const n = aiRest().length, me = aiCan(it), e = SD.err;
+  return un + (e ? `<div class="se-tip"><span>${e === 'save' ? `${AI_ERR.save}。読んで、保存してください。` : `AIの清書は、できませんでした（${AI_ERR[e] || 'Macの清書の道具につながりません'}）。このまま、AIを使わずに清書できます。`}</span></div>` : '')
+    + (me && !SD.run ? '<button class="btn btn-primary btn-block" id="aiBtn" style="width:100%;margin:0 0 10px" onclick="aiStart()">この記録をAIで清書する</button>' : '')
+    + (n && !SD.run ? `<button class="btn btn-outline btn-block" id="aiAll" style="width:100%;margin:0 0 10px" onclick="aiStart(true)">残り${n}件${me ? 'も' : 'を'}まとめて清書する</button>` : '')
+    + miss;
+}
 
 const seDirty = () => !!SD && (SD.ops.length > 0 || SD.items.some(it => it.u && it.dirty));
-function closeSei() { $('seiOverlay').classList.remove('open'); $('seBody').innerHTML = ''; SD = null; }
+function closeSei() { if (!SD?.run) aiShut(); $('seiOverlay').classList.remove('open'); $('seBody').innerHTML = ''; SD = null; }
 let seList = [];   // 覚えた言葉の画面に並べた物（ボタンは番号で指す）
 function drawSeWords() {
   const L = seLearnApply(S.master.learn, SD.ops), on = kind => Object.entries(L[kind] || {}).filter(([, x]) => x);
@@ -3468,12 +3569,11 @@ function drawSeWords() {
   const mine = on('words').reverse().map(wd).join('') + on('pairs').reverse().map(([a, b]) => row('pairs', a, b, `「${a}」と出たら直す`)).join('');
   const ng = on('ng').reverse().map(([x]) => { const [w, k, c] = x.split('|'); return row('ng', x, w, `${c === 'c' ? '施術の話でない文では、' : ''}「${k}」に直さない`); }).join('');
   const base = SE_WORDS.filter(([k]) => !(k in L.words)).map(wd).join('');
-  const done = Object.values(S.visits).filter(v => v.raw?.n).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 10);
+  const done = Object.values(S.visits).filter(v => v.raw?.n && !v.raw.un).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 10);
   $('seBody').innerHTML = `<div class="se-sec"><h3>手直しの回数（新しい順に10件）</h3>${done.length ? `<table class="se-sc"><tr><th>記録</th><th>アプリが直した</th><th>手で直した</th><th>元に戻した</th></tr>${done.map(v => `<tr><td>${md(v.date)} ${ptLabel(ptOf(v.pid))}</td>${v.raw.n.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="se-nt">清書を保存すると、ここに出ます。</p>'}</div>
     <div class="se-sec"><h3>言葉を先に入れておく</h3><div class="modal-actions" style="margin-top:0"><input class="fc" id="seWk" placeholder="言葉（例：天柱）"><input class="fc" id="seWy" placeholder="よみ（てんちゅう）"></div><button class="btn btn-primary btn-block" style="margin-top:8px;width:100%" onclick="seAddWord()">追加</button></div>
     <div class="se-sec"><h3>手直しから覚えた言葉</h3>${mine || '<p class="se-nt">まだありません。</p>'}</div>
     <div class="se-sec"><h3>直さない言葉</h3>${ng || '<p class="se-nt">まだありません。赤い字を元に戻して保存すると、ここに入ります。</p>'}</div>
-    ${AI_ON ? `<div class="se-sec"><h3>黄色を付けない言葉</h3>${on('ok').reverse().map(([k]) => row('ok', k, k, '')).join('') || '<p class="se-nt">まだありません。うすい黄色で「大丈夫」を押して保存すると、ここに入ります。</p>'}</div>` : ''}
     <details class="prev-story"><summary>はじめから入れてある言葉</summary>${base}</details>
     <p class="se-nt" style="margin-top:14px">漢字の読み：<a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a>（EDRDG、<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>）</p>`;
   $('seFoot').innerHTML = '';
@@ -4077,7 +4177,7 @@ function applyPtImport() {
 /* ───────── 設定（マスタ） ───────── */
 let setDraft = null, setBase = null;   // setBase：設定を開いたときの形（もう1台の変更と見分けるため）
 function setRest(dow, on) { const a = new Set(setDraft.restDays || [0, 6]); on ? a.add(dow) : a.delete(dow); setDraft.restDays = [...a].sort(); }
-function openData() { if (!bkBusy) $('bkMsg').textContent = ''; if (!csvBusy) $('csvMsg').textContent = ''; $('dataYm').textContent = `${curY}年${curM}月`; { const n = SE_ON ? seTodo().length : 0; $('seAll').innerHTML = n ? `<button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="closeOv('dataOverlay');openSei()">✏️ まだ清書していない記録 ${n}件</button>` : ''; const m = trTodo().length; if (m) $('seAll').innerHTML += `<button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="closeOv('dataOverlay');trGo()">施術が前回のままの記録 ${m}件</button>`; } $('dataOverlay').classList.add('open'); }
+function openData() { if (!bkBusy) $('bkMsg').textContent = ''; if (!csvBusy) $('csvMsg').textContent = ''; $('dataYm').textContent = `${curY}年${curM}月`; { const n = SE_ON ? seTodo().length : 0; $('seAll').innerHTML = n ? `<button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="closeOv('dataOverlay');openSei()">✏️ 未清書の記録 ${n}件</button>` : ''; const k = SE_ON ? seTodo(seUn).length : 0; if (k) $('seAll').innerHTML += `<button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="closeOv('dataOverlay');openSei('', true)">👀 未チェックの記録 ${k}件</button>`; const m = trTodo().length; if (m) $('seAll').innerHTML += `<button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="closeOv('dataOverlay');trGo()">施術が前回のままの記録 ${m}件</button>`; } $('dataOverlay').classList.add('open'); }
 function openSettings() {
   $('cntBody').innerHTML = '';   // 前に数えた件数を残さない
   setBase = clone(S.master);
@@ -4296,7 +4396,7 @@ async function exportCsv() {
     const list = Object.values(all.visits).filter(v => isRecorded(v) && v.date.startsWith(ym)).sort(cmpDate);
     if (!list.length) { msg.textContent = `${ym} の記録がありません`; return; }
     download(csvName(ym), recordCsvText(list, all), 'text/csv;charset=utf-8');
-    msg.textContent = `${ym} のCSVを書き出しました（${list.length}回分）`;
+    msg.textContent = `${ym} のCSVを書き出しました（${list.length}回分${seUnN(list) ? `。うち、清書が未チェック ${seUnN(list)}件` : ''}）`;
   } catch (e) { msg.textContent = `電波のある所でやり直してください。（${e.code || e.message}）`; }
   finally { clearInterval(timer); clearTimeout(limit); csvBusy = false; $('csvBtn').disabled = false; }
 }
